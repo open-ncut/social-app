@@ -1,4 +1,4 @@
-import {type Insets, Platform} from 'react-native'
+import {type Insets} from 'react-native'
 import {type Service} from '@atproto/lex'
 import {api} from '@bsky/sdk'
 
@@ -173,13 +173,16 @@ export const TRENDING_DID = 'did:plc:qrz3lhbyuxbeilrc6nekdqme'
 export const TRENDING_HANDLE = 'trending.bsky.app'
 
 export const DISCOVER_FEED_URI =
-  'at://did:web:campus.local/app.bsky.feed.generator/all'
+  `at://${OPEN_CAMPUS_DID}/app.bsky.feed.generator/all` as const
 export const CAMPUS_WALL_FEED_URI =
-  'at://did:web:campus.local/app.bsky.feed.generator/campus-wall'
+  `at://${OPEN_CAMPUS_DID}/app.bsky.feed.generator/campus-wall` as const
 export const VIDEO_FEED_URI =
-  'at://did:web:campus.local/app.bsky.feed.generator/local'
+  `at://${OPEN_CAMPUS_DID}/app.bsky.feed.generator/local` as const
 export const STAGING_VIDEO_FEED_URI = VIDEO_FEED_URI
-export const VIDEO_FEED_URIS: string[] = [VIDEO_FEED_URI, STAGING_VIDEO_FEED_URI]
+export const VIDEO_FEED_URIS: string[] = [
+  VIDEO_FEED_URI,
+  STAGING_VIDEO_FEED_URI,
+]
 export const DISCOVER_SAVED_FEED = {
   type: 'feed',
   value: DISCOVER_FEED_URI,

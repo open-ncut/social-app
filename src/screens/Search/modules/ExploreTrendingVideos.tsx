@@ -26,7 +26,7 @@ import * as bsky from '#/types/bsky'
 
 const CARD_WIDTH = 100
 
-const FEED_DESC = `feedgen|${VIDEO_FEED_URI}`
+const FEED_DESC = `feedgen|${VIDEO_FEED_URI}` as const
 const FEED_PARAMS: {
   feedCacheKey: 'explore'
 } = {
