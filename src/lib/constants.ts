@@ -5,13 +5,17 @@ import {api} from '@bsky/sdk'
 import {BLUESKY_PROXY_DID, CHAT_PROXY_DID, IS_DEV, MOD_PROXY_DID} from '#/env'
 import {type app} from '#/lexicons'
 
-export const LOCAL_DEV_SERVICE =
-  Platform.OS === 'android' ? 'http://10.0.2.2:2583' : 'http://localhost:2583'
-export const STAGING_SERVICE = 'https://staging.bsky.dev'
-export const BSKY_SERVICE = 'https://bsky.social'
-export const BSKY_SERVICE_DID = 'did:web:bsky.social'
-export const PUBLIC_BSKY_SERVICE = 'https://public.api.bsky.app'
-export const DEFAULT_SERVICE = BSKY_SERVICE
+export const OPEN_CAMPUS_SERVICE =
+  process.env.EXPO_PUBLIC_OPEN_CAMPUS_SERVICE || 'http://localhost:3000'
+export const OPEN_CAMPUS_DID =
+  process.env.EXPO_PUBLIC_OPEN_CAMPUS_DID || 'did:web:campus.local'
+
+export const LOCAL_DEV_SERVICE = OPEN_CAMPUS_SERVICE
+export const STAGING_SERVICE = OPEN_CAMPUS_SERVICE
+export const BSKY_SERVICE = OPEN_CAMPUS_SERVICE
+export const BSKY_SERVICE_DID = OPEN_CAMPUS_DID
+export const PUBLIC_BSKY_SERVICE = OPEN_CAMPUS_SERVICE
+export const DEFAULT_SERVICE = OPEN_CAMPUS_SERVICE
 const HELP_DESK_LANG = 'en-us'
 export const HELP_DESK_URL = `https://blueskyweb.zendesk.com/hc/${HELP_DESK_LANG}`
 export const CHAT_SERVICE = 'https://api.bsky.chat'
@@ -169,15 +173,21 @@ export const TRENDING_DID = 'did:plc:qrz3lhbyuxbeilrc6nekdqme'
 export const TRENDING_HANDLE = 'trending.bsky.app'
 
 export const DISCOVER_FEED_URI =
-  'at://did:plc:z72i7hdynmk6r22z27h6tvur/app.bsky.feed.generator/whats-hot'
+  'at://did:web:campus.local/app.bsky.feed.generator/all'
+export const CAMPUS_WALL_FEED_URI =
+  'at://did:web:campus.local/app.bsky.feed.generator/campus-wall'
 export const VIDEO_FEED_URI =
-  'at://did:plc:z72i7hdynmk6r22z27h6tvur/app.bsky.feed.generator/thevids'
-export const STAGING_VIDEO_FEED_URI =
-  'at://did:plc:yofh3kx63drvfljkibw5zuxo/app.bsky.feed.generator/thevids'
-export const VIDEO_FEED_URIS = [VIDEO_FEED_URI, STAGING_VIDEO_FEED_URI]
+  'at://did:web:campus.local/app.bsky.feed.generator/local'
+export const STAGING_VIDEO_FEED_URI = VIDEO_FEED_URI
+export const VIDEO_FEED_URIS: string[] = [VIDEO_FEED_URI, STAGING_VIDEO_FEED_URI]
 export const DISCOVER_SAVED_FEED = {
   type: 'feed',
   value: DISCOVER_FEED_URI,
+  pinned: true,
+}
+export const CAMPUS_WALL_SAVED_FEED = {
+  type: 'feed',
+  value: CAMPUS_WALL_FEED_URI,
   pinned: true,
 }
 export const TIMELINE_SAVED_FEED = {
@@ -194,7 +204,7 @@ export const VIDEO_SAVED_FEED = {
 export const RECOMMENDED_SAVED_FEEDS: Pick<
   app.bsky.actor.defs.SavedFeed,
   'type' | 'value' | 'pinned'
->[] = [DISCOVER_SAVED_FEED, TIMELINE_SAVED_FEED]
+>[] = [DISCOVER_SAVED_FEED, CAMPUS_WALL_SAVED_FEED, TIMELINE_SAVED_FEED]
 
 export const KNOWN_SHUTDOWN_FEEDS = [
   'at://did:plc:wqowuobffl66jv3kpsvo7ak4/app.bsky.feed.generator/the-algorithm', // for you by skygaze
@@ -247,12 +257,12 @@ export const urls = {
   },
 }
 
-export const PUBLIC_APPVIEW = 'https://api.bsky.app'
-export const PUBLIC_APPVIEW_DID = 'did:web:api.bsky.app'
-export const PUBLIC_STAGING_APPVIEW_DID = 'did:web:api.staging.bsky.dev'
+export const PUBLIC_APPVIEW = OPEN_CAMPUS_SERVICE
+export const PUBLIC_APPVIEW_DID = OPEN_CAMPUS_DID
+export const PUBLIC_STAGING_APPVIEW_DID = OPEN_CAMPUS_DID
 
 export const DEV_ENV_APPVIEW =
-  process.env.EXPO_PUBLIC_DEV_ENV_APPVIEW_URL || 'http://localhost:2584'
+  process.env.EXPO_PUBLIC_DEV_ENV_APPVIEW_URL || OPEN_CAMPUS_SERVICE
 
 // temp hack for e2e - esb
 export const BLUESKY_PROXY_HEADER = {
