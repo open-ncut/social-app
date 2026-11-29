@@ -5,8 +5,12 @@
     <!--
       Closed-mode CSP. Production runs same-origin behind the edge reverse
       proxy, so `connect-src` only needs `'self'`. The loopback entries keep
-      `expo start --web` (8081) able to reach the local Rust server (3000).
-      They do not grant access to any external host.
+      `expo start --web` (8081) able to reach the local Rust server (3000) for
+      XRPC and Blob images. `blob:` and `data:` are included in `connect-src`
+      because the web composer uses `fetch()` on its own local image previews
+      while compressing and uploading them. These do not grant access to any
+      external host; the production nginx edge sends a stricter header that
+      excludes loopback.
 
       `style-src 'unsafe-inline'` is required by React Native Web, which emits
       inline style attributes; scripts stay `'self'` only. The theme bootstrap
@@ -14,7 +18,7 @@
     -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob: data:; font-src 'self'; connect-src 'self' http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: http://localhost:* http://127.0.0.1:*; media-src 'self' blob: data: http://localhost:* http://127.0.0.1:*; font-src 'self'; connect-src 'self' blob: data: http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'"
     >
     <meta name="theme-color">
     <!--

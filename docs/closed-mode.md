@@ -59,11 +59,15 @@ user acts.
 separate same-origin file (`public/theme-init.js`), so `script-src` stays
 `'self'`. React Native Web requires `style-src 'unsafe-inline'`; scripts do not.
 
-The loopback entries in `connect-src` exist only so `expo start --web` (8081)
-can reach the local Rust server (3000). They are not wildcards and do not
-authorize external hosts. Production deployments behind the edge use the
-same-origin header in `deploy/closed/nginx.conf`, which also adds
-`frame-ancestors 'none'` (not supported by meta CSP).
+The loopback entries in `connect-src`, `img-src`, and `media-src` exist only
+so `expo start --web` (8081) can reach the local Rust server (3000) for XRPC
+and local Blob images. `connect-src` also allows `blob:` and `data:` because
+the web composer reads its own local image previews with `fetch()` while
+compressing and uploading them; it does not authorize any external host.
+Production deployments
+behind the edge use the same-origin header in `deploy/closed/nginx.conf`,
+which excludes loopback and also adds `frame-ancestors 'none'` (not supported
+by meta CSP); both policies apply in the browser, so the stricter header wins.
 
 ## Tests and checks
 
