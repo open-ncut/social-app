@@ -2,6 +2,7 @@ import {View} from 'react-native'
 import {Image} from 'expo-image'
 import {useLingui} from '@lingui/react/macro'
 
+import {resolveLocalAssetUrl} from '#/lib/media/localAsset'
 import {toNiceDomain} from '#/lib/strings/url-helpers'
 import {type AppMetric} from '#/screens/Atmosphere/metrics/apps'
 import {useAtmosphereMetricContext} from '#/screens/Atmosphere/metrics/context'
@@ -32,6 +33,7 @@ export function AppCard({
   const control = useDialogControl()
 
   if (!app.title) return null
+  const logo = resolveLocalAssetUrl(app.logo)
 
   const showFollowers =
     app.profile && shouldShowKnownFollowers(app.profile.viewer?.knownFollowers)
@@ -69,10 +71,10 @@ export function AppCard({
                 a.p_md,
                 showFollowers && a.pb_sm,
               ]}>
-              {app.logo ? (
+              {logo ? (
                 <View style={[a.relative, a.rounded_md, {width: LOGO_SIZE}]}>
                   <Image
-                    source={app.logo}
+                    source={logo}
                     contentFit="cover"
                     style={[
                       a.rounded_md,

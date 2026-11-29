@@ -57,6 +57,8 @@ export class MetricsClient<M extends Record<string, any>> {
     payload: M[E],
     metadata: Record<string, any> = {},
   ) {
+    // Closed mode keeps analytics local-only.
+    if (env.OPEN_CAMPUS_CLOSED) return
     this.start()
 
     const e: Event<M> = {
@@ -88,6 +90,7 @@ export class MetricsClient<M extends Record<string, any>> {
   }
 
   private async sendBatch(events: Event<M>[], isRetry: boolean = false) {
+    if (env.OPEN_CAMPUS_CLOSED) return
     try {
       const body = JSON.stringify({events})
       if (env.IS_WEB && 'navigator' in globalThis && navigator.sendBeacon) {

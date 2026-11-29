@@ -43,7 +43,9 @@ const sdkOptions = {
   clientKey: env.GROWTHBOOK_CLIENT_KEY,
   enableDevMode: env.IS_INTERNAL,
 }
-const bootstrap = readFeatureBootstrap(sdkOptions)
+const bootstrap = env.OPEN_CAMPUS_CLOSED
+  ? undefined
+  : readFeatureBootstrap(sdkOptions)
 
 /**
  * Shared SDK instance. Assumes a single active account context, with attributes
@@ -57,21 +59,24 @@ export const features = createGrowthBook(sdkOptions, bootstrap)
  * is available synchronously while this revalidates it. Without one, a slow
  * initialization may cause a flash of uncustomized content.
  */
-export const init = bootstrap
-  ? refreshGrowthBook(features, {timeout: TIMEOUT_INIT})
-  : features.init({timeout: TIMEOUT_INIT}).then(res => {
-      if (!res.success) {
-        logger.warn('GrowthBook initialization failed or timed out', {
-          source: res.source,
-          safeMessage: res.error?.toString(),
-        })
-      }
-    })
+export const init: Promise<void> = env.OPEN_CAMPUS_CLOSED
+  ? Promise.resolve()
+  : bootstrap
+    ? refreshGrowthBook(features, {timeout: TIMEOUT_INIT})
+    : features.init({timeout: TIMEOUT_INIT}).then(res => {
+        if (!res.success) {
+          logger.warn('GrowthBook initialization failed or timed out', {
+            source: res.source,
+            safeMessage: res.error?.toString(),
+          })
+        }
+      })
 
 /**
  * Refresh feature gates from GrowthBook.
  */
 export async function refresh({strategy}: {strategy: FeatureFetchStrategy}) {
+  if (env.OPEN_CAMPUS_CLOSED) return
   const options = {
     timeout:
       strategy === 'prefer-low-latency'

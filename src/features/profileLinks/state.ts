@@ -7,9 +7,6 @@ import {
 } from '@atproto/syntax'
 import {useQuery, useQueryClient} from '@tanstack/react-query'
 
-import {uploadBlob} from '#/lib/api'
-import {LINK_FAVICON_PROXY} from '#/lib/constants'
-import {blobToDataUri} from '#/lib/media/util'
 import {isNetworkError} from '#/lib/strings/errors'
 import {isRecordNotFoundError} from '#/lib/xrpc-error'
 import {logger} from '#/logger'
@@ -191,8 +188,6 @@ export function useSetOwnProfileLinksCache() {
   }
 }
 
-const FAVICON_TIMEOUT = 8e3
-
 /**
  * Fetches a site's favicon through cardyb and uploads it to the user's PDS,
  * like a link card thumbnail. Storing the blob on the record means it's
@@ -207,39 +202,14 @@ const FAVICON_TIMEOUT = 8e3
  * cache, so re-adding a link picks up a favicon the site has since changed.
  */
 export function useUploadLinkIcon() {
-  const pdsClient = usePdsClient()
-  return async (
-    url: string,
+  return (
+    _url: string,
   ): Promise<{icon: BlobRef; previewUrl: string} | undefined> => {
-    const controller = new AbortController()
-    const timeout = setTimeout(() => controller.abort(), FAVICON_TIMEOUT)
-    let icon: Blob
-    try {
-      const res = await fetch(
-        `${LINK_FAVICON_PROXY()}${encodeURIComponent(url)}&fresh=true`,
-        {signal: controller.signal, cache: 'no-store'},
-      )
-      if (!res.ok || res.headers.get('content-type') !== 'image/png') {
-        return undefined
-      }
-      icon = await res.blob()
-    } catch {
-      // no icon is a normal outcome, e.g. a slow site
-      return undefined
-    } finally {
-      clearTimeout(timeout)
-    }
-    try {
-      const [{blob}, previewUrl] = await Promise.all([
-        uploadBlob(pdsClient, icon, 'image/png'),
-        blobToDataUri(icon),
-      ])
-      return {icon: blob, previewUrl}
-    } catch (e) {
-      if (!isNetworkError(e)) {
-        logger.error('Failed to upload profile link icon', {safeMessage: e})
-      }
-      return undefined
-    }
+    /*
+     * Favicons used to be fetched through cardyb and uploaded to the PDS.
+     * Closed mode never hotlinks or proxies a third-party icon, so new links
+     * simply keep the globe fallback. Existing local icon blobs still render.
+     */
+    return Promise.resolve(undefined)
   }
 }

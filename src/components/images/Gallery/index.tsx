@@ -10,6 +10,7 @@ import {Trans, useLingui} from '@lingui/react/macro'
 import debounce from 'lodash.debounce'
 
 import {useNonReactiveCallback} from '#/lib/hooks/useNonReactiveCallback'
+import {resolveLocalAssetUrl} from '#/lib/media/localAsset'
 import {type Dimensions} from '#/lib/media/types'
 import {useA11y} from '#/state/a11y'
 import {useLargeAltBadgeEnabled} from '#/state/preferences/large-alt-badge'
@@ -273,6 +274,8 @@ function GalleryImage({
   )
   const {isCropped, ...dims} = computeDims({height, aspectRatio})
   const hasAlt = !!image.alt
+  const thumbUri = resolveLocalAssetUrl(image.thumb)
+  const fullsizeUri = resolveLocalAssetUrl(image.fullsize) ?? thumbUri
 
   useEffect(() => {
     onContainerRef(index, containerRef, true)
@@ -282,11 +285,23 @@ function GalleryImage({
     }
   }, [index, containerRef, onContainerRef, onThumbDims])
 
+  if (!thumbUri || !fullsizeUri) {
+    return (
+      <Animated.View ref={containerRef} collapsable={false}>
+        <View
+          style={[a.rounded_md, t.atoms.bg_contrast_25, dims]}
+          accessibilityLabel={image.alt}
+          accessibilityHint=""
+        />
+      </Animated.View>
+    )
+  }
+
   return (
     <Animated.View ref={containerRef} collapsable={false}>
       <ImageContextMenu
-        fullsizeUri={image.fullsize}
-        thumbUri={image.thumb}
+        fullsizeUri={fullsizeUri}
+        thumbUri={thumbUri}
         aspectRatio={aspectRatio}
         borderRadius={tokens.borderRadius.md}
         onPreviewPress={onPreviewPress}>
@@ -323,7 +338,7 @@ function GalleryImage({
             ]),
           ]}>
           <Image
-            source={{uri: image.thumb}}
+            source={{uri: thumbUri}}
             contentFit="cover"
             accessible={true}
             accessibilityLabel={image.alt}

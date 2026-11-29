@@ -1,4 +1,4 @@
-import {useEffect, useMemo, useRef} from 'react'
+import {useEffect, useMemo, useRef, useState} from 'react'
 import {type DimensionValue, Pressable, View} from 'react-native'
 import Animated, {
   type AnimatedRef,
@@ -10,6 +10,7 @@ import {msg} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react'
 import {Trans} from '@lingui/react/macro'
 
+import {resolveLocalAssetUrl} from '#/lib/media/localAsset'
 import {type Dimensions} from '#/lib/media/types'
 import {useLargeAltBadgeEnabled} from '#/state/preferences/large-alt-badge'
 import {atoms as a, useTheme, web} from '#/alf'
@@ -96,19 +97,33 @@ export function AutoSizedImage({
   const largeAlt = useLargeAltBadgeEnabled()
   const containerRef = useAnimatedRef()
   const fetchedDimsRef = useRef<{width: number; height: number} | null>(null)
+  const thumbUri = resolveLocalAssetUrl(image.thumb)
+  const [loadedAspectRatio, setLoadedAspectRatio] = useState<{
+    uri: string
+    ratio: number
+  } | null>(null)
 
   useEffect(() => {
     onContainerRef?.(containerRef)
   }, [containerRef, onContainerRef])
 
-  let aspectRatio: number | undefined
-  const dims = image.aspectRatio
-  if (dims) {
-    aspectRatio = dims.width / dims.height
-    if (Number.isNaN(aspectRatio)) {
-      aspectRatio = undefined
-    }
-  }
+  /*
+   * `aspectRatio` is optional in the lexicon, and mirrored/synced posts often
+   * omit it. Fall back to the dimensions expo-image reports once the thumbnail
+   * loads, otherwise the image letterboxes inside a 1:1 frame and the inset
+   * border no longer matches the image.
+   */
+  const recordedAspectRatio =
+    image.aspectRatio &&
+    image.aspectRatio.width > 0 &&
+    image.aspectRatio.height > 0
+      ? image.aspectRatio.width / image.aspectRatio.height
+      : undefined
+  const aspectRatio =
+    recordedAspectRatio ??
+    (thumbUri && loadedAspectRatio?.uri === thumbUri
+      ? loadedAspectRatio.ratio
+      : undefined)
 
   let constrained: number | undefined
   let max: number | undefined
@@ -134,27 +149,36 @@ export function AutoSizedImage({
       ref={containerRef}
       collapsable={false}
       style={[{flex: 1}, t.atoms.bg_contrast_25]}>
-      <Image
-        contentFit={isContain ? 'contain' : 'cover'}
-        style={[a.w_full, a.h_full]}
-        source={image.thumb}
-        accessible={true} // Must set for `accessibilityLabel` to work
-        accessibilityIgnoresInvertColors
-        accessibilityLabel={image.alt}
-        accessibilityHint=""
-        onLoad={e => {
-          if (!isContain) {
-            const dims = {
-              width: e.source.width,
-              height: e.source.height,
+      {thumbUri ? (
+        <Image
+          contentFit={isContain ? 'contain' : 'cover'}
+          style={[a.w_full, a.h_full]}
+          source={thumbUri}
+          accessible={true} // Must set for `accessibilityLabel` to work
+          accessibilityIgnoresInvertColors
+          accessibilityLabel={image.alt}
+          accessibilityHint=""
+          onLoad={e => {
+            const width = e.source.width
+            const height = e.source.height
+            if (width > 0 && height > 0) {
+              const dims = {width, height}
+              fetchedDimsRef.current = dims
+              onDimsChange?.(dims)
+              if (recordedAspectRatio === undefined) {
+                const ratio = width / height
+                setLoadedAspectRatio(prev =>
+                  prev?.uri === thumbUri && prev.ratio === ratio
+                    ? prev
+                    : {uri: thumbUri, ratio},
+                )
+              }
             }
-            fetchedDimsRef.current = dims
-            onDimsChange?.(dims)
-          }
-        }}
-        loading="lazy"
-        useAppleWebpCodec
-      />
+          }}
+          loading="lazy"
+          useAppleWebpCodec
+        />
+      ) : null}
       <MediaInsetBorder />
 
       {hasAlt || isCropped ? (
@@ -227,7 +251,12 @@ export function AutoSizedImage({
   if (cropDisabled) {
     return (
       <Pressable
-        onPress={() => onPress?.(containerRef, fetchedDimsRef.current)}
+        testID="autoSizedImageFrame"
+        onPress={
+          thumbUri
+            ? () => onPress?.(containerRef, fetchedDimsRef.current)
+            : undefined
+        }
         onLongPress={onLongPress}
         onPressIn={onPressIn}
         // alt here is what screen readers actually use
@@ -259,7 +288,11 @@ export function AutoSizedImage({
         aspectRatio={constrained ?? 1}
         showPlaceholder={false}>
         <Pressable
-          onPress={() => onPress?.(containerRef, fetchedDimsRef.current)}
+          onPress={
+            thumbUri
+              ? () => onPress?.(containerRef, fetchedDimsRef.current)
+              : undefined
+          }
           onLongPress={onLongPress}
           onPressIn={onPressIn}
           // alt here is what screen readers actually use

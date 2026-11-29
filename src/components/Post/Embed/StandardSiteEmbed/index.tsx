@@ -5,6 +5,7 @@ import {plural} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react/macro'
 
 import {useHaptics} from '#/lib/haptics'
+import {resolveLocalAssetUrl} from '#/lib/media/localAsset'
 import {shareUrl} from '#/lib/sharing'
 import {niceDate} from '#/lib/strings/time'
 import {toNiceDomain} from '#/lib/strings/url-helpers'
@@ -46,7 +47,7 @@ export const StandardSiteEmbed = ({
   const t = useTheme()
   const haptics = useHaptics()
   const niceUrl = toNiceDomain(view.uri)
-  const imageUri = view.thumb
+  const imageUri = resolveLocalAssetUrl(view.thumb)
   const hasMedia = Boolean(imageUri)
   const isStandard = view.associatedRefs?.some(ref =>
     new AtUri(ref.uri).collection.startsWith('site.standard.'),

@@ -4,6 +4,7 @@ import {nanoid} from 'nanoid/non-secure'
 
 import {useNonReactiveCallback} from '#/lib/hooks/useNonReactiveCallback'
 import {useHotkeysContext} from '#/lib/hotkeys'
+import {localizeLightboxImages} from '#/components/Lightbox/localize'
 import {measureThumb} from '#/components/Lightbox/measureThumb'
 import {type ImageSource} from '#/components/Lightbox/types'
 
@@ -63,16 +64,26 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
 
   const openLightbox = useNonReactiveCallback(
     (lightbox: Omit<Lightbox, 'id'>) => {
-      const thumbRef = lightbox.images[lightbox.index]?.thumbRef
+      /*
+       * Every lightbox source, including profile avatars/banners, goes through
+       * the local asset guard here. Stale cached external URLs are dropped and
+       * the selected index is remapped; an all-external set does not open.
+       */
+      const localized = localizeLightboxImages(lightbox.images, lightbox.index)
+      if (!localized) return
+
+      const thumbRef = localized.images[localized.index]?.thumbRef
       if (thumbRef) {
         // Bake the tapped image's rect in so it's there from the first render.
         const thumbRect = measureThumb(thumbRef)
-        lightbox = {
-          ...lightbox,
-          images: lightbox.images.map((img, i) =>
-            i === lightbox.index ? {...img, thumbRect} : img,
-          ),
-        }
+        localized.images = localized.images.map((img, i) =>
+          i === localized.index ? {...img, thumbRect} : img,
+        )
+      }
+      const safeLightbox = {
+        ...lightbox,
+        images: localized.images,
+        index: localized.index,
       }
       setActiveLightbox(prevLightbox => {
         if (prevLightbox) {
@@ -80,7 +91,7 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
           // the user has to explicitly close the previous one first.
           return prevLightbox
         } else {
-          return {...lightbox, id: nanoid()}
+          return {...safeLightbox, id: nanoid()}
         }
       })
       isOpen.set(true)

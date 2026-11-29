@@ -2,6 +2,7 @@ import {View} from 'react-native'
 import {Image} from 'expo-image'
 import {useLingui} from '@lingui/react/macro'
 
+import {resolveLocalAssetUrl} from '#/lib/media/localAsset'
 import {AtmosphereCardMenu} from '#/screens/Atmosphere/components/AtmosphereCardMenu'
 import {PhotoDialog} from '#/screens/Atmosphere/components/PhotoDialog'
 import {
@@ -36,6 +37,7 @@ export function GalleryCard({
   const logPress = useLogContentPress()
   const sendFeedback = useAtmosphereFeedback()
   const image = getGalleryImage(view)
+  const thumbnail = resolveLocalAssetUrl(image?.thumbnail)
   const author = getAssociatedProfile(view.associatedProfiles)
 
   // `toActivityRows` already turns galleries without these into warnings.
@@ -107,19 +109,21 @@ export function GalleryCard({
             />
           </View>
         </View>
-        <Image
-          source={{uri: image.thumbnail}}
-          contentFit="cover"
-          accessibilityLabel={image.alt}
-          accessibilityHint=""
-          accessible={!!image.alt}
-          style={[
-            a.w_full,
-            a.rounded_md,
-            t.atoms.bg_contrast_25,
-            {aspectRatio},
-          ]}
-        />
+        {thumbnail ? (
+          <Image
+            source={{uri: thumbnail}}
+            contentFit="cover"
+            accessibilityLabel={image.alt}
+            accessibilityHint=""
+            accessible={!!image.alt}
+            style={[
+              a.w_full,
+              a.rounded_md,
+              t.atoms.bg_contrast_25,
+              {aspectRatio},
+            ]}
+          />
+        ) : null}
       </Button>
       <AtmosphereCardMenu
         type="photo"

@@ -5,10 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover">
   <meta name="referrer" content="origin-when-cross-origin">
   <!--
-    Preconnect to essential domains
+    Closed-mode CSP for the legacy Go web shell. The shell is not on the
+    open-campus deployment path (open-campus serves the Expo export through its
+    edge), but keep it in sync if it is ever deployed. Scripts must be
+    same-origin; the theme bootstrap lives in /static/theme-init.js.
   -->
-  <link rel="preconnect" href="https://bsky.social">
-  <link rel="preconnect" href="https://go.bsky.app">
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob: data:; font-src 'self'; connect-src 'self' http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'"
+  >
   <title>{%- block head_title -%}Bluesky{%- endblock -%}</title>
 
   <!-- Hello Humans! API docs at https://atproto.com -->
@@ -110,12 +115,7 @@
       overflow-y: scroll;
     }
   </style>
-  <script>
-    const theme = localStorage.getItem('ALF_THEME')
-    if (theme) {
-      document.documentElement.classList.add(`theme--${theme}`)
-    }
-  </script>
+  <script src="{{ staticCDNHost }}/static/theme-init.js"></script>
 
   {% if featureGateBootstrap %}
   <script id="bsky-app-config" type="application/json">{{ featureGateBootstrap|safe }}</script>

@@ -1,6 +1,7 @@
 import {Dimensions} from 'react-native'
 
-import {IS_WEB} from '#/env'
+import {GIF_SERVICE} from '#/lib/constants'
+import {IS_WEB, OPEN_CAMPUS_CLOSED} from '#/env'
 
 const IFRAME_HOST = IS_WEB
   ? window.location.host === 'localhost:8100'
@@ -140,6 +141,9 @@ function parseYouTubeStart(t: string | null) {
 export function parseEmbedPlayerFromUrl(
   url: string,
 ): EmbedPlayerParams | undefined {
+  // Closed mode has no third-party players or iframes.
+  if (OPEN_CAMPUS_CLOSED) return undefined
+
   let urlp
   try {
     urlp = new URL(url)
@@ -456,7 +460,7 @@ export function parseEmbedPlayerFromUrl(
       isGif: true,
       hideDetails: true,
       playerUri,
-      playerSources,
+      ...(playerSources ? {playerSources} : {}),
       dimensions,
     }
   }
@@ -703,8 +707,8 @@ export function parseTenorGif(urlp: URL):
     // Tenor encodes the format in the ID prefix: AAAP3 = webm, AAAP1 = mp4.
     // Provide both as <source> tags so the browser picks via canPlayType
     // instead of relying on user-agent sniffing.
-    const webmUrl = `https://t.gifs.bsky.app/${id.replace('AAAAC', 'AAAP3')}/${filename.replace('.gif', '.webm')}`
-    const mp4Url = `https://t.gifs.bsky.app/${id.replace('AAAAC', 'AAAP1')}/${filename.replace('.gif', '.mp4')}`
+    const webmUrl = `${GIF_SERVICE}/${id.replace('AAAAC', 'AAAP3')}/${filename.replace('.gif', '.webm')}`
+    const mp4Url = `${GIF_SERVICE}/${id.replace('AAAAC', 'AAAP1')}/${filename.replace('.gif', '.mp4')}`
     return {
       success: true,
       playerUri: mp4Url,
@@ -718,7 +722,7 @@ export function parseTenorGif(urlp: URL):
 
   return {
     success: true,
-    playerUri: `https://t.gifs.bsky.app/${id.replace('AAAAC', 'AAAAM')}/${filename}`,
+    playerUri: `${GIF_SERVICE}/${id.replace('AAAAC', 'AAAAM')}/${filename}`,
     dimensions,
   }
 }
@@ -773,8 +777,7 @@ export function parseKlipyGif(urlp: URL):
   const webmSlug = urlp.searchParams.get('webm')
   const mp4Slug = urlp.searchParams.get('mp4')
 
-  const playerUrl = new URL(urlp.href)
-  playerUrl.hostname = 'k.gifs.bsky.app'
+  const playerUrl = new URL(urlp.pathname + urlp.search, GIF_SERVICE)
 
   // Strip all metadata params — only the path matters for the CDN
   playerUrl.searchParams.delete('hh')

@@ -5,6 +5,14 @@ import {configure} from '@testing-library/react-native'
 
 configure({asyncUtilTimeout: 20000})
 
+/*
+ * Upstream unit tests cover the full Bluesky feature set, including providers
+ * that closed mode intentionally disables. Tests that exercise closed-mode
+ * policy mock `#/env` (or the helper under test) explicitly. Production still
+ * defaults to closed mode; this only affects Jest.
+ */
+process.env.EXPO_PUBLIC_OPEN_CAMPUS_CLOSED = 'false'
+
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 )

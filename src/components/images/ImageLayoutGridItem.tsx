@@ -6,6 +6,7 @@ import {msg} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react'
 import {Trans} from '@lingui/react/macro'
 
+import {resolveLocalAssetUrl} from '#/lib/media/localAsset'
 import {type Dimensions} from '#/lib/media/types'
 import {useLargeAltBadgeEnabled} from '#/state/preferences/large-alt-badge'
 import {atoms as a, tokens, useTheme} from '#/alf'
@@ -51,6 +52,8 @@ export function GalleryItem({
   const largeAltBadge = useLargeAltBadgeEnabled()
   const image = images[index]
   const hasAlt = !!image.alt
+  const thumbUri = resolveLocalAssetUrl(image.thumb)
+  const fullsizeUri = resolveLocalAssetUrl(image.fullsize) ?? thumbUri
 
   const aspect =
     image.aspectRatio && image.aspectRatio.height > 0
@@ -64,14 +67,34 @@ export function GalleryItem({
     ? () => onPress(index, containerRefs, thumbDimsRef.current.slice())
     : undefined
 
+  if (!thumbUri || !fullsizeUri) {
+    return (
+      <Animated.View
+        style={a.flex_1}
+        ref={containerRefs[index]}
+        collapsable={false}>
+        <View
+          style={[
+            a.flex_1,
+            a.overflow_hidden,
+            t.atoms.bg_contrast_25,
+            imageStyle,
+          ]}
+          accessibilityLabel={image.alt}
+          accessibilityHint=""
+        />
+      </Animated.View>
+    )
+  }
+
   return (
     <Animated.View
       style={a.flex_1}
       ref={containerRefs[index]}
       collapsable={false}>
       <ImageContextMenu
-        fullsizeUri={image.fullsize}
-        thumbUri={image.thumb}
+        fullsizeUri={fullsizeUri}
+        thumbUri={thumbUri}
         aspectRatio={aspect}
         borderRadius={tokens.borderRadius.md}
         onPreviewPress={openLightboxAtIndex}
@@ -94,7 +117,7 @@ export function GalleryItem({
           accessibilityLabel={image.alt || _(msg`Image`)}
           accessibilityHint="">
           <Image
-            source={{uri: image.thumb}}
+            source={{uri: thumbUri}}
             style={[a.flex_1]}
             accessible={true}
             accessibilityLabel={image.alt}

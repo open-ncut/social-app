@@ -1,14 +1,20 @@
 import {type Insets} from 'react-native'
 import {type Service} from '@atproto/lex'
+import {type DidString} from '@atproto/syntax'
 import {api} from '@bsky/sdk'
 
-import {BLUESKY_PROXY_DID, CHAT_PROXY_DID, IS_DEV, MOD_PROXY_DID} from '#/env'
+import {BLUESKY_PROXY_DID, CHAT_PROXY_DID, MOD_PROXY_DID} from '#/env'
 import {type app} from '#/lexicons'
 
-export const OPEN_CAMPUS_SERVICE =
+export const OPEN_CAMPUS_SERVICE: string =
   process.env.EXPO_PUBLIC_OPEN_CAMPUS_SERVICE || 'http://localhost:3000'
-export const OPEN_CAMPUS_DID =
-  process.env.EXPO_PUBLIC_OPEN_CAMPUS_DID || 'did:web:campus.local'
+export const OPEN_CAMPUS_DID: DidString =
+  (process.env.EXPO_PUBLIC_OPEN_CAMPUS_DID as DidString | undefined) ||
+  'did:web:campus.local'
+export const OPEN_CAMPUS_PLC_DIRECTORY_URL: string = (
+  (process.env.EXPO_PUBLIC_PLC_DIRECTORY_URL as string | undefined) ||
+  `${OPEN_CAMPUS_SERVICE}/plc`
+).replace(/\/+$/, '')
 
 export const LOCAL_DEV_SERVICE = OPEN_CAMPUS_SERVICE
 export const STAGING_SERVICE = OPEN_CAMPUS_SERVICE
@@ -18,9 +24,12 @@ export const PUBLIC_BSKY_SERVICE = OPEN_CAMPUS_SERVICE
 export const DEFAULT_SERVICE = OPEN_CAMPUS_SERVICE
 const HELP_DESK_LANG = 'en-us'
 export const HELP_DESK_URL = `https://blueskyweb.zendesk.com/hc/${HELP_DESK_LANG}`
-export const CHAT_SERVICE = 'https://api.bsky.chat'
-export const EMBED_SERVICE = 'https://embed.bsky.app'
-export const EMBED_SCRIPT = `${EMBED_SERVICE}/static/embed.js`
+/*
+ * Chat always goes through the local open-campus service. The local server does
+ * not implement chat XRPC today, so these calls fail locally instead of
+ * silently reaching an external chat host.
+ */
+export const CHAT_SERVICE = OPEN_CAMPUS_SERVICE
 export const BSKY_DOWNLOAD_URL = 'https://bsky.app/download'
 export const STARTER_PACK_DEFAULT_SIZE = 150
 export const STARTER_PACK_MAX_SIZE = 500
@@ -122,29 +131,11 @@ export const IMAGE_SIZE_CONFIG_2K_1MB = {
   maxSize: 1000000,
 }
 
-export const STAGING_LINK_META_PROXY =
-  'https://cardyb.staging.bsky.dev/v1/extract?url='
-
-export const PROD_LINK_META_PROXY = 'https://cardyb.bsky.app/v1/extract?url='
-
-export function LINK_META_PROXY(_serviceUrl: string) {
-  if (IS_DEV) {
-    return STAGING_LINK_META_PROXY
-  }
-
-  return PROD_LINK_META_PROXY
-}
-
-export const STAGING_LINK_FAVICON_PROXY =
-  'https://cardyb.staging.bsky.dev/v1/favicon?url='
-
-export const PROD_LINK_FAVICON_PROXY = 'https://cardyb.bsky.app/v1/favicon?url='
-
-/** Serves a page's favicon as a PNG, at most 64px. */
-export function LINK_FAVICON_PROXY() {
-  return IS_DEV ? STAGING_LINK_FAVICON_PROXY : PROD_LINK_FAVICON_PROXY
-}
-
+/*
+ * Link metadata and favicon fetching used to go through cardyb. Closed mode
+ * removes those proxies entirely: link cards render from text already in the
+ * record, and favicons only use local blobs uploaded by the user.
+ */
 export const STATUS_PAGE_URL = 'https://status.bsky.app/'
 
 // Hitslop constants
@@ -165,6 +156,7 @@ export const BSKY_APP_ACCOUNT_DID = 'did:plc:z72i7hdynmk6r22z27h6tvur'
 
 export const BSKY_FEED_OWNER_DIDS = [
   BSKY_APP_ACCOUNT_DID,
+  OPEN_CAMPUS_DID,
   'did:plc:vpkhqolt662uhesyj6nxm7ys',
   'did:plc:q6gjnaw2blty4crticxkmujt',
 ]
@@ -213,7 +205,12 @@ export const KNOWN_SHUTDOWN_FEEDS = [
   'at://did:plc:wqowuobffl66jv3kpsvo7ak4/app.bsky.feed.generator/the-algorithm', // for you by skygaze
 ]
 
-export const GIF_SERVICE = 'https://gifs.bsky.app'
+/*
+ * GIF search and video upload are disabled in closed mode. The constants stay
+ * local so no code path can reach a third-party GIF or video service; the
+ * feature entry points are also gated.
+ */
+export const GIF_SERVICE = OPEN_CAMPUS_SERVICE
 
 export const GIF_KLIPY_SEARCH = (params: string) =>
   `${GIF_SERVICE}/klipy/v2/search?${params}`
@@ -222,8 +219,8 @@ export const GIF_KLIPY_FEATURED = (params: string) =>
 
 export const MAX_LABELERS = 20
 
-export const VIDEO_SERVICE = 'https://video.bsky.app'
-export const VIDEO_SERVICE_DID = 'did:web:video.bsky.app'
+export const VIDEO_SERVICE = OPEN_CAMPUS_SERVICE
+export const VIDEO_SERVICE_DID = OPEN_CAMPUS_DID
 
 export const VIDEO_MAX_DURATION_MS = 10 * 60 * 1000 // 10 minutes in milliseconds
 /**

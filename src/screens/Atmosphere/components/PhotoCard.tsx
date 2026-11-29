@@ -3,6 +3,7 @@ import {Image} from 'expo-image'
 import {moderateProfile} from '@bsky/sdk/moderation'
 import {useLingui} from '@lingui/react/macro'
 
+import {resolveLocalAssetUrl} from '#/lib/media/localAsset'
 import {sanitizeDisplayName} from '#/lib/strings/display-names'
 import {sanitizeHandle} from '#/lib/strings/handles'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
@@ -47,6 +48,7 @@ export function PhotoCard({
   const authorProfile = getAssociatedProfile(photo.associatedProfiles)
   const photos = getGalleryImages(photo)
   const image = photos[0]
+  const thumbnail = resolveLocalAssetUrl(image?.thumbnail)
   const likeCount = photo.likeCount ?? 0
   const photoCount = photo.photoCount ?? photos.length
   const title = photo.title
@@ -107,14 +109,16 @@ export function PhotoCard({
             a.rounded_md,
             t.atoms.bg_contrast_25,
           ]}>
-          <Image
-            source={image.thumbnail}
-            contentFit="cover"
-            accessibilityLabel={image.alt}
-            accessibilityHint=""
-            style={[a.w_full, a.h_full]}
-            accessible={!!image.alt}
-          />
+          {thumbnail ? (
+            <Image
+              source={thumbnail}
+              contentFit="cover"
+              accessibilityLabel={image.alt}
+              accessibilityHint=""
+              style={[a.w_full, a.h_full]}
+              accessible={!!image.alt}
+            />
+          ) : null}
           {interacted ? (
             <View
               testID="atmospherePhotoHoverOverlay"

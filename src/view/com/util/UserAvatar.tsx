@@ -23,6 +23,7 @@ import {
   useCameraPermission,
   usePhotoLibraryPermission,
 } from '#/lib/hooks/usePermissions'
+import {resolveLocalAssetUrl} from '#/lib/media/localAsset'
 import {compressIfNeeded} from '#/lib/media/manip'
 import {openCamera, openCropper, openPicker} from '#/lib/media/picker'
 import {type PickerImage} from '#/lib/media/picker.shared'
@@ -232,6 +233,7 @@ let UserAvatar = ({
 }: UserAvatarProps): React.ReactNode => {
   const t = useTheme()
   const finalShape = overrideShape ?? (type === 'user' ? 'circle' : 'square')
+  const resolvedAvatar = resolveLocalAssetUrl(avatar)
 
   const aviStyle = useMemo(() => {
     let borderRadius
@@ -307,7 +309,7 @@ let UserAvatar = ({
     ]
   }, [size, style])
 
-  return avatar &&
+  return resolvedAvatar &&
     !(moderation?.blur && IS_ANDROID /* android crashes with blur */) ? (
     <View style={containerStyle}>
       {usePlainRNImage ? (
@@ -317,7 +319,7 @@ let UserAvatar = ({
           style={aviStyle}
           resizeMode="cover"
           source={{
-            uri: hackModifyThumbnailPath(avatar, size < 90),
+            uri: hackModifyThumbnailPath(resolvedAvatar, size < 90),
           }}
           blurRadius={moderation?.blur ? BLUR_AMOUNT : 0}
           onLoad={onLoad}
@@ -328,7 +330,7 @@ let UserAvatar = ({
           style={aviStyle}
           contentFit="cover"
           source={{
-            uri: hackModifyThumbnailPath(avatar, size < 90),
+            uri: hackModifyThumbnailPath(resolvedAvatar, size < 90),
           }}
           blurRadius={moderation?.blur ? BLUR_AMOUNT : 0}
           onLoad={onLoad}
@@ -363,6 +365,7 @@ let EditableUserAvatar = ({
 }: EditableUserAvatarProps): React.ReactNode => {
   const t = useTheme()
   const {_} = useLingui()
+  const resolvedAvatar = resolveLocalAssetUrl(avatar)
   const {requestCameraAccessIfNeeded} = useCameraPermission()
   const {requestPhotoAccessIfNeeded} = usePhotoLibraryPermission()
   const [rawImage, setRawImage] = useState<ComposerImage | undefined>()
@@ -465,11 +468,11 @@ let EditableUserAvatar = ({
         <Menu.Trigger label={_(msg`Edit avatar`)}>
           {({props}) => (
             <Pressable {...props} testID="changeAvatarBtn">
-              {avatar ? (
+              {resolvedAvatar ? (
                 <ExpoImage
                   testID="userAvatarImage"
                   style={aviStyle}
-                  source={{uri: avatar}}
+                  source={{uri: resolvedAvatar}}
                   accessibilityRole="image"
                 />
               ) : (

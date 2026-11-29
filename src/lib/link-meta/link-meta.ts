@@ -1,5 +1,3 @@
-import {LINK_META_PROXY} from '#/lib/constants'
-import {getGiphyMetaUri} from '#/lib/strings/embed-player'
 import {parseStarterPackUri} from '#/lib/strings/starter-pack'
 import {type app} from '#/lexicons'
 import {isBskyAppUrl} from '../strings/url-helpers'
@@ -30,101 +28,38 @@ export interface LinkMeta {
   view?: app.bsky.embed.external.View
 }
 
-type CardybLinkMetaResponse = {
-  error: string
-  url: string
-  title?: string
-  description?: string
-  image?: string
-  author?: string
-  associated_refs?: LinkMeta['associatedRefs']
-  view?: LinkMeta['view']
-  external_view?: LinkMeta['view']
-}
-
-export async function getLinkMeta(
+export function getLinkMeta(
   url: string,
-  timeout = 15e3,
-  /** Called only when starting a metadata request for an external HTTP(S) URL. */
-  onFetchStart?: () => void,
+  _timeout = 15e3,
+  /** Kept for call sites that report when a metadata request starts. */
+  _onFetchStart?: () => void,
 ): Promise<LinkMeta> {
   if (isBskyAppUrl(url) && !parseStarterPackUri(url)) {
-    return {
+    return Promise.resolve({
       likelyType: LikelyType.AtpData,
       url,
-    }
+    })
   }
 
   let urlp
-  let shouldFollowRedirect = false
   try {
     urlp = new URL(url)
-
-    // Get Giphy meta uri if this is any form of giphy link
-    const giphyMetaUri = getGiphyMetaUri(urlp)
-    if (giphyMetaUri) {
-      url = giphyMetaUri
-      urlp = new URL(url)
-    }
-    // follow redirects for soundcloud shortlinks
-    // QUESTION - do we want to follow redirects in other cases? -sfn
-    shouldFollowRedirect = urlp.hostname === 'on.soundcloud.com'
   } catch (e) {
-    return {
+    return Promise.resolve({
       error: 'Invalid URL',
       likelyType: LikelyType.Other,
       url,
-    }
+    })
   }
-  const likelyType = getLikelyType(urlp)
-  const meta: LinkMeta = {
-    likelyType,
+  /*
+   * Closed mode never fetches link previews. Callers still receive the URL so
+   * they can store and display the link itself; title, description, and image
+   * come only from the post record.
+   */
+  return Promise.resolve({
+    likelyType: getLikelyType(urlp),
     url,
-  }
-  if (likelyType === LikelyType.Image) {
-    return meta
-  }
-
-  const isExternalUrl =
-    (urlp.protocol === 'https:' || urlp.protocol === 'http:') &&
-    urlp.hostname !== 'bsky.app' &&
-    !urlp.hostname.endsWith('.bsky.app')
-  const controller = new AbortController()
-  const to = setTimeout(() => controller.abort(), timeout || 5e3)
-
-  try {
-    if (isExternalUrl) {
-      onFetchStart?.()
-    }
-    const response = await fetch(
-      `${LINK_META_PROXY('')}${encodeURIComponent(url)}`,
-      {signal: controller.signal},
-    )
-
-    const body = (await response.json()) as CardybLinkMetaResponse
-
-    if (body.error !== '') {
-      throw new Error(body.error)
-    }
-
-    meta.description = body.description
-    meta.image = body.image
-    meta.author = body.author
-    meta.title = body.title
-    meta.associatedRefs = body.associated_refs
-    meta.view = body.view || body.external_view
-    if (shouldFollowRedirect) {
-      meta.url = body.url
-    }
-  } catch (e) {
-    // failed
-    console.error(e)
-    meta.error = e instanceof Error ? e.toString() : 'Failed to fetch link'
-  } finally {
-    clearTimeout(to)
-  }
-
-  return meta
+  })
 }
 
 const IMAGE_PATH_REGEX =

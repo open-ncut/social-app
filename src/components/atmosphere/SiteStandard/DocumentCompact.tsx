@@ -3,6 +3,7 @@ import {Image} from 'expo-image'
 import {useLingui} from '@lingui/react/macro'
 
 import {useHaptics} from '#/lib/haptics'
+import {resolveLocalAssetUrl} from '#/lib/media/localAsset'
 import {shareUrl} from '#/lib/sharing'
 import {toNiceDomain} from '#/lib/strings/url-helpers'
 import {AtmosphereCardMenu} from '#/screens/Atmosphere/components/AtmosphereCardMenu'
@@ -70,6 +71,7 @@ function DocumentCompactBase({
   const t = useTheme()
   const haptics = useHaptics()
   const niceUrl = toNiceDomain(view.uri)
+  const image = resolveLocalAssetUrl(view.image)
   const publisher = view.publisher
   const {paddingTop, paddingRight} = extractPadding(containerStyle)
   /* A sibling of the article link; interactive elements can't nest in one. */
@@ -161,9 +163,9 @@ function DocumentCompactBase({
                 )}
               </View>
 
-              {!!view.image && (
+              {!!image && (
                 <Image
-                  source={{uri: view.image}}
+                  source={{uri: image}}
                   contentFit="cover"
                   style={[
                     a.flex_shrink_0,

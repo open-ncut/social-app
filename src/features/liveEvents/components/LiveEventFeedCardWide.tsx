@@ -6,6 +6,7 @@ import {msg} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react'
 import {Trans} from '@lingui/react/macro'
 
+import {resolveLocalAssetUrl} from '#/lib/media/localAsset'
 import {useCallOnce} from '#/lib/once'
 import {isBskyCustomFeedUrl} from '#/lib/strings/url-helpers'
 import {atoms as a, useBreakpoints, utils} from '#/alf'
@@ -31,6 +32,7 @@ export function LiveEventFeedCardWide({
   const {gtPhone} = useBreakpoints()
 
   const layout = feed.layouts.wide
+  const image = resolveLocalAssetUrl(layout.image)
   const overlayColor = layout.overlayColor
   const textColor = layout.textColor
   const url = useMemo(() => {
@@ -70,15 +72,17 @@ export function LiveEventFeedCardWide({
                 aspectRatio: gtPhone ? 576 / 144 : 369 / 100,
               },
             ]}>
-            <Image
-              accessibilityIgnoresInvertColors
-              source={{uri: layout.image}}
-              placeholder={{blurhash: layout.blurhash}}
-              style={[a.absolute, a.inset_0, a.w_full, a.h_full]}
-              contentFit="cover"
-              placeholderContentFit="cover"
-              useAppleWebpCodec
-            />
+            {image ? (
+              <Image
+                accessibilityIgnoresInvertColors
+                source={{uri: image}}
+                placeholder={{blurhash: layout.blurhash}}
+                style={[a.absolute, a.inset_0, a.w_full, a.h_full]}
+                contentFit="cover"
+                placeholderContentFit="cover"
+                useAppleWebpCodec
+              />
+            ) : null}
 
             <LinearGradient
               colors={[overlayColor, utils.alpha(overlayColor, 0)]}

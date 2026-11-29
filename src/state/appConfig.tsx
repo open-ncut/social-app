@@ -1,7 +1,7 @@
 import {createContext, useContext} from 'react'
 import {QueryClient, useQuery} from '@tanstack/react-query'
 
-import {APP_CONFIG_URL} from '#/env'
+import {APP_CONFIG_URL, OPEN_CAMPUS_CLOSED} from '#/env'
 
 const qc = new QueryClient()
 const appConfigQueryKey = ['app-config']
@@ -29,6 +29,7 @@ export const DEFAULT_APP_CONFIG_RESPONSE: AppConfigResponse = {
 let fetchAppConfigPromise: Promise<AppConfigResponse> | undefined
 
 async function fetchAppConfig(): Promise<AppConfigResponse | null> {
+  if (OPEN_CAMPUS_CLOSED) return DEFAULT_APP_CONFIG_RESPONSE
   try {
     if (!fetchAppConfigPromise) {
       fetchAppConfigPromise = (async () => {
@@ -52,6 +53,7 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
     {
       staleTime: Infinity,
       queryKey: appConfigQueryKey,
+      enabled: !OPEN_CAMPUS_CLOSED,
       refetchInterval: query => {
         // refetch regularly if fetch failed, otherwise never refetch
         return query.state.status === 'error' ? 60e3 : Infinity

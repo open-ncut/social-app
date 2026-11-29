@@ -24,6 +24,7 @@ import {
 import {type ComposerImage} from '#/state/gallery'
 import {createComposerImage} from '#/state/gallery'
 import {type ChatInvitePreview} from '#/state/queries/join-links'
+import {OPEN_CAMPUS_CLOSED} from '#/env'
 import {type Gif} from '#/features/gifPicker/types'
 import {app, chat, com} from '#/lexicons'
 import {createGIFDescription} from '../gif-alt-text'
@@ -236,6 +237,21 @@ export async function resolveLink(
 }
 
 export async function resolveGif(gif: Gif): Promise<ResolvedExternalLink> {
+  if (OPEN_CAMPUS_CLOSED) {
+    /*
+     * Keep a stale draft's GIF as a plain external link. Never download the
+     * provider preview or upload it to the PDS in closed mode.
+     */
+    const altText = gif.content_description || gif.title
+    return {
+      type: 'external',
+      uri: gif.media_formats.gif.url,
+      title: altText,
+      description: createGIFDescription(altText),
+      thumb: undefined,
+    }
+  }
+
   const gifUrl = gif.media_formats.gif.url
   const params = new URLSearchParams()
   params.set('hh', String(gif.media_formats.gif.dims[1]))

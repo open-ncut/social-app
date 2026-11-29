@@ -5,6 +5,7 @@ import {msg} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react'
 import {Trans} from '@lingui/react/macro'
 
+import {resolveLocalAssetUrl} from '#/lib/media/localAsset'
 import {sanitizeDisplayName} from '#/lib/strings/display-names'
 import {sanitizeHandle} from '#/lib/strings/handles'
 import {type ComposerOptsPostRef} from '#/state/shell/composer'
@@ -176,6 +177,32 @@ function galleryItemsToImages(
     }))
 }
 
+function ComposerReplyToImage({
+  image,
+}: {
+  image: app.bsky.embed.images.ViewImage
+}) {
+  const t = useTheme()
+  const uri = resolveLocalAssetUrl(image.thumb)
+  if (!uri) {
+    return (
+      <View
+        style={[a.flex_1, t.atoms.bg_contrast_25]}
+        accessibilityLabel={image.alt}
+        accessibilityHint=""
+      />
+    )
+  }
+  return (
+    <Image
+      source={{uri}}
+      style={[a.flex_1]}
+      accessibilityIgnoresInvertColors
+      useAppleWebpCodec
+    />
+  )
+}
+
 function ComposerReplyToImages({
   images,
   totalNumber,
@@ -197,84 +224,32 @@ function ComposerReplyToImages({
           width: 64,
         },
       ]}>
-      {(images.length === 1 && (
-        <Image
-          source={{uri: images[0].thumb}}
-          style={[a.flex_1]}
-          accessibilityIgnoresInvertColors
-          useAppleWebpCodec
-        />
-      )) ||
+      {(images.length === 1 && <ComposerReplyToImage image={images[0]} />) ||
         (images.length === 2 && (
           <View style={[a.flex_1, a.flex_row, a.gap_2xs]}>
-            <Image
-              source={{uri: images[0].thumb}}
-              style={[a.flex_1]}
-              accessibilityIgnoresInvertColors
-              useAppleWebpCodec
-            />
-            <Image
-              source={{uri: images[1].thumb}}
-              style={[a.flex_1]}
-              accessibilityIgnoresInvertColors
-              useAppleWebpCodec
-            />
+            <ComposerReplyToImage image={images[0]} />
+            <ComposerReplyToImage image={images[1]} />
           </View>
         )) ||
         (images.length === 3 && (
           <View style={[a.flex_1, a.flex_row, a.gap_2xs]}>
-            <Image
-              source={{uri: images[0].thumb}}
-              style={[a.flex_1]}
-              accessibilityIgnoresInvertColors
-              useAppleWebpCodec
-            />
+            <ComposerReplyToImage image={images[0]} />
             <View style={[a.flex_1, a.gap_2xs]}>
-              <Image
-                source={{uri: images[1].thumb}}
-                style={[a.flex_1]}
-                accessibilityIgnoresInvertColors
-                useAppleWebpCodec
-              />
-              <Image
-                source={{uri: images[2].thumb}}
-                style={[a.flex_1]}
-                accessibilityIgnoresInvertColors
-                useAppleWebpCodec
-              />
+              <ComposerReplyToImage image={images[1]} />
+              <ComposerReplyToImage image={images[2]} />
             </View>
           </View>
         )) ||
         (images.length === 4 && (
           <View style={[a.flex_1, a.gap_2xs]}>
             <View style={[a.flex_1, a.flex_row, a.gap_2xs]}>
-              <Image
-                source={{uri: images[0].thumb}}
-                style={[a.flex_1]}
-                accessibilityIgnoresInvertColors
-                useAppleWebpCodec
-              />
-              <Image
-                source={{uri: images[1].thumb}}
-                style={[a.flex_1]}
-                accessibilityIgnoresInvertColors
-                useAppleWebpCodec
-              />
+              <ComposerReplyToImage image={images[0]} />
+              <ComposerReplyToImage image={images[1]} />
             </View>
             <View style={[a.flex_1, a.flex_row, a.gap_2xs]}>
-              <Image
-                source={{uri: images[2].thumb}}
-                style={[a.flex_1]}
-                accessibilityIgnoresInvertColors
-                useAppleWebpCodec
-              />
+              <ComposerReplyToImage image={images[2]} />
               <View style={[a.relative, a.flex_1]}>
-                <Image
-                  source={{uri: images[3].thumb}}
-                  style={[a.flex_1]}
-                  accessibilityIgnoresInvertColors
-                  useAppleWebpCodec
-                />
+                <ComposerReplyToImage image={images[3]} />
                 {totalNumber > 4 && (
                   <View
                     style={[

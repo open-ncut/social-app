@@ -66,16 +66,16 @@ describe('session', () => {
   it('can log in and out', () => {
     let state = getInitialState([])
     expect(printState(state)).toMatchInlineSnapshot(`
-      {
-        "accounts": [],
-        "currentBundleState": {
-          "bundle": {
-            "service": "https://public.api.bsky.app/",
-          },
-          "did": undefined,
-        },
-        "needsPersist": false,
-      }
+     {
+       "accounts": [],
+       "currentBundleState": {
+         "bundle": {
+           "service": "http://localhost:3000/",
+         },
+         "did": undefined,
+       },
+       "needsPersist": false,
+     }
     `)
 
     const aliceBundle = makeBundle('https://alice.com')
@@ -139,32 +139,32 @@ describe('session', () => {
     expect(state.accounts[0].accessJwt).toBe(undefined)
     expect(state.accounts[0].refreshJwt).toBe(undefined)
     expect(printState(state)).toMatchInlineSnapshot(`
-      {
-        "accounts": [
-          {
-            "accessJwt": undefined,
-            "active": true,
-            "did": "alice-did",
-            "email": undefined,
-            "emailAuthFactor": false,
-            "emailConfirmed": false,
-            "handle": "alice.test",
-            "isSelfHosted": true,
-            "pdsUrl": undefined,
-            "refreshJwt": undefined,
-            "service": "https://alice.com/",
-            "signupQueued": false,
-            "status": undefined,
-          },
-        ],
-        "currentBundleState": {
-          "bundle": {
-            "service": "https://public.api.bsky.app/",
-          },
-          "did": undefined,
-        },
-        "needsPersist": true,
-      }
+     {
+       "accounts": [
+         {
+           "accessJwt": undefined,
+           "active": true,
+           "did": "alice-did",
+           "email": undefined,
+           "emailAuthFactor": false,
+           "emailConfirmed": false,
+           "handle": "alice.test",
+           "isSelfHosted": true,
+           "pdsUrl": undefined,
+           "refreshJwt": undefined,
+           "service": "https://alice.com/",
+           "signupQueued": false,
+           "status": undefined,
+         },
+       ],
+       "currentBundleState": {
+         "bundle": {
+           "service": "http://localhost:3000/",
+         },
+         "did": undefined,
+       },
+       "needsPersist": true,
+     }
     `)
   })
 
@@ -447,62 +447,62 @@ describe('session', () => {
     expect(state.accounts[2].accessJwt).toBe(undefined)
     expect(state.accounts[2].refreshJwt).toBe(undefined)
     expect(printState(state)).toMatchInlineSnapshot(`
-      {
-        "accounts": [
-          {
-            "accessJwt": undefined,
-            "active": true,
-            "did": "jay-did",
-            "email": undefined,
-            "emailAuthFactor": false,
-            "emailConfirmed": false,
-            "handle": "jay.test",
-            "isSelfHosted": true,
-            "pdsUrl": undefined,
-            "refreshJwt": undefined,
-            "service": "https://jay.com/",
-            "signupQueued": false,
-            "status": undefined,
-          },
-          {
-            "accessJwt": undefined,
-            "active": true,
-            "did": "alice-did",
-            "email": undefined,
-            "emailAuthFactor": false,
-            "emailConfirmed": false,
-            "handle": "alice-updated.test",
-            "isSelfHosted": true,
-            "pdsUrl": undefined,
-            "refreshJwt": undefined,
-            "service": "https://alice.com/",
-            "signupQueued": false,
-            "status": undefined,
-          },
-          {
-            "accessJwt": undefined,
-            "active": true,
-            "did": "bob-did",
-            "email": undefined,
-            "emailAuthFactor": false,
-            "emailConfirmed": false,
-            "handle": "bob.test",
-            "isSelfHosted": true,
-            "pdsUrl": undefined,
-            "refreshJwt": undefined,
-            "service": "https://bob.com/",
-            "signupQueued": false,
-            "status": undefined,
-          },
-        ],
-        "currentBundleState": {
-          "bundle": {
-            "service": "https://public.api.bsky.app/",
-          },
-          "did": undefined,
-        },
-        "needsPersist": true,
-      }
+     {
+       "accounts": [
+         {
+           "accessJwt": undefined,
+           "active": true,
+           "did": "jay-did",
+           "email": undefined,
+           "emailAuthFactor": false,
+           "emailConfirmed": false,
+           "handle": "jay.test",
+           "isSelfHosted": true,
+           "pdsUrl": undefined,
+           "refreshJwt": undefined,
+           "service": "https://jay.com/",
+           "signupQueued": false,
+           "status": undefined,
+         },
+         {
+           "accessJwt": undefined,
+           "active": true,
+           "did": "alice-did",
+           "email": undefined,
+           "emailAuthFactor": false,
+           "emailConfirmed": false,
+           "handle": "alice-updated.test",
+           "isSelfHosted": true,
+           "pdsUrl": undefined,
+           "refreshJwt": undefined,
+           "service": "https://alice.com/",
+           "signupQueued": false,
+           "status": undefined,
+         },
+         {
+           "accessJwt": undefined,
+           "active": true,
+           "did": "bob-did",
+           "email": undefined,
+           "emailAuthFactor": false,
+           "emailConfirmed": false,
+           "handle": "bob.test",
+           "isSelfHosted": true,
+           "pdsUrl": undefined,
+           "refreshJwt": undefined,
+           "service": "https://bob.com/",
+           "signupQueued": false,
+           "status": undefined,
+         },
+       ],
+       "currentBundleState": {
+         "bundle": {
+           "service": "http://localhost:3000/",
+         },
+         "did": undefined,
+       },
+       "needsPersist": true,
+     }
     `)
   })
 
@@ -539,32 +539,32 @@ describe('session', () => {
     expect(state.accounts[0].refreshJwt).toBe(undefined)
     expect(state.currentBundleState.did).toBe(undefined)
     expect(printState(state)).toMatchInlineSnapshot(`
-      {
-        "accounts": [
-          {
-            "accessJwt": undefined,
-            "active": true,
-            "did": "alice-did",
-            "email": undefined,
-            "emailAuthFactor": false,
-            "emailConfirmed": false,
-            "handle": "alice.test",
-            "isSelfHosted": true,
-            "pdsUrl": undefined,
-            "refreshJwt": undefined,
-            "service": "https://alice.com/",
-            "signupQueued": false,
-            "status": undefined,
-          },
-        ],
-        "currentBundleState": {
-          "bundle": {
-            "service": "https://public.api.bsky.app/",
-          },
-          "did": undefined,
-        },
-        "needsPersist": true,
-      }
+     {
+       "accounts": [
+         {
+           "accessJwt": undefined,
+           "active": true,
+           "did": "alice-did",
+           "email": undefined,
+           "emailAuthFactor": false,
+           "emailConfirmed": false,
+           "handle": "alice.test",
+           "isSelfHosted": true,
+           "pdsUrl": undefined,
+           "refreshJwt": undefined,
+           "service": "https://alice.com/",
+           "signupQueued": false,
+           "status": undefined,
+         },
+       ],
+       "currentBundleState": {
+         "bundle": {
+           "service": "http://localhost:3000/",
+         },
+         "did": undefined,
+       },
+       "needsPersist": true,
+     }
     `)
 
     const aliceBundle2 = makeBundle('https://alice.com')
@@ -648,16 +648,16 @@ describe('session', () => {
     expect(state.accounts.length).toBe(0)
     expect(state.currentBundleState.did).toBe(undefined)
     expect(printState(state)).toMatchInlineSnapshot(`
-      {
-        "accounts": [],
-        "currentBundleState": {
-          "bundle": {
-            "service": "https://public.api.bsky.app/",
-          },
-          "did": undefined,
-        },
-        "needsPersist": true,
-      }
+     {
+       "accounts": [],
+       "currentBundleState": {
+         "bundle": {
+           "service": "http://localhost:3000/",
+         },
+         "did": undefined,
+       },
+       "needsPersist": true,
+     }
     `)
   })
 
@@ -797,47 +797,47 @@ describe('session', () => {
     expect(state.accounts[1].refreshJwt).toBe('alice-refresh-jwt-1')
     expect(state.currentBundleState.did).toBe(undefined)
     expect(printState(state)).toMatchInlineSnapshot(`
-      {
-        "accounts": [
-          {
-            "accessJwt": undefined,
-            "active": true,
-            "did": "bob-did",
-            "email": undefined,
-            "emailAuthFactor": false,
-            "emailConfirmed": false,
-            "handle": "bob.test",
-            "isSelfHosted": true,
-            "pdsUrl": undefined,
-            "refreshJwt": undefined,
-            "service": "https://bob.com/",
-            "signupQueued": false,
-            "status": undefined,
-          },
-          {
-            "accessJwt": "alice-access-jwt-1",
-            "active": true,
-            "did": "alice-did",
-            "email": undefined,
-            "emailAuthFactor": false,
-            "emailConfirmed": false,
-            "handle": "alice.test",
-            "isSelfHosted": true,
-            "pdsUrl": undefined,
-            "refreshJwt": "alice-refresh-jwt-1",
-            "service": "https://alice.com/",
-            "signupQueued": false,
-            "status": undefined,
-          },
-        ],
-        "currentBundleState": {
-          "bundle": {
-            "service": "https://public.api.bsky.app/",
-          },
-          "did": undefined,
-        },
-        "needsPersist": true,
-      }
+     {
+       "accounts": [
+         {
+           "accessJwt": undefined,
+           "active": true,
+           "did": "bob-did",
+           "email": undefined,
+           "emailAuthFactor": false,
+           "emailConfirmed": false,
+           "handle": "bob.test",
+           "isSelfHosted": true,
+           "pdsUrl": undefined,
+           "refreshJwt": undefined,
+           "service": "https://bob.com/",
+           "signupQueued": false,
+           "status": undefined,
+         },
+         {
+           "accessJwt": "alice-access-jwt-1",
+           "active": true,
+           "did": "alice-did",
+           "email": undefined,
+           "emailAuthFactor": false,
+           "emailConfirmed": false,
+           "handle": "alice.test",
+           "isSelfHosted": true,
+           "pdsUrl": undefined,
+           "refreshJwt": "alice-refresh-jwt-1",
+           "service": "https://alice.com/",
+           "signupQueued": false,
+           "status": undefined,
+         },
+       ],
+       "currentBundleState": {
+         "bundle": {
+           "service": "http://localhost:3000/",
+         },
+         "did": undefined,
+       },
+       "needsPersist": true,
+     }
     `)
   })
 
@@ -1504,32 +1504,32 @@ describe('session', () => {
     expect(state.accounts[0].refreshJwt).toBe(undefined)
     expect(state.currentBundleState.did).toBe(undefined)
     expect(printState(state)).toMatchInlineSnapshot(`
-      {
-        "accounts": [
-          {
-            "accessJwt": undefined,
-            "active": true,
-            "did": "alice-did",
-            "email": undefined,
-            "emailAuthFactor": false,
-            "emailConfirmed": false,
-            "handle": "alice.test",
-            "isSelfHosted": true,
-            "pdsUrl": undefined,
-            "refreshJwt": undefined,
-            "service": "https://alice.com/",
-            "signupQueued": false,
-            "status": undefined,
-          },
-        ],
-        "currentBundleState": {
-          "bundle": {
-            "service": "https://public.api.bsky.app/",
-          },
-          "did": undefined,
-        },
-        "needsPersist": true,
-      }
+     {
+       "accounts": [
+         {
+           "accessJwt": undefined,
+           "active": true,
+           "did": "alice-did",
+           "email": undefined,
+           "emailAuthFactor": false,
+           "emailConfirmed": false,
+           "handle": "alice.test",
+           "isSelfHosted": true,
+           "pdsUrl": undefined,
+           "refreshJwt": undefined,
+           "service": "https://alice.com/",
+           "signupQueued": false,
+           "status": undefined,
+         },
+       ],
+       "currentBundleState": {
+         "bundle": {
+           "service": "http://localhost:3000/",
+         },
+         "did": undefined,
+       },
+       "needsPersist": true,
+     }
     `)
   })
 
@@ -1661,32 +1661,32 @@ describe('session', () => {
     expect(state.currentBundleState.did).toBe(undefined)
     expect(state.needsPersist).toBe(false)
     expect(printState(state)).toMatchInlineSnapshot(`
-      {
-        "accounts": [
-          {
-            "accessJwt": "clarence-access-jwt-2",
-            "active": true,
-            "did": "clarence-did",
-            "email": undefined,
-            "emailAuthFactor": false,
-            "emailConfirmed": false,
-            "handle": "clarence.test",
-            "isSelfHosted": true,
-            "pdsUrl": undefined,
-            "refreshJwt": "clarence-refresh-jwt-2",
-            "service": "https://clarence.com/",
-            "signupQueued": false,
-            "status": undefined,
-          },
-        ],
-        "currentBundleState": {
-          "bundle": {
-            "service": "https://public.api.bsky.app/",
-          },
-          "did": undefined,
-        },
-        "needsPersist": false,
-      }
+     {
+       "accounts": [
+         {
+           "accessJwt": "clarence-access-jwt-2",
+           "active": true,
+           "did": "clarence-did",
+           "email": undefined,
+           "emailAuthFactor": false,
+           "emailConfirmed": false,
+           "handle": "clarence.test",
+           "isSelfHosted": true,
+           "pdsUrl": undefined,
+           "refreshJwt": "clarence-refresh-jwt-2",
+           "service": "https://clarence.com/",
+           "signupQueued": false,
+           "status": undefined,
+         },
+       ],
+       "currentBundleState": {
+         "bundle": {
+           "service": "http://localhost:3000/",
+         },
+         "did": undefined,
+       },
+       "needsPersist": false,
+     }
     `)
   })
 

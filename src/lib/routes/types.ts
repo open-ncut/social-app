@@ -81,6 +81,14 @@ export type CommonNavigatorParams = {
   AppearanceSettings: undefined
   BetaFeaturesSettings: undefined
   AccountSettings: undefined
+  LegacyMigrationSettings:
+    | {
+        platform?: 'dlxy' | 'xym'
+        externalUid?: string
+        shadowDid?: string
+        displayName?: string
+      }
+    | undefined
   AutomationLabelSettings: undefined
   PrivacyAndSecuritySettings: undefined
   ActivityPrivacySettings: undefined

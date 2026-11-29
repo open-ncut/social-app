@@ -5,6 +5,7 @@ import {LinearGradient} from 'expo-linear-gradient'
 import {msg} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react'
 
+import {resolveLocalAssetUrl} from '#/lib/media/localAsset'
 import {useCallOnce} from '#/lib/once'
 import {isBskyCustomFeedUrl} from '#/lib/strings/url-helpers'
 import {atoms as a, utils} from '#/alf'
@@ -30,6 +31,7 @@ export function LiveEventFeedCardCompact({
   const ax = useAnalytics()
 
   const layout = feed.layouts.compact
+  const image = resolveLocalAssetUrl(layout.image)
   const overlayColor = layout.overlayColor
   const textColor = layout.textColor
   const url = useMemo(() => {
@@ -62,15 +64,17 @@ export function LiveEventFeedCardCompact({
         <View style={[roundedStyles, a.shadow_md, a.w_full]}>
           <View
             style={[a.w_full, a.align_start, a.overflow_hidden, roundedStyles]}>
-            <Image
-              accessibilityIgnoresInvertColors
-              source={{uri: layout.image}}
-              placeholder={{blurhash: layout.blurhash}}
-              style={[a.absolute, a.inset_0, a.w_full, a.h_full]}
-              contentFit="cover"
-              placeholderContentFit="cover"
-              useAppleWebpCodec
-            />
+            {image ? (
+              <Image
+                accessibilityIgnoresInvertColors
+                source={{uri: image}}
+                placeholder={{blurhash: layout.blurhash}}
+                style={[a.absolute, a.inset_0, a.w_full, a.h_full]}
+                contentFit="cover"
+                placeholderContentFit="cover"
+                useAppleWebpCodec
+              />
+            ) : null}
 
             <LinearGradient
               colors={[overlayColor, utils.alpha(overlayColor, 0)]}

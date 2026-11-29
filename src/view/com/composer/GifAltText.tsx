@@ -6,10 +6,7 @@ import {Plural, Trans} from '@lingui/react/macro'
 
 import {HITSLOP_10, MAX_ALT_TEXT} from '#/lib/constants'
 import {parseAltFromGIFDescription} from '#/lib/gif-alt-text'
-import {
-  type EmbedPlayerParams,
-  parseEmbedPlayerFromUrl,
-} from '#/lib/strings/embed-player'
+import {type EmbedPlayerParams} from '#/lib/strings/embed-player'
 import {enforceLen} from '#/lib/strings/helpers'
 import {useResolveGifQuery} from '#/state/queries/resolve-link'
 import {AltTextCounterWrapper} from '#/view/com/composer/AltTextCounterWrapper'
@@ -37,7 +34,11 @@ export function GifAltTextDialog({
 }) {
   const {data} = useResolveGifQuery(gif)
   const vendorAltText = parseAltFromGIFDescription(data?.description ?? '').alt
-  const params = data ? parseEmbedPlayerFromUrl(data.uri) : undefined
+  /*
+   * GIF selection is disabled in closed mode, and external player params are
+   * never constructed. Drafts with a stale GIF get no alt-text dialog.
+   */
+  const params: EmbedPlayerParams | undefined = undefined
   if (!data || !params) {
     return null
   }

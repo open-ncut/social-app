@@ -23,26 +23,16 @@ describe('getLinkMeta', () => {
     global.fetch = originalFetch
   })
 
-  it('fetches metadata for stream.place routes that look like files', async () => {
-    const fetchMock = jest.fn().mockResolvedValue({
-      json: () =>
-        Promise.resolve({
-          error: '',
-          description: 'AT Protocol livestreams',
-          image: 'https://stream.place/thumbnail.jpg',
-          title: 'atproto.com on stream.place',
-        }),
-    })
+  it('does not fetch metadata for external links in closed mode', async () => {
+    const fetchMock = jest.fn()
     global.fetch = fetchMock
 
     const output = await getLinkMeta('https://stream.place/atproto.com')
 
-    expect(fetchMock).toHaveBeenCalledTimes(1)
-    expect(output).toMatchObject({
-      description: 'AT Protocol livestreams',
-      image: 'https://stream.place/thumbnail.jpg',
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(output).toEqual({
       likelyType: LikelyType.HTML,
-      title: 'atproto.com on stream.place',
+      url: 'https://stream.place/atproto.com',
     })
   })
 

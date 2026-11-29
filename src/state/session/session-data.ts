@@ -22,6 +22,15 @@ export function isSignupQueued(accessJwt: string | undefined) {
 }
 
 /**
+ * Services hosted by the app operator. open-campus runs its own service, but
+ * accounts that still point at Bluesky's hosted PDS are not self-hosted.
+ */
+const HOSTED_SERVICE_PREFIXES = [
+  BSKY_SERVICE.replace(/\/+$/, ''),
+  'https://bsky.social',
+]
+
+/**
  * Convert live `PasswordSession` session data into the persisted
  * `SessionAccount` snapshot.
  *
@@ -56,7 +65,9 @@ export function sessionDataToSessionAccount(
     active: session.active,
     status: session.status,
     pdsUrl: pdsUrl ? new URL(pdsUrl).toString() : undefined,
-    isSelfHosted: !normalizedService.startsWith(BSKY_SERVICE),
+    isSelfHosted: !HOSTED_SERVICE_PREFIXES.some(prefix =>
+      normalizedService.startsWith(prefix),
+    ),
   }
 }
 

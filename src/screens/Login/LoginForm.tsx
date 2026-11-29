@@ -2,9 +2,11 @@ import {useRef, useState} from 'react'
 import {Keyboard, type TextInput, View} from 'react-native'
 import {LexAuthFactorError} from '@atproto/lex-password-session'
 import {Trans, useLingui} from '@lingui/react/macro'
+import {useNavigation} from '@react-navigation/native'
 
 import {DEFAULT_SERVICE, HITSLOP_10} from '#/lib/constants'
 import {useRequestNotificationsPermission} from '#/lib/notifications/notifications'
+import {type NavigationProp} from '#/lib/routes/types'
 import {cleanError, isNetworkError} from '#/lib/strings/errors'
 import {createFullHandle} from '#/lib/strings/handles'
 import {checkAndFormatResetCode} from '#/lib/strings/password'
@@ -82,6 +84,7 @@ export const LoginForm = ({
   const {t: l} = useLingui()
   const {login} = useSessionApi()
   const {accounts} = useSession()
+  const navigation = useNavigation<NavigationProp>()
   const requestNotificationsPermission = useRequestNotificationsPermission()
   const {setShowLoggedOut} = useLoggedOutViewControls()
   const setHasCheckedForStarterPack = useSetHasCheckedForStarterPack()
@@ -554,6 +557,20 @@ export const LoginForm = ({
           </Trans>
         </Text>
       )}
+
+      <View style={[a.pt_sm, a.align_center]}>
+        <Button
+          label="认领哆啦校圈 / 校园喵账号"
+          size="small"
+          color="primary_subtle"
+          variant="ghost"
+          onPress={() => {
+            setShowLoggedOut(false)
+            navigation.navigate('LegacyMigrationSettings')
+          }}>
+          <ButtonText>认领哆啦校圈 / 校园喵账号</ButtonText>
+        </Button>
+      </View>
 
       {!gtMobile && (
         <HostingProviderIndicator

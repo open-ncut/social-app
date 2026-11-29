@@ -131,11 +131,11 @@ import {AppPasswordsScreen} from '#/screens/Settings/AppPasswords'
 import {AutomationLabelSettingsScreen} from '#/screens/Settings/AutomationLabelSettings'
 import {BetaFeaturesSettingsScreen} from '#/screens/Settings/BetaFeaturesSettings'
 import {ContentAndMediaSettingsScreen} from '#/screens/Settings/ContentAndMediaSettings'
-import {ExternalMediaPreferencesScreen} from '#/screens/Settings/ExternalMediaPreferences'
 import {FindContactsSettingsScreen} from '#/screens/Settings/FindContactsSettings'
 import {FollowingFeedPreferencesScreen} from '#/screens/Settings/FollowingFeedPreferences'
 import {InterestsSettingsScreen} from '#/screens/Settings/InterestsSettings'
 import {LanguageSettingsScreen} from '#/screens/Settings/LanguageSettings'
+import {LegacyMigrationSettingsScreen} from '#/screens/Settings/LegacyMigrationSettings'
 import {LegacyNotificationSettingsScreen} from '#/screens/Settings/LegacyNotificationSettings'
 import {NotificationSettingsScreen} from '#/screens/Settings/NotificationSettings'
 import {ActivityNotificationSettingsScreen} from '#/screens/Settings/NotificationSettings/ActivityNotificationSettings'
@@ -427,14 +427,6 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
         options={{title: title(msg`Threads Preferences`), requireAuth: true}}
       />
       <Stack.Screen
-        name="PreferencesExternalEmbeds"
-        getComponent={() => ExternalMediaPreferencesScreen}
-        options={{
-          title: title(msg`External Media Preferences`),
-          requireAuth: true,
-        }}
-      />
-      <Stack.Screen
         name="AccessibilitySettings"
         getComponent={() => AccessibilitySettingsScreen}
         options={{
@@ -456,6 +448,13 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
         options={{
           title: title(msg`Account`),
           requireAuth: true,
+        }}
+      />
+      <Stack.Screen
+        name="LegacyMigrationSettings"
+        getComponent={() => LegacyMigrationSettingsScreen}
+        options={{
+          title: title(msg`关联账号`),
         }}
       />
       <Stack.Screen

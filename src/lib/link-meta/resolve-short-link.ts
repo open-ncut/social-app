@@ -1,6 +1,9 @@
 import {logger} from '#/logger'
+import {OPEN_CAMPUS_CLOSED} from '#/env'
 
 export async function resolveShortLink(shortLink: string) {
+  // Closed mode never resolves short links over the network.
+  if (OPEN_CAMPUS_CLOSED) return shortLink
   const controller = new AbortController()
   const to = setTimeout(() => controller.abort(), 2e3)
 

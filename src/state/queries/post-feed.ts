@@ -18,7 +18,6 @@ import {AuthorFeedAPI} from '#/lib/api/feed/author'
 import {CustomFeedAPI} from '#/lib/api/feed/custom'
 import {DemoFeedAPI} from '#/lib/api/feed/demo'
 import {FollowingFeedAPI} from '#/lib/api/feed/following'
-import {HomeFeedAPI} from '#/lib/api/feed/home'
 import {LikesFeedAPI} from '#/lib/api/feed/likes'
 import {ListFeedAPI} from '#/lib/api/feed/list'
 import {MergeFeedAPI} from '#/lib/api/feed/merge'
@@ -152,11 +151,6 @@ export function usePostFeedQuery(
   const enabled =
     opts?.enabled !== false && Boolean(moderationOpts) && Boolean(preferences)
   const userInterests = aggregateUserInterests(preferences)
-  const followingPinnedIndex =
-    preferences?.savedFeeds?.findIndex(
-      f => f.pinned && f.value === 'following',
-    ) ?? -1
-  const enableFollowingToDiscoverFallback = followingPinnedIndex === 0
   const {hasSession} = useSession()
   const client = useAppviewClient()
   const lastRun = useRef<{
@@ -206,8 +200,6 @@ export function usePostFeedQuery(
               client,
               // Not in the query key because they don't change:
               userInterests,
-              // Not in the query key. Reacting to it switching isn't important:
-              enableFollowingToDiscoverFallback,
             }),
             cursor: undefined,
           }
@@ -428,14 +420,12 @@ function createApi({
   feedTuners,
   userInterests,
   client,
-  enableFollowingToDiscoverFallback,
 }: {
   feedDesc: FeedDescriptor
   feedParams: FeedParams
   feedTuners: FeedTunerFn[]
   userInterests?: string
   client: Client
-  enableFollowingToDiscoverFallback: boolean
 }) {
   if (feedDesc === 'following') {
     if (feedParams.mergeFeedEnabled) {
@@ -446,11 +436,7 @@ function createApi({
         userInterests,
       })
     } else {
-      if (enableFollowingToDiscoverFallback) {
-        return new HomeFeedAPI({client, userInterests})
-      } else {
-        return new FollowingFeedAPI({client})
-      }
+      return new FollowingFeedAPI({client})
     }
   } else if (feedDesc.startsWith('author')) {
     const [__, actor, filter] = feedDesc.split('|')

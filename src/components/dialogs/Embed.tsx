@@ -5,7 +5,6 @@ import {msg} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react'
 import {Trans} from '@lingui/react/macro'
 
-import {EMBED_SCRIPT} from '#/lib/constants'
 import {niceDate} from '#/lib/strings/time'
 import {toShareUrl} from '#/lib/strings/url-helpers'
 import {atoms as a, useTheme, web} from '#/alf'
@@ -99,7 +98,7 @@ function EmbedDialogInner({
       postAuthor.handle,
     )}</a>) <a href="${escapeHtml(href)}">${escapeHtml(
       niceDate(i18n, timestamp),
-    )}</a></blockquote><script async src="${EMBED_SCRIPT}" charset="utf-8"></script>`
+    )}</a></blockquote>`
   }, [i18n, postUri, postCid, record, timestamp, postAuthor, colorMode])
 
   return (

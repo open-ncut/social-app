@@ -2,6 +2,7 @@ import {useEffect, useState} from 'react'
 import {EventEmitter} from 'eventemitter3'
 
 import {networkRetry} from '#/lib/async/retry'
+import {OPEN_CAMPUS_CLOSED} from '#/env'
 import {
   FALLBACK_GEOLOCATION_SERVICE_RESPONSE,
   GEOLOCATION_SERVICE_URL,
@@ -47,6 +48,8 @@ let geolocationServicePromise: Promise<{success: boolean}> | undefined
  * startup.
  */
 export async function resolve() {
+  // Closed mode never calls the external IP geolocation worker.
+  if (OPEN_CAMPUS_CLOSED) return
   if (geolocationServicePromise) {
     const cached = device.get(['geolocationServiceResponse'])
     if (cached) {

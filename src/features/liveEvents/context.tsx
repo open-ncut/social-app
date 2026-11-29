@@ -10,7 +10,7 @@ import {
   makeRecordUri,
 } from '#/lib/strings/url-helpers'
 import {usePreferencesQuery} from '#/state/queries/preferences'
-import {IS_DEV, LIVE_EVENTS_URL} from '#/env'
+import {IS_DEV, LIVE_EVENTS_URL, OPEN_CAMPUS_CLOSED} from '#/env'
 import {useLiveEventPreferences} from '#/features/liveEvents/preferences'
 import {type LiveEventsWorkerResponse} from '#/features/liveEvents/types'
 import {useDevMode} from '#/storage/hooks/dev-mode'
@@ -23,6 +23,7 @@ export const DEFAULT_LIVE_EVENTS = {
 }
 
 async function fetchLiveEvents(): Promise<LiveEventsWorkerResponse | null> {
+  if (OPEN_CAMPUS_CLOSED) return DEFAULT_LIVE_EVENTS
   try {
     const res = await fetch(`${LIVE_EVENTS_URL}/config`)
     if (!res.ok) return null
@@ -49,6 +50,7 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
       // keep this, prefectching handles initial load
       staleTime: 1000 * 15,
       queryKey: liveEventsQueryKey,
+      enabled: !OPEN_CAMPUS_CLOSED,
       refetchInterval: 1000 * 60 * 5, // refetch every 5 minutes
       async queryFn() {
         return fetchLiveEvents()

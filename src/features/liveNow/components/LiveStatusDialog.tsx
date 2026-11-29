@@ -7,6 +7,7 @@ import {useNavigation} from '@react-navigation/native'
 import {useQueryClient} from '@tanstack/react-query'
 
 import {useOpenLink} from '#/lib/hooks/useOpenLink'
+import {resolveLocalAssetUrl} from '#/lib/media/localAsset'
 import {type NavigationProp} from '#/lib/routes/types'
 import {sanitizeHandle} from '#/lib/strings/handles'
 import {toNiceDomain} from '#/lib/strings/url-helpers'
@@ -43,7 +44,9 @@ export function LiveStatusDialog({
   const navigation = useNavigation<NavigationProp>()
   return (
     <Dialog.Outer control={control} nativeOptions={{preventExpansion: true}}>
-      <Dialog.Handle difference={!!embed.external.thumb} />
+      <Dialog.Handle
+        difference={!!resolveLocalAssetUrl(embed.external.thumb)}
+      />
       <DialogInner
         status={status}
         profile={profile}
@@ -117,10 +120,11 @@ export function LiveStatus({
     if (!moderationOpts) return undefined
     return moderateStatus(profile, moderationOpts)
   }, [profile, moderationOpts])
+  const thumbnail = resolveLocalAssetUrl(embed.external.thumb)
 
   return (
     <>
-      {embed.external.thumb && (
+      {thumbnail && (
         <Hider.Outer modui={moderation?.ui('contentMedia')}>
           <Hider.Mask>
             <ModeratedImage />
@@ -140,7 +144,7 @@ export function LiveStatus({
                 ]),
               ]}>
               <Image
-                source={embed.external.thumb}
+                source={thumbnail}
                 contentFit="cover"
                 style={[a.absolute, a.inset_0]}
                 accessibilityIgnoresInvertColors
@@ -162,7 +166,7 @@ export function LiveStatus({
         style={[
           a.gap_lg,
           padding === 'xl'
-            ? [a.px_xl, !embed.external.thumb ? a.pt_2xl : a.pt_lg]
+            ? [a.px_xl, !thumbnail ? a.pt_2xl : a.pt_lg]
             : a.p_lg,
         ]}>
         <View style={[a.w_full, a.justify_center, a.gap_2xs]}>

@@ -3,6 +3,7 @@ import {Image} from 'expo-image'
 import {useLingui} from '@lingui/react/macro'
 
 import {useHaptics} from '#/lib/haptics'
+import {resolveLocalAssetUrl} from '#/lib/media/localAsset'
 import {shareUrl} from '#/lib/sharing'
 import {useProfileQuery} from '#/state/queries/profile'
 import {UserAvatar} from '#/view/com/util/UserAvatar'
@@ -49,6 +50,7 @@ export function AtCard({
     ? displayedProfile?.handle || 'attie.ai'
     : displayedProfile?.handle
   const provider = getAtCardProvider(view.uri)
+  const thumb = resolveLocalAssetUrl(view.thumb)
   if (!provider) return null
 
   return (
@@ -90,10 +92,10 @@ export function AtCard({
             a.overflow_hidden,
             hovered || focused || pressed ? t.atoms.bg_contrast_25 : t.atoms.bg,
           ]}>
-          {view.thumb && (
+          {thumb && (
             <Image
               style={a.aspect_card}
-              source={{uri: view.thumb}}
+              source={{uri: thumb}}
               accessibilityIgnoresInvertColors
               loading="lazy"
               useAppleWebpCodec

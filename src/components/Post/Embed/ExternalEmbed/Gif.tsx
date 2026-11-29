@@ -11,6 +11,7 @@ import {atoms as a, useTheme} from '#/alf'
 import {Fill} from '#/components/Fill'
 import {ConstrainedImage} from '#/components/images/AutoSizedImage'
 import {MediaInsetBorder} from '#/components/MediaInsetBorder'
+import {OPEN_CAMPUS_CLOSED} from '#/env'
 import {GifPresentationControls} from '../VideoEmbed/GifPresentationControls'
 
 export function GifEmbed({
@@ -41,6 +42,9 @@ export function GifEmbed({
     isPlaying: !autoplayDisabled,
     isLoaded: false,
   })
+
+  // External GIF players are disabled in closed mode.
+  if (OPEN_CAMPUS_CLOSED) return null
 
   const onPlayerStateChange = (e: GifViewStateChangeEvent) => {
     setPlayerState(e.nativeEvent)

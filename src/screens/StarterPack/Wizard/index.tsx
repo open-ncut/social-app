@@ -215,7 +215,8 @@ function WizardInner({
       profilesCount: state.profiles.length,
       feedsCount: state.feeds.length,
     })
-    void Image.prefetch([getStarterPackOgCard(currentProfile!.did, rkey)])
+    const ogCard = getStarterPackOgCard(currentProfile!.did, rkey)
+    if (ogCard) void Image.prefetch([ogCard])
     dispatch({type: 'SetProcessing', processing: false})
 
     if (fromDialog) {

@@ -168,11 +168,13 @@ export function Embed({
         t.atoms.border_contrast_low,
       ]}>
       <Link starterPack={starterPack}>
-        <Image
-          source={imageUri}
-          style={[a.w_full, a.aspect_card]}
-          accessibilityIgnoresInvertColors={true}
-        />
+        {imageUri ? (
+          <Image
+            source={imageUri}
+            style={[a.w_full, a.aspect_card]}
+            accessibilityIgnoresInvertColors={true}
+          />
+        ) : null}
         <View style={[a.px_sm, a.py_md]}>
           <Card starterPack={starterPack} />
         </View>

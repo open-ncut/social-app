@@ -4,6 +4,7 @@ import {useLingui} from '@lingui/react/macro'
 import {useNavigation} from '@react-navigation/native'
 
 import {useOpenLink} from '#/lib/hooks/useOpenLink'
+import {resolveLocalAssetUrl} from '#/lib/media/localAsset'
 import {makeProfileLink} from '#/lib/routes/links'
 import {type NavigationProp} from '#/lib/routes/types'
 import {toNiceDomain} from '#/lib/strings/url-helpers'
@@ -78,6 +79,8 @@ function AppDialogInner({
   const categoryLabel = categories.find(c => c.key === app.category)?.label
   const profile = app.profile
   const url = app.url
+  const banner = resolveLocalAssetUrl(app.banner)
+  const logo = resolveLocalAssetUrl(app.logo)
 
   /*
    * Links keep real hrefs for semantics, but navigation must wait for the
@@ -93,9 +96,9 @@ function AppDialogInner({
 
   return (
     <View style={[a.gap_md]}>
-      {app.banner ? (
+      {banner ? (
         <Image
-          source={app.banner}
+          source={banner}
           contentFit="cover"
           style={[
             a.w_full,
@@ -106,10 +109,10 @@ function AppDialogInner({
         />
       ) : undefined}
       <View style={[a.flex_row, a.gap_md, a.pt_xs]}>
-        {app.logo ? (
+        {logo ? (
           <View style={[a.relative, a.rounded_md, {width: LOGO_SIZE}]}>
             <Image
-              source={app.logo}
+              source={logo}
               contentFit="cover"
               style={[a.rounded_md, {width: LOGO_SIZE, height: LOGO_SIZE}]}
               accessible={false}

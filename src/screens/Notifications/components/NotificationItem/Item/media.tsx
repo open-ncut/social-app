@@ -3,8 +3,7 @@ import {Image} from 'expo-image'
 import {moderatePost} from '@bsky/sdk/moderation'
 import {Trans} from '@lingui/react/macro'
 
-import {parseAltFromGIFDescription} from '#/lib/gif-alt-text'
-import {parseEmbedPlayerFromUrl} from '#/lib/strings/embed-player'
+import {resolveLocalAssetUrl} from '#/lib/media/localAsset'
 import {sanitizeHandle} from '#/lib/strings/handles'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {UserAvatar} from '#/view/com/util/UserAvatar'
@@ -74,18 +73,7 @@ export function getPostThumbnails(
   if (bsky.isType(app.bsky.embed.video.view, media)) {
     return [{uri: media.thumbnail, alt: media.alt ?? '', isPlayable: true}]
   }
-  if (
-    bsky.isType(app.bsky.embed.external.view, media) &&
-    parseEmbedPlayerFromUrl(media.external.uri)?.isGif
-  ) {
-    return [
-      {
-        uri: media.external.thumb,
-        alt: parseAltFromGIFDescription(media.external.description).alt,
-        isPlayable: true,
-      },
-    ]
-  }
+  // External link/GIF previews are not loaded in closed mode.
   return []
 }
 
@@ -115,7 +103,13 @@ export function InlineImages({
   style?: StyleProp<ViewStyle>
 }) {
   const t = useTheme()
-  const thumbnails = getPostThumbnails(embed).slice(0, 4)
+  const thumbnails = getPostThumbnails(embed)
+    .map(thumbnail => ({
+      ...thumbnail,
+      uri: resolveLocalAssetUrl(thumbnail.uri),
+    }))
+    .filter(thumbnail => thumbnail.uri)
+    .slice(0, 4)
 
   if (thumbnails.length === 0) return null
 

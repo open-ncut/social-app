@@ -22,7 +22,7 @@ import {PaperPlane_Stroke2_Corner0_Rounded as Send} from '#/components/icons/Pap
 import * as Menu from '#/components/Menu'
 import {useAgeAssurance} from '#/ageAssurance'
 import {useAnalytics} from '#/analytics'
-import {IS_WEB} from '#/env'
+import {IS_WEB, OPEN_CAMPUS_CLOSED} from '#/env'
 import {useDevMode} from '#/storage/hooks/dev-mode'
 import {type ShareMenuItemsProps} from './ShareMenuItems.types'
 
@@ -76,7 +76,7 @@ let ShareMenuItems = ({
     })
   }
 
-  const canEmbed = IS_WEB && gtMobile && !hideInPWI
+  const canEmbed = IS_WEB && gtMobile && !hideInPWI && !OPEN_CAMPUS_CLOSED
 
   /*
    * The browser's own share sheet. Desktop only, and only where the browser

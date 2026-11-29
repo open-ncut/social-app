@@ -179,10 +179,20 @@ function callProp(
 
 type ViewImage = React.ComponentProps<typeof Gallery>['images'][number]
 
+const CIDS = [
+  'bafkreianqx226hqn7ievapyl3mlzvohtprbclnb5iqvdvepftq6ijg6jty',
+  'bafkreiaqvoj5onk5t6v6al2jvqkgydicwfpbbjdawwcfdljvgv7n7peyim',
+  'bafkreibme22gw2h7y2h7tg2fhqotaqjucnbc24deqo72b6mkl2egezxhvy',
+]
+
+function localBlob(i: number): ViewImage['thumb'] {
+  return `http://localhost:3000/blobs/${CIDS[i % CIDS.length]}`
+}
+
 function image(i: number, overrides: Partial<ViewImage> = {}): ViewImage {
   return {
-    thumb: `https://cdn.test/thumb-${i}.jpg`,
-    fullsize: `https://cdn.test/full-${i}.jpg`,
+    thumb: localBlob(i),
+    fullsize: localBlob(i),
     alt: '',
     aspectRatio: {width: 100, height: 100},
     ...overrides,
@@ -414,8 +424,8 @@ describe('image gallery adapter', () => {
     it('passes the image to the context menu', () => {
       render(<Gallery images={[image(0), image(1)]} onPress={jest.fn()} />)
       const menu = screen.UNSAFE_getAllByType('ImageContextMenu' as never)[0]
-      expect(menu.props.fullsizeUri).toBe('https://cdn.test/full-0.jpg')
-      expect(menu.props.thumbUri).toBe('https://cdn.test/thumb-0.jpg')
+      expect(menu.props.fullsizeUri).toBe(localBlob(0))
+      expect(menu.props.thumbUri).toBe(localBlob(0))
       expect(menu.props.aspectRatio).toBe(1)
     })
 

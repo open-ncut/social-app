@@ -13,6 +13,7 @@ import {Trans, useLingui} from '@lingui/react/macro'
 
 import {HITSLOP_20} from '#/lib/constants'
 import {PressableScale} from '#/lib/custom-animations/PressableScale'
+import {resolveLocalAssetUrl} from '#/lib/media/localAsset'
 import {atoms as a, useTheme} from '#/alf'
 import {GlassView, IS_GLASS_AVAILABLE} from '#/components/GlassView'
 import {useInteractionState} from '#/components/hooks/useInteractionState'
@@ -149,7 +150,12 @@ export function NewPostsPill({
     ? {variant, count, authors, showArrow, text, label}
     : retained
 
-  const faces = content.authors.filter(author => author.avatar).slice(0, 3)
+  const faces = content.authors
+    .flatMap(author => {
+      const avatar = resolveLocalAssetUrl(author.avatar)
+      return avatar ? [{...author, avatar}] : []
+    })
+    .slice(0, 3)
   const presentation = newPostsPillPresentation({
     variant: content.variant,
     count: content.count,

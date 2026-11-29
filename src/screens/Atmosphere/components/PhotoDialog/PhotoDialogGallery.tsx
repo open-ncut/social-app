@@ -2,6 +2,7 @@ import {Image} from 'expo-image'
 import {plural} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react/macro'
 
+import {resolveLocalAssetUrl} from '#/lib/media/localAsset'
 import {getGalleryImages} from '#/screens/Atmosphere/data/exploreData'
 import {useAtmosphereFeedback} from '#/screens/Atmosphere/feedback'
 import {useAtmosphereContentContext} from '#/screens/Atmosphere/metrics/context'
@@ -36,7 +37,10 @@ export function PhotoDialogGallery({
   const ax = useAnalytics()
   const content = useAtmosphereContentContext()
   const sendFeedback = useAtmosphereFeedback()
-  const images = getGalleryImages(photo)
+  const images = getGalleryImages(photo).map(image => ({
+    ...image,
+    thumbnail: resolveLocalAssetUrl(image.thumbnail),
+  }))
 
   if (images.length === 0) return null
 

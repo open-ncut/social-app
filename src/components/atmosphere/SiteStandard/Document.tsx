@@ -3,6 +3,7 @@ import {Image} from 'expo-image'
 import {useLingui} from '@lingui/react/macro'
 
 import {useHaptics} from '#/lib/haptics'
+import {resolveLocalAssetUrl} from '#/lib/media/localAsset'
 import {shareUrl} from '#/lib/sharing'
 import {toNiceDomain} from '#/lib/strings/url-helpers'
 import {AtmosphereCardMenu} from '#/screens/Atmosphere/components/AtmosphereCardMenu'
@@ -35,7 +36,7 @@ export function Document({
   const t = useTheme()
   const haptics = useHaptics()
   const niceUrl = toNiceDomain(view.uri)
-  const imageUri = view.image
+  const imageUri = resolveLocalAssetUrl(view.image)
   const publisher = view.publisher
   const hasMedia = Boolean(imageUri)
   /*

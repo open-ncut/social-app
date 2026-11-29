@@ -1,3 +1,5 @@
+import {OPEN_CAMPUS_CLOSED} from '#/env'
+
 const SAFELINK_CHECK_TIMEOUT = 5e3
 
 /**
@@ -8,6 +10,8 @@ const SAFELINK_CHECK_TIMEOUT = 5e3
 export async function checkSafelink(
   url: string,
 ): Promise<'block' | 'warn' | 'whitelist' | 'none'> {
+  // Closed mode does not call the external safelink service.
+  if (OPEN_CAMPUS_CLOSED) return 'none'
   const controller = new AbortController()
   const timeout = setTimeout(() => controller.abort(), SAFELINK_CHECK_TIMEOUT)
   try {

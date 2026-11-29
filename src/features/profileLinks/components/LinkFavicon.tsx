@@ -3,23 +3,25 @@ import {type StyleProp, View, type ViewStyle} from 'react-native'
 import {Image} from 'expo-image'
 import {getBlobCidString} from '@atproto/lex'
 
+import {resolveLocalAssetUrl} from '#/lib/media/localAsset'
 import {atoms as a} from '#/alf'
 import {ButtonIcon} from '#/components/Button'
 import {Globe_Stroke2_Corner0_Rounded as GlobeIcon} from '#/components/icons/Globe'
 import {type ProfileLink} from '../types'
 
 /**
- * Where a link's favicon loads from. Profile views give the URL; links read
- * from the owner's repo only have the blob, which the image CDN serves like an
- * avatar. PNG keeps the transparency most favicons rely on.
+ * Where a link's favicon loads from. Icons stored as blobs resolve to the
+ * local open-campus blob endpoint; externally hosted icon URLs are rejected so
+ * a profile never hotlinks a third-party favicon.
  */
 export function linkFaviconUrl(
   link: ProfileLink,
-  did: string | undefined,
+  _did?: string,
 ): string | undefined {
-  if (link.iconUrl) return link.iconUrl
-  if (!link.icon || !did) return undefined
-  return `https://cdn.bsky.app/img/avatar_thumbnail/plain/${did}/${getBlobCidString(link.icon)}@png`
+  if (link.icon) {
+    return resolveLocalAssetUrl(`cid:${getBlobCidString(link.icon)}`)
+  }
+  return resolveLocalAssetUrl(link.iconUrl)
 }
 
 /**
@@ -38,11 +40,12 @@ export function LinkFavicon({
   style?: StyleProp<ViewStyle>
 }) {
   const [failed, setFailed] = useState(false)
-  if (failed) return fallback
+  const localUri = resolveLocalAssetUrl(uri)
+  if (failed || !localUri) return fallback
   return (
     <View style={[a.align_center, a.justify_center, style]}>
       <Image
-        source={{uri}}
+        source={{uri: localUri}}
         style={{width: size, height: size, borderRadius: size / 6}}
         accessibilityIgnoresInvertColors
         onError={() => setFailed(true)}

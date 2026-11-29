@@ -1,18 +1,12 @@
-import {useMemo} from 'react'
 import {type StyleProp, View, type ViewStyle} from 'react-native'
 import {Image} from 'expo-image'
 import {msg} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react'
 
-import {parseAltFromGIFDescription} from '#/lib/gif-alt-text'
 import {useHaptics} from '#/lib/haptics'
+import {resolveLocalAssetUrl} from '#/lib/media/localAsset'
 import {shareUrl} from '#/lib/sharing'
-import {
-  exemptExternalEmbedSources,
-  parseEmbedPlayerFromUrl,
-} from '#/lib/strings/embed-player'
 import {toNiceDomain} from '#/lib/strings/url-helpers'
-import {useExternalEmbedsPrefs} from '#/state/preferences'
 import {atoms as a, useTheme} from '#/alf'
 import {Divider} from '#/components/Divider'
 import {Earth_Stroke2_Corner0_Rounded as Globe} from '#/components/icons/Globe'
@@ -20,16 +14,11 @@ import {Link} from '#/components/Link'
 import {Text} from '#/components/Typography'
 import {IS_NATIVE} from '#/env'
 import {type app} from '#/lexicons'
-import {ExternalGif} from './ExternalGif'
-import {ExternalPlayer} from './ExternalPlayer'
-import {GifEmbed} from './Gif'
 
 export const ExternalEmbed = ({
   link,
   onOpen,
-  post,
   style,
-  hideAlt,
 }: {
   link: app.bsky.embed.external.ViewExternal
   onOpen?: () => void
@@ -40,18 +29,9 @@ export const ExternalEmbed = ({
   const {_} = useLingui()
   const t = useTheme()
   const haptics = useHaptics()
-  const externalEmbedPrefs = useExternalEmbedsPrefs()
   const niceUrl = toNiceDomain(link.uri)
-  const imageUri = link.thumb
-  const embedPlayerParams = useMemo(() => {
-    const params = parseEmbedPlayerFromUrl(link.uri)
-    if (!params) return
-    const canShow = externalEmbedPrefs?.[params.source] !== 'hide'
-    if (canShow || exemptExternalEmbedSources.has(params.source)) {
-      return params
-    }
-  }, [link.uri, externalEmbedPrefs])
-  const hasMedia = Boolean(imageUri || embedPlayerParams)
+  const imageUri = resolveLocalAssetUrl(link.thumb)
+  const hasMedia = Boolean(imageUri)
 
   const onPress = () => {
     haptics.tap()
@@ -66,24 +46,6 @@ export const ExternalEmbed = ({
         }
       }
     : undefined
-
-  if (
-    embedPlayerParams?.source === 'tenor' ||
-    embedPlayerParams?.source === 'klipy'
-  ) {
-    const parsedAlt = parseAltFromGIFDescription(link.description)
-    return (
-      <View style={style}>
-        <GifEmbed
-          params={embedPlayerParams}
-          thumb={link.thumb}
-          altText={parsedAlt.alt}
-          isPreferredAltText={parsedAlt.isPreferred}
-          hideAlt={hideAlt}
-        />
-      </View>
-    )
-  }
 
   return (
     <Link
@@ -109,23 +71,13 @@ export const ExternalEmbed = ({
               ? t.atoms.border_contrast_high
               : t.atoms.border_contrast_low,
           ]}>
-          {imageUri && !embedPlayerParams ? (
+          {imageUri ? (
             <Image
               style={[a.aspect_card]}
               source={{uri: imageUri}}
               accessibilityIgnoresInvertColors
               loading="lazy"
               useAppleWebpCodec
-            />
-          ) : undefined}
-
-          {embedPlayerParams?.isGif ? (
-            <ExternalGif link={link} params={embedPlayerParams} />
-          ) : embedPlayerParams ? (
-            <ExternalPlayer
-              link={link}
-              params={embedPlayerParams}
-              post={post}
             />
           ) : undefined}
 
@@ -140,14 +92,12 @@ export const ExternalEmbed = ({
                 : t.atoms.border_contrast_low,
             ]}>
             <View style={[{gap: 3}, a.pb_xs, a.px_md]}>
-              {!embedPlayerParams?.isGif && !embedPlayerParams?.dimensions && (
-                <Text
-                  emoji
-                  numberOfLines={3}
-                  style={[a.text_md, a.font_semi_bold, a.leading_snug]}>
-                  {link.title || link.uri}
-                </Text>
-              )}
+              <Text
+                emoji
+                numberOfLines={3}
+                style={[a.text_md, a.font_semi_bold, a.leading_snug]}>
+                {link.title || link.uri}
+              </Text>
               {link.description ? (
                 <Text
                   emoji

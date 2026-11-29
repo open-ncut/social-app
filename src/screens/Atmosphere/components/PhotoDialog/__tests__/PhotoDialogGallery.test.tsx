@@ -129,6 +129,15 @@ jest.mock('expo-image', () => {
 })
 
 const URI = 'https://grain.social/gallery/1'
+const CIDS = [
+  'bafkreianqx226hqn7ievapyl3mlzvohtprbclnb5iqvdvepftq6ijg6jty',
+  'bafkreiaqvoj5onk5t6v6al2jvqkgydicwfpbbjdawwcfdljvgv7n7peyim',
+  'bafkreibme22gw2h7y2h7tg2fhqotaqjucnbc24deqo72b6mkl2egezxhvy',
+]
+
+function localBlob(n: number) {
+  return `http://localhost:3000/blobs/${CIDS[n - 1]}`
+}
 
 function image(
   n: number,
@@ -137,8 +146,8 @@ function image(
 ) {
   return {
     $type: 'app.bsky.embed.external#viewGalleryImage' as const,
-    thumbnail: `https://example.com/thumb-${n}.jpg`,
-    fullsize: `https://example.com/full-${n}.jpg`,
+    thumbnail: localBlob(n),
+    fullsize: localBlob(n),
     ...(aspectRatio ? {aspectRatio} : {}),
     ...(alt ? {alt} : {}),
   }
@@ -201,7 +210,7 @@ describe('a single image', () => {
     expect(
       (screen.getByTestId('image').props.accessibilityValue as {text: string})
         .text,
-    ).toBe('https://example.com/thumb-1.jpg')
+    ).toBe(localBlob(1))
     expect(
       Number(screen.getByTestId('constrainedRatio').props.children),
     ).toBeCloseTo(4 / 3)
@@ -236,11 +245,7 @@ describe('several images', () => {
       screen
         .getAllByTestId('image')
         .map(i => (i.props.accessibilityValue as {text: string}).text),
-    ).toEqual([
-      'https://example.com/thumb-1.jpg',
-      'https://example.com/thumb-2.jpg',
-      'https://example.com/thumb-3.jpg',
-    ])
+    ).toEqual([localBlob(1), localBlob(2), localBlob(3)])
   })
 })
 

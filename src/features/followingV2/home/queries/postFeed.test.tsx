@@ -13,7 +13,6 @@ import {
 import {type PersistedClient} from '@tanstack/react-query-persist-client'
 import {act, render, renderHook, waitFor} from '@testing-library/react-native'
 
-import {PROD_DEFAULT_FEED} from '#/lib/constants'
 import {useNonReactiveCallback} from '#/lib/hooks/useNonReactiveCallback'
 import {logger} from '#/logger'
 import {
@@ -23,7 +22,6 @@ import {
   RQKEY_ROOT,
 } from '#/state/queries/post-feed'
 import {DEFAULT_LOGGED_OUT_PREFERENCES} from '#/state/queries/preferences/const'
-import {FALLBACK_MARKER_POST} from '#/features/followingV2/home/api/home'
 import {
   LIST_REST_QUIET_MS,
   useListRest,
@@ -144,7 +142,6 @@ let mockPreferences:
     }
   | undefined
 
-const DISCOVER = PROD_DEFAULT_FEED('whats-hot')
 const CUSTOM = 'at://did:plc:author/app.bsky.feed.generator/custom'
 
 /** How many pages each fake endpoint has. */
@@ -176,9 +173,6 @@ const mockClient = {
 
 function endpointOf(method: unknown, params: {feed?: string}) {
   if (method === app.bsky.feed.getTimeline) return 'timeline'
-  if (method === app.bsky.feed.getFeed && params.feed === DISCOVER) {
-    return 'discover'
-  }
   if (method === app.bsky.feed.getFeed && params.feed === CUSTOM) {
     return 'custom'
   }
@@ -280,33 +274,18 @@ beforeAll(() => {
   })
 })
 
-const dev = __DEV__
 const appState = AppState.currentState
 
 beforeEach(() => {
   jest.clearAllMocks()
   mockModerationOpts = MODERATION_OPTS
   mockPreferences = {savedFeeds: [], interests: {tags: []}}
-  pageCounts = {timeline: 3, discover: 3, custom: 3}
+  pageCounts = {timeline: 3, custom: 3}
 })
 
 afterEach(() => {
-  setDev(dev)
   AppState.currentState = appState
 })
-
-/** `__DEV__` decides whether Home's fallback goes on to fetch Discover. */
-function setDev(value: boolean) {
-  Object.assign(globalThis, {__DEV__: value})
-}
-
-/** Pins Following first, which makes the Following feed Home. */
-function pinFollowingFirst() {
-  mockPreferences = {
-    savedFeeds: [{pinned: true, value: 'following'}],
-    interests: {tags: []},
-  }
-}
 
 /** Every write of the query's data from here on. */
 function watchWrites(queryClient: QueryClient) {
@@ -388,34 +367,6 @@ describe('post-feed query data', () => {
     const {data} = await renderFeed('following')
     expect(data().pages[0].startCursor).toBe('start')
   })
-
-  it('round-trips Home after its Discover fallback and continues in Discover', async () => {
-    setDev(false)
-    pinFollowingFirst()
-    pageCounts.timeline = 1
-    const {data, fetchNextPage} = await renderFeed('following')
-    await fetchNextPage()
-
-    expect(requested()).toEqual([
-      'timeline undefined',
-      'discover ',
-      'discover discover:1',
-    ])
-    expect(data().pages.map(page => page.source)).toEqual([
-      'discover',
-      'discover',
-    ])
-    expect(data().pages[0].feed).toContain(FALLBACK_MARKER_POST)
-    expect(roundTrip(data())).toEqual({
-      pages: data().pages,
-      pageParams: [null, {cursor: 'discover:1', source: 'discover'}],
-    })
-
-    const restored = await renderRestoredFeed('following', data())
-    await restored.fetchNextPage()
-
-    expect(requested()).toEqual(['discover discover:2'])
-  })
 })
 
 describe('selection', () => {
@@ -486,48 +437,6 @@ describe('selection', () => {
   })
 })
 
-describe('Home feed', () => {
-  it('carries the Discover fallback on from the page where Following ran out', async () => {
-    setDev(false)
-    pinFollowingFirst()
-    pageCounts.timeline = 2
-    const {data, fetchNextPage} = await renderFeed('following')
-    await fetchNextPage()
-    await fetchNextPage()
-
-    expect(requested()).toEqual([
-      'timeline undefined',
-      'timeline timeline:1',
-      'discover ',
-      'discover discover:1',
-    ])
-    expect(data().pageParams).toEqual([
-      undefined,
-      {cursor: 'timeline:1'},
-      {cursor: 'discover:1', source: 'discover'},
-    ])
-    expect(data().pages.map(page => page.source)).toEqual([
-      undefined,
-      'discover',
-      'discover',
-    ])
-  })
-
-  it('starts again from Following on refetch', async () => {
-    setDev(false)
-    pinFollowingFirst()
-    pageCounts.timeline = 1
-    const {hook, data} = await renderFeed('following')
-    pageCounts.timeline = 3
-    mockClient.call.mockClear()
-
-    await act(() => hook.result.current.query.refetch())
-
-    expect(requested()).toEqual(['timeline undefined'])
-    expect(data().pages[0].source).toBeUndefined()
-  })
-})
-
 describe('pollLatest', () => {
   beforeEach(() => {
     AppState.currentState = 'active'
@@ -556,21 +465,6 @@ describe('pollLatest', () => {
         hook.result.current.fetcher.createFeedApi(),
       ),
     ).resolves.toBe(false)
-  })
-
-  it('peeks at Discover for a Home feed that has fallen back to it', async () => {
-    setDev(false)
-    pinFollowingFirst()
-    pageCounts.timeline = 1
-    const {data} = await renderFeed('following')
-    const {hook} = await renderRestoredFeed('following', data())
-
-    await pollLatest(
-      hook.result.current.query.data?.pages[0],
-      hook.result.current.fetcher.createFeedApi(),
-    )
-
-    expect(requested()).toEqual(['discover latest'])
   })
 })
 

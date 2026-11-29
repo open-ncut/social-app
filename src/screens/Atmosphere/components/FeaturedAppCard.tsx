@@ -2,6 +2,7 @@ import {StyleSheet, View} from 'react-native'
 import {Image} from 'expo-image'
 import {useLingui} from '@lingui/react/macro'
 
+import {resolveLocalAssetUrl} from '#/lib/media/localAsset'
 import {makeProfileLink} from '#/lib/routes/links'
 import {toNiceDomain} from '#/lib/strings/url-helpers'
 import {type FeaturedApp} from '#/screens/Atmosphere/data/exploreData'
@@ -67,6 +68,8 @@ function CardContent({
   const categoryLabel = categories.find(({key}) => key === app.category)?.label
   const profile = app.profile
   const {title} = app
+  const backgroundImage = resolveLocalAssetUrl(app.backgroundImage)
+  const logo = resolveLocalAssetUrl(app.logo)
   const isLight = t.name === 'light'
   const subtitle = [app.url && toNiceDomain(app.url), categoryLabel]
     .filter(Boolean)
@@ -75,13 +78,15 @@ function CardContent({
   return (
     <View
       style={[a.flex_grow, a.w_full, {borderRadius: 24}, a.overflow_hidden]}>
-      <Image
-        source={app.backgroundImage}
-        contentFit="cover"
-        blurRadius={BACKGROUND_BLUR_RADIUS}
-        style={StyleSheet.absoluteFill}
-        accessible={false}
-      />
+      {backgroundImage ? (
+        <Image
+          source={backgroundImage}
+          contentFit="cover"
+          blurRadius={BACKGROUND_BLUR_RADIUS}
+          style={StyleSheet.absoluteFill}
+          accessible={false}
+        />
+      ) : null}
       <View
         style={[
           StyleSheet.absoluteFill,
@@ -90,16 +95,18 @@ function CardContent({
         ]}
       />
       <View style={[a.flex_grow, a.p_lg, a.gap_md]}>
-        <Image
-          source={app.backgroundImage}
-          contentFit="cover"
-          style={[a.w_full, a.rounded_lg, {aspectRatio: 3}]}
-          accessible={false}
-        />
+        {backgroundImage ? (
+          <Image
+            source={backgroundImage}
+            contentFit="cover"
+            style={[a.w_full, a.rounded_lg, {aspectRatio: 3}]}
+            accessible={false}
+          />
+        ) : null}
         <View style={[a.flex_row, a.align_center, a.gap_md, a.pt_xs]}>
-          {app.logo ? (
+          {logo ? (
             <Image
-              source={app.logo}
+              source={logo}
               contentFit="cover"
               style={[a.rounded_md, {width: LOGO_SIZE, height: LOGO_SIZE}]}
               accessible={false}

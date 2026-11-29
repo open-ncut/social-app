@@ -3,6 +3,7 @@ import {Image} from 'expo-image'
 import {moderateProfile} from '@bsky/sdk/moderation'
 import {Trans, useLingui} from '@lingui/react/macro'
 
+import {resolveLocalAssetUrl} from '#/lib/media/localAsset'
 import {sanitizeDisplayName} from '#/lib/strings/display-names'
 import {sanitizeHandle} from '#/lib/strings/handles'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
@@ -31,6 +32,7 @@ export function LivestreamCard({
   const moderationOpts = useModerationOpts()
   const logPress = useLogContentPress()
   const authorProfile = getAssociatedProfile(livestream.associatedProfiles)
+  const image = resolveLocalAssetUrl(livestream.image)
   const title = livestream.title.trim()
 
   if (!authorProfile) return null
@@ -74,9 +76,9 @@ export function LivestreamCard({
               t.atoms.bg_contrast_25,
               {height: 136},
             ]}>
-            {livestream.image ? (
+            {image ? (
               <Image
-                source={livestream.image}
+                source={image}
                 contentFit="cover"
                 style={[a.absolute, a.inset_0, a.w_full, a.h_full]}
                 accessible={false}

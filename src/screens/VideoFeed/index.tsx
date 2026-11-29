@@ -45,6 +45,7 @@ import {HITSLOP_20} from '#/lib/constants'
 import {useHaptics} from '#/lib/haptics'
 import {useNonReactiveCallback} from '#/lib/hooks/useNonReactiveCallback'
 import {useOpenComposer} from '#/lib/hooks/useOpenComposer'
+import {resolveLocalAssetUrl} from '#/lib/media/localAsset'
 import {
   createPlaybackDurationTracker,
   hasPlaybackStarted,
@@ -254,11 +255,20 @@ function Feed() {
             feedPost &&
             bsky.isType(app.bsky.embed.video.view, feedPost.post.embed)
           ) {
+            const embed = feedPost.post.embed
+            const playlist = resolveLocalAssetUrl(embed.playlist)
+            // External playlists are omitted entirely, including prefetch.
+            if (!playlist) continue
             items.push({
               _reactKey: feedPost._reactKey,
               moderation: feedPost.moderation,
               post: feedPost.post,
-              video: feedPost.post.embed,
+              video: {
+                ...embed,
+                playlist: playlist as app.bsky.embed.video.View['playlist'],
+                thumbnail: resolveLocalAssetUrl(embed.thumbnail) as
+                  app.bsky.embed.video.View['thumbnail'] | undefined,
+              },
               feedContext: slice.feedContext,
               reqId: slice.reqId,
             })
@@ -318,28 +328,15 @@ function Feed() {
     (index: number) => {
       if (!videos.length) return
 
-      const prevSlice = videos.at(index - 1)
-      const prevPost = prevSlice?.post
-      const prevEmbed = prevPost?.embed
-      const prevVideo =
-        prevEmbed && bsky.isType(app.bsky.embed.video.view, prevEmbed)
-          ? prevEmbed.playlist
-          : null
+      /*
+       * Every entry in `videos` already has a guarded local playlist, so the
+       * players never receive an external URL from a stale cache.
+       */
+      const prevVideo = videos.at(index - 1)?.video.playlist ?? null
       const currSlice = videos.at(index)
-      const currPost = currSlice?.post
-      const currEmbed = currPost?.embed
-      const currVideo =
-        currEmbed && bsky.isType(app.bsky.embed.video.view, currEmbed)
-          ? currEmbed.playlist
-          : null
+      const currVideo = currSlice?.video.playlist ?? null
       const currVideoModeration = currSlice?.moderation
-      const nextSlice = videos.at(index + 1)
-      const nextPost = nextSlice?.post
-      const nextEmbed = nextPost?.embed
-      const nextVideo =
-        nextEmbed && bsky.isType(app.bsky.embed.video.view, nextEmbed)
-          ? nextEmbed.playlist
-          : null
+      const nextVideo = videos.at(index + 1)?.video.playlist ?? null
 
       const prevPlayerCurrentSource = currentSources[(index + 2) % 3]
       const currPlayerCurrentSource = currentSources[index % 3]
@@ -495,17 +492,7 @@ function keyExtractor(item: FeedPostSliceItem) {
   return item._reactKey
 }
 
-let VideoItem = ({
-  player,
-  post,
-  embed,
-  active,
-  adjacent,
-  scrollGesture,
-  moderation,
-  feedContext,
-  reqId,
-}: {
+type VideoItemProps = {
   player?: VideoPlayer
   post: app.bsky.feed.defs.PostView
   embed: app.bsky.embed.video.View
@@ -515,7 +502,40 @@ let VideoItem = ({
   moderation?: ModerationDecision
   feedContext: string | undefined
   reqId: string | undefined
-}): React.ReactNode => {
+}
+
+let VideoItem = (props: VideoItemProps): React.ReactNode => {
+  /*
+   * Defence in depth for stale persisted queries: never mount the player or
+   * telemetry with an external playlist, even if the list was not filtered.
+   */
+  const playlist = resolveLocalAssetUrl(props.embed.playlist)
+  if (!playlist) return null
+  return (
+    <VideoItemContent
+      {...props}
+      embed={{
+        ...props.embed,
+        playlist: playlist as app.bsky.embed.video.View['playlist'],
+        thumbnail: resolveLocalAssetUrl(props.embed.thumbnail) as
+          app.bsky.embed.video.View['thumbnail'] | undefined,
+      }}
+    />
+  )
+}
+VideoItem = memo(VideoItem)
+
+let VideoItemContent = ({
+  player,
+  post,
+  embed,
+  active,
+  adjacent,
+  scrollGesture,
+  moderation,
+  feedContext,
+  reqId,
+}: VideoItemProps): React.ReactNode => {
   const ax = useAnalytics()
   const postShadow = usePostShadow(post)
   const {width, height} = useSafeAreaFrame()
@@ -634,7 +654,7 @@ let VideoItem = ({
     </ReportDialogMetadataContext.Provider>
   )
 }
-VideoItem = memo(VideoItem)
+VideoItemContent = memo(VideoItemContent)
 
 function VideoItemInner({
   player,
@@ -1196,7 +1216,7 @@ function VideoItemPlaceholder({
   blur?: boolean
 }) {
   const {bottom} = useSafeAreaInsets()
-  const src = embed.thumbnail
+  const src = resolveLocalAssetUrl(embed.thumbnail)
   let contentFit = isTallAspectRatio(embed.aspectRatio)
     ? ('cover' as const)
     : ('contain' as const)

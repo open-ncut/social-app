@@ -42,7 +42,6 @@ import * as userActionHistory from '#/state/userActionHistory'
 import {KnownError} from '#/view/com/posts/PostFeedErrorMessage'
 import {CustomFeedAPI} from '#/features/followingV2/home/api/custom'
 import {FollowingFeedAPI} from '#/features/followingV2/home/api/following'
-import {HomeFeedAPI} from '#/features/followingV2/home/api/home'
 import {ListFeedAPI} from '#/features/followingV2/home/api/list'
 import {
   type FeedAPI,
@@ -418,11 +417,6 @@ export function toFeedPostSlice(
 export function usePostFeedFetcher(feedDesc: FeedDescriptor) {
   const {data: preferences} = usePreferencesQuery()
   const userInterests = aggregateUserInterests(preferences)
-  const followingPinnedIndex =
-    preferences?.savedFeeds?.findIndex(
-      f => f.pinned && f.value === 'following',
-    ) ?? -1
-  const enableFollowingToDiscoverFallback = followingPinnedIndex === 0
   const {hasSession} = useSession()
   const client = useAppviewClient()
 
@@ -439,8 +433,6 @@ export function usePostFeedFetcher(feedDesc: FeedDescriptor) {
       client,
       // Not in the query key because they don't change:
       userInterests,
-      // Not in the query key. Reacting to it switching isn't important:
-      enableFollowingToDiscoverFallback,
     })
 
   const fetchPage = async (
@@ -1195,19 +1187,13 @@ function createApi({
   feedDesc,
   userInterests,
   client,
-  enableFollowingToDiscoverFallback,
 }: {
   feedDesc: FeedDescriptor
   userInterests?: string
   client: Client
-  enableFollowingToDiscoverFallback: boolean
 }): FeedAPI {
   if (feedDesc === 'following') {
-    if (enableFollowingToDiscoverFallback) {
-      return new HomeFeedAPI({client, userInterests})
-    } else {
-      return new FollowingFeedAPI({client})
-    }
+    return new FollowingFeedAPI({client})
   } else if (feedDesc.startsWith('author')) {
     const [__, actor, filter] = feedDesc.split('|')
     /*

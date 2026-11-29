@@ -11,6 +11,7 @@ import {msg} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react'
 
 import {getCurrentState, useOnAppStateChange} from '#/lib/appState'
+import {resolveLocalAssetUrl} from '#/lib/media/localAsset'
 import {createPlaybackDurationTracker} from '#/lib/media/video/analytics'
 import {ErrorBoundary} from '#/view/com/util/ErrorBoundary'
 import {atoms as a, useTheme} from '#/alf'
@@ -39,6 +40,28 @@ const noop = () => {}
 const MIN_CARD_WIDTH = 280
 
 export function VideoEmbed({
+  embed: rawEmbed,
+  post,
+}: {
+  embed: app.bsky.embed.video.View
+  post?: app.bsky.feed.defs.PostView
+}) {
+  const playlist = resolveLocalAssetUrl(rawEmbed.playlist)
+  if (!playlist) return null
+  return (
+    <VideoEmbedImpl
+      embed={{
+        ...rawEmbed,
+        playlist: playlist as app.bsky.embed.video.View['playlist'],
+        thumbnail: resolveLocalAssetUrl(rawEmbed.thumbnail) as
+          app.bsky.embed.video.View['thumbnail'] | undefined,
+      }}
+      post={post}
+    />
+  )
+}
+
+function VideoEmbedImpl({
   embed,
   post,
 }: {
@@ -186,7 +209,9 @@ export function VideoEmbed({
         cursor: 'default',
         position: 'relative',
         backgroundColor: t.palette.black,
-        backgroundImage: `url(${embed.thumbnail})`,
+        backgroundImage: embed.thumbnail
+          ? `url(${embed.thumbnail})`
+          : undefined,
         backgroundSize: 'contain',
         backgroundPosition: 'center',
         backgroundRepeat: 'no-repeat',

@@ -8,6 +8,7 @@ import {Button} from '#/components/Button'
 import * as Dialog from '#/components/Dialog'
 import {GifSquare_Stroke2_Corner2_Rounded as GifIcon} from '#/components/icons/Gif'
 import {useAnalytics} from '#/analytics'
+import {OPEN_CAMPUS_CLOSED} from '#/env'
 import {GifPickerDialog} from '#/features/gifPicker/GifPickerDialog'
 import {type Gif} from '#/features/gifPicker/types'
 
@@ -28,6 +29,9 @@ export function SelectGifBtn({onClose, onSelectGif, disabled}: Props) {
     Keyboard.dismiss()
     control.open()
   }, [ax, control])
+
+  // GIF search talks to a third-party provider, so it has no closed-mode UI.
+  if (OPEN_CAMPUS_CLOSED) return null
 
   return (
     <>

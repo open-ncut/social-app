@@ -4,6 +4,7 @@ import {Image} from 'expo-image'
 import {Trans} from '@lingui/react/macro'
 
 import {type LinkMeta} from '#/lib/link-meta/link-meta'
+import {resolveLocalAssetUrl} from '#/lib/media/localAsset'
 import {toNiceDomain} from '#/lib/strings/url-helpers'
 import {LoadingPlaceholder} from '#/view/com/util/LoadingPlaceholder'
 import {atoms as a, useTheme} from '#/alf'
@@ -20,6 +21,7 @@ export function LinkPreview({
 }) {
   const t = useTheme()
   const [imageLoadError, setImageLoadError] = useState(false)
+  const image = resolveLocalAssetUrl(linkMeta?.image)
 
   if (!linkMeta && !loading) {
     return null
@@ -45,9 +47,9 @@ export function LinkPreview({
           a.align_center,
           a.gap_xs,
         ]}>
-        {linkMeta?.image && (
+        {image && (
           <Image
-            source={linkMeta.image}
+            source={image}
             accessibilityIgnoresInvertColors
             transition={200}
             style={[a.absolute, a.inset_0]}
@@ -57,7 +59,7 @@ export function LinkPreview({
             useAppleWebpCodec
           />
         )}
-        {linkMeta && (!linkMeta.image || imageLoadError) && (
+        {linkMeta && (!image || imageLoadError) && (
           <>
             <ImageIcon style={[t.atoms.text_contrast_low]} />
             <Text style={[t.atoms.text_contrast_low, a.text_xs, a.text_center]}>

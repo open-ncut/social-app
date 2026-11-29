@@ -3,6 +3,7 @@ import {View} from 'react-native'
 import {Image} from 'expo-image'
 import {Trans, useLingui} from '@lingui/react/macro'
 
+import {resolveLocalAssetUrl} from '#/lib/media/localAsset'
 import {AtmosphereCardMenu} from '#/screens/Atmosphere/components/AtmosphereCardMenu'
 import {getAssociatedProfile} from '#/screens/Atmosphere/data/exploreData'
 import {useAtmosphereFeedback} from '#/screens/Atmosphere/feedback'
@@ -30,6 +31,7 @@ export function LivestreamCard({
   const logPress = useLogContentPress()
   const sendFeedback = useAtmosphereFeedback()
   const live = isLive(view)
+  const image = resolveLocalAssetUrl(view.image)
 
   return (
     <View style={a.relative}>
@@ -80,9 +82,9 @@ export function LivestreamCard({
             t.atoms.bg_contrast_25,
             {aspectRatio: 16 / 9},
           ]}>
-          {!!view.image && (
+          {!!image && (
             <Image
-              source={{uri: view.image}}
+              source={{uri: image}}
               contentFit="cover"
               accessible={false}
               style={[a.absolute, a.inset_0]}

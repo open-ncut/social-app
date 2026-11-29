@@ -3,6 +3,7 @@ import {getLocales} from 'expo-localization'
 import {useInfiniteQuery} from '@tanstack/react-query'
 
 import {GIF_KLIPY_FEATURED, GIF_KLIPY_SEARCH} from '#/lib/constants'
+import {OPEN_CAMPUS_CLOSED} from '#/env'
 import {type Gif} from '#/features/gifPicker/types'
 
 export const RQKEY_ROOT = 'klipy-gif-service'
@@ -18,7 +19,7 @@ export function useFeaturedGifsQuery(options?: {enabled?: boolean}) {
     queryFn: ({pageParam}) => getTrendingGifs({pos: pageParam}),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: lastPage => lastPage.next,
-    enabled: options?.enabled,
+    enabled: !OPEN_CAMPUS_CLOSED && options?.enabled,
     // Klipy serves time-of-day-sensitive trending; drop cache as soon as the
     // picker closes so every reopen issues a fresh request instead of showing
     // stale results while a background refetch runs.
@@ -35,7 +36,7 @@ export function useGifSearchQuery(
     queryFn: ({pageParam}) => searchGifs({q: query, pos: pageParam}),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: lastPage => lastPage.next,
-    enabled: !!query && options?.enabled !== false,
+    enabled: !OPEN_CAMPUS_CLOSED && !!query && options?.enabled !== false,
   })
 }
 
@@ -46,6 +47,9 @@ function createKlipyApi<Input extends object>(
   results: Gif[]
 }> {
   return async input => {
+    // Closed mode never calls a GIF provider, even if a stale query mounts.
+    if (OPEN_CAMPUS_CLOSED) return {next: '', results: []}
+
     const params = new URLSearchParams()
 
     params.set(

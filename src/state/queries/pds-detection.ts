@@ -3,7 +3,7 @@ import {type DidDocument, getPdsEndpoint} from '@atproto/common-web'
 import {type HandleString} from '@atproto/syntax'
 import {useQuery, useQueryClient} from '@tanstack/react-query'
 
-import {DEFAULT_SERVICE} from '#/lib/constants'
+import {DEFAULT_SERVICE, OPEN_CAMPUS_PLC_DIRECTORY_URL} from '#/lib/constants'
 import {useDebouncedValue} from '#/lib/hooks/useDebouncedValue'
 import {isNetworkError} from '#/lib/strings/errors'
 import {logger} from '#/logger'
@@ -85,7 +85,7 @@ async function resolveDidDoc(
   signal?: AbortSignal,
 ): Promise<DidDocument | null> {
   if (did.startsWith('did:plc:')) {
-    const res = await fetch(`https://plc.directory/${did}`, {signal})
+    const res = await fetch(`${OPEN_CAMPUS_PLC_DIRECTORY_URL}/${did}`, {signal})
     if (!res.ok) {
       logger.debug('pds-detection: plc.directory returned non-ok status', {
         did,

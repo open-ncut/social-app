@@ -6,6 +6,7 @@ import {useLingui} from '@lingui/react'
 import {Trans} from '@lingui/react/macro'
 
 import {getCurrentState, useOnAppStateChange} from '#/lib/appState'
+import {resolveLocalAssetUrl} from '#/lib/media/localAsset'
 import {createPlaybackDurationTracker} from '#/lib/media/video/analytics'
 import {
   createPlaybackTelemetry,
@@ -28,8 +29,22 @@ interface Props {
   post?: app.bsky.feed.defs.PostView
 }
 
-export function VideoEmbed({embed, post}: Props) {
+export function VideoEmbed({embed: rawEmbed, post}: Props) {
   const [key, setKey] = useState(0)
+  /*
+   * The playlist and poster must both be local. If the playlist is external
+   * there is nothing safe to play, so the embed is omitted rather than falling
+   * back to an upstream video host.
+   */
+  const playlist = resolveLocalAssetUrl(rawEmbed.playlist)
+  const embed: app.bsky.embed.video.View | undefined = playlist
+    ? {
+        ...rawEmbed,
+        playlist: playlist as app.bsky.embed.video.View['playlist'],
+        thumbnail: resolveLocalAssetUrl(rawEmbed.thumbnail) as
+          app.bsky.embed.video.View['thumbnail'] | undefined,
+      }
+    : undefined
 
   const renderError = useCallback(
     (error: unknown) => (
@@ -37,6 +52,8 @@ export function VideoEmbed({embed, post}: Props) {
     ),
     [key],
   )
+
+  if (!embed) return null
 
   let aspectRatio: number | undefined
   const dims = embed.aspectRatio

@@ -12,6 +12,7 @@ import {
   PersistQueryClientProvider,
 } from '@tanstack/react-query-persist-client'
 
+import {OPEN_CAMPUS_SERVICE} from '#/lib/constants'
 import {createPersistedQueryStorage} from '#/lib/persisted-query-storage'
 import {listenNetworkConfirmed, listenNetworkLost} from '#/state/events'
 import {isQueryPersisted} from '#/state/queries/util'
@@ -35,10 +36,13 @@ async function checkIsOnline(): Promise<boolean> {
     setTimeout(() => {
       controller.abort()
     }, 15e3)
-    const res = await fetch('https://public.api.bsky.app/xrpc/_health', {
-      cache: 'no-store',
-      signal: controller.signal,
-    })
+    const res = await fetch(
+      `${OPEN_CAMPUS_SERVICE.replace(/\/+$/, '')}/health`,
+      {
+        cache: 'no-store',
+        signal: controller.signal,
+      },
+    )
     const json = await res.json()
     if (json.version) {
       return true

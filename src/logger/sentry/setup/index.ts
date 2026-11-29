@@ -5,7 +5,7 @@ import {dropExpectedNetworkErrors} from '#/logger/sentry/network-errors'
 import * as env from '#/env'
 
 init({
-  enabled: !env.IS_DEV && !!env.SENTRY_DSN,
+  enabled: !env.IS_DEV && !env.OPEN_CAMPUS_CLOSED && !!env.SENTRY_DSN,
   enableAutoSessionTracking: false,
   enableTombstone: true,
   dsn: env.SENTRY_DSN,

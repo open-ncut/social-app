@@ -22,7 +22,7 @@ import {Button} from '#/components/Button'
 import {useSheetWrapper} from '#/components/Dialog/sheet-wrapper'
 import {Image_Stroke2_Corner2_Rounded as ImageIcon} from '#/components/icons/Image'
 import * as toast from '#/components/Toast'
-import {IS_NATIVE, IS_WEB} from '#/env'
+import {IS_NATIVE, IS_WEB, OPEN_CAMPUS_CLOSED} from '#/env'
 import {isAnimatedGif} from './videos/isAnimatedGif'
 import {hasWebCodecs} from './videos/metadata'
 
@@ -471,7 +471,9 @@ export function SelectMediaButton({
     if (IS_NATIVE) {
       const [photoAccess, videoAccess] = await Promise.all([
         requestPhotoAccessIfNeeded(),
-        requestVideoAccessIfNeeded(),
+        OPEN_CAMPUS_CLOSED
+          ? Promise.resolve(false)
+          : requestVideoAccessIfNeeded(),
       ])
 
       if (!photoAccess && !videoAccess) {

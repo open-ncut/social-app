@@ -11,6 +11,7 @@ import {
   useCameraPermission,
   usePhotoLibraryPermission,
 } from '#/lib/hooks/usePermissions'
+import {resolveLocalAssetUrl} from '#/lib/media/localAsset'
 import {compressIfNeeded} from '#/lib/media/manip'
 import {openCamera, openCropper, openPicker} from '#/lib/media/picker'
 import {type PickerImage} from '#/lib/media/picker.shared'
@@ -53,6 +54,7 @@ export function UserBanner({
   const sheetWrapper = useSheetWrapper()
   const [rawImage, setRawImage] = useState<ComposerImage | undefined>()
   const editImageDialogControl = useDialogControl()
+  const resolvedBanner = resolveLocalAssetUrl(banner)
 
   const onOpenCamera = useCallback(async () => {
     if (!(await requestCameraAccessIfNeeded())) {
@@ -132,11 +134,11 @@ export function UserBanner({
           <Menu.Trigger label={_(msg`Edit avatar`)}>
             {({props}) => (
               <Pressable {...props} testID="changeBannerBtn">
-                {banner ? (
+                {resolvedBanner ? (
                   <Image
                     testID="userBannerImage"
                     style={styles.bannerImage}
-                    source={{uri: banner}}
+                    source={{uri: resolvedBanner}}
                     accessible={true}
                     accessibilityIgnoresInvertColors
                     useAppleWebpCodec
@@ -218,12 +220,12 @@ export function UserBanner({
         aspectRatio={3}
       />
     </>
-  ) : banner &&
+  ) : resolvedBanner &&
     !(moderation?.blur && IS_ANDROID /* android crashes with blur */) ? (
     <Image
       style={[styles.bannerImage, t.atoms.bg_contrast_25]}
       contentFit="cover"
-      source={{uri: banner}}
+      source={{uri: resolvedBanner}}
       blurRadius={moderation?.blur ? 100 : 0}
       accessible={true}
       accessibilityIgnoresInvertColors

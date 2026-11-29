@@ -6,6 +6,7 @@ import {type ViewShotRef} from 'react-native-view-shot'
 import {Image} from 'expo-image'
 import {LinearGradient} from 'expo-linear-gradient'
 
+import {resolveLocalAssetUrl} from '#/lib/media/localAsset'
 import {Logo} from '#/view/icons/Logo'
 import {atoms as a, useTheme} from '#/alf'
 import {hexToRgb, rgbToHex} from '#/alf/util/colorGeneration'
@@ -37,6 +38,7 @@ export function ThemedQrCard({
   captureRef: React.Ref<ViewShotRef>
 }) {
   const t = useTheme()
+  const localAvatarUri = resolveLocalAssetUrl(avatarUri)
   return (
     <LazyViewShot ref={captureRef}>
       <View
@@ -137,8 +139,8 @@ export function ThemedQrCard({
                 hidePieces: true,
                 padding: 2,
                 scale: 0.95,
-                href: avatarUri
-                  ? {uri: avatarUri}
+                href: localAvatarUri
+                  ? {uri: localAvatarUri}
                   : require('../../../../assets/logo.png'),
               }}
             />
@@ -162,9 +164,9 @@ export function ThemedQrCard({
                   borderColor: t.palette.white,
                   overflow: 'hidden',
                 }}>
-                {avatarUri ? (
+                {localAvatarUri ? (
                   <Image
-                    source={{uri: avatarUri}}
+                    source={{uri: localAvatarUri}}
                     style={{
                       width: AVATAR_IMAGE - AVATAR_BORDER * 2,
                       height: AVATAR_IMAGE - AVATAR_BORDER * 2,

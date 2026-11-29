@@ -3,6 +3,7 @@ import {View} from 'react-native'
 import {type AnimatedRef} from 'react-native-reanimated'
 import {Image} from 'expo-image'
 
+import {resolveLocalAssetUrl} from '#/lib/media/localAsset'
 import {atoms as a, tokens} from '#/alf'
 import {AutoSizedImage} from '#/components/images/AutoSizedImage'
 import {Gallery} from '#/components/images/Gallery'
@@ -31,7 +32,7 @@ export function ImageEmbed({
 }) {
   const ax = useAnalytics()
   const {openLightbox} = useLightboxControls()
-  const images: app.bsky.embed.images.ViewImage[] =
+  const rawImages: app.bsky.embed.images.ViewImage[] =
     embed.type === 'gallery'
       ? embed.view.items
           .filter(item => bsky.isType(app.bsky.embed.gallery.viewImage, item))
@@ -42,6 +43,24 @@ export function ImageEmbed({
             aspectRatio: item.aspectRatio,
           }))
       : embed.view.images
+  /*
+   * Drop every image that is not backed by a same-origin local blob. A post
+   * record can carry arbitrary URLs; the closed client must not turn those
+   * into automatic image requests even if they bypassed the server.
+   */
+  const images: app.bsky.embed.images.ViewImage[] = rawImages.flatMap(image => {
+    const thumb = resolveLocalAssetUrl(image.thumb)
+    const fullsize = resolveLocalAssetUrl(image.fullsize)
+    return thumb && fullsize
+      ? [
+          {
+            ...image,
+            thumb: thumb as app.bsky.embed.images.ViewImage['thumb'],
+            fullsize: fullsize as app.bsky.embed.images.ViewImage['fullsize'],
+          },
+        ]
+      : []
+  })
   const useExpandedLayout =
     embed.type === 'gallery'
       ? images.length > MAX_GRID_IMAGES

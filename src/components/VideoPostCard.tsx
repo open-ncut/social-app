@@ -5,6 +5,7 @@ import {LinearGradient} from 'expo-linear-gradient'
 import {type ModerationDecision} from '@bsky/sdk/moderation'
 import {useLingui} from '@lingui/react/macro'
 
+import {resolveLocalAssetUrl} from '#/lib/media/localAsset'
 import {sanitizeHandle} from '#/lib/strings/handles'
 import {formatCount} from '#/view/com/util/numeric/format'
 import {UserAvatar} from '#/view/com/util/UserAvatar'
@@ -78,7 +79,7 @@ export function VideoPostCard({
     : ''
   const likeCount = post?.likeCount ?? 0
   const repostCount = post?.repostCount ?? 0
-  const {thumbnail} = embed
+  const thumbnail = resolveLocalAssetUrl(embed.thumbnail)
   const black = getBlackColor(t)
 
   const textAndAuthor = (
@@ -143,7 +144,7 @@ export function VideoPostCard({
               },
             ]}>
             <Image
-              source={{uri: thumbnail}}
+              source={thumbnail ? {uri: thumbnail} : undefined}
               style={[a.w_full, a.h_full, {opacity: pressed ? 0.8 : 1}]}
               accessibilityIgnoresInvertColors
               blurRadius={100}
@@ -187,7 +188,7 @@ export function VideoPostCard({
               },
             ]}>
             <Image
-              source={{uri: thumbnail}}
+              source={thumbnail ? {uri: thumbnail} : undefined}
               style={[a.w_full, a.h_full, {opacity: pressed ? 0.8 : 1}]}
               accessibilityIgnoresInvertColors
             />
@@ -382,7 +383,7 @@ export function CompactVideoPostCard({
 
   const likeCount = post?.likeCount ?? 0
   const showLikeCount = false
-  const {thumbnail} = embed
+  const thumbnail = resolveLocalAssetUrl(embed.thumbnail)
   const black = getBlackColor(t)
 
   return (
@@ -424,7 +425,7 @@ export function CompactVideoPostCard({
               },
             ]}>
             <Image
-              source={{uri: thumbnail}}
+              source={thumbnail ? {uri: thumbnail} : undefined}
               style={[a.w_full, a.h_full, {opacity: pressed ? 0.8 : 1}]}
               accessibilityIgnoresInvertColors
               blurRadius={100}
@@ -467,7 +468,7 @@ export function CompactVideoPostCard({
               },
             ]}>
             <Image
-              source={{uri: thumbnail}}
+              source={thumbnail ? {uri: thumbnail} : undefined}
               style={[a.w_full, a.h_full, {opacity: pressed ? 0.8 : 1}]}
               accessibilityIgnoresInvertColors
             />

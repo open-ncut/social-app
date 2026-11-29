@@ -2,9 +2,9 @@ import {type StyleProp, StyleSheet, View, type ViewStyle} from 'react-native'
 import {Image} from 'expo-image'
 import {Trans, useLingui} from '@lingui/react/macro'
 
+import {resolveLocalAssetUrl} from '#/lib/media/localAsset'
 import {shareImageModal} from '#/lib/media/manip'
 import {useSaveImageToMediaLibrary} from '#/lib/media/save-image'
-import {isGifEmbed} from '#/lib/strings/embed-player'
 import {atoms as a, tokens, useTheme} from '#/alf'
 import {ArrowShareRight_Stroke2_Corner2_Rounded as ShareIcon} from '#/components/icons/ArrowShareRight'
 import {Download_Stroke2_Corner0_Rounded as DownloadIcon} from '#/components/icons/Download'
@@ -76,16 +76,8 @@ export function Embed({
     }
     return <Outer style={style}>{tiles}</Outer>
   } else if (e.type === 'link') {
-    if (!e.view.external.thumb) return null
-    if (!isGifEmbed(e.view.external.uri)) return null
-    return (
-      <Outer style={style}>
-        <GifItem
-          thumbnail={e.view.external.thumb}
-          alt={e.view.external.title}
-        />
-      </Outer>
-    )
+    // External link thumbnails/GIFs are not loaded in closed mode.
+    return null
   } else if (e.type === 'video') {
     return (
       <Outer style={style}>
@@ -141,8 +133,9 @@ export function ImageItem({
   maxWidth?: number
 }) {
   const t = useTheme()
+  const uri = resolveLocalAssetUrl(thumbnail)
 
-  if (!thumbnail) {
+  if (!uri) {
     return (
       <View
         style={[
@@ -162,8 +155,8 @@ export function ImageItem({
   return (
     <View style={[a.flex_grow, a.relative, a.aspect_square, {maxWidth}]}>
       <Image
-        key={thumbnail}
-        source={{uri: thumbnail}}
+        key={uri}
+        source={{uri}}
         alt={alt}
         style={[a.flex_1, a.rounded_xs, t.atoms.bg_contrast_25]}
         contentFit="cover"
@@ -211,34 +204,38 @@ export function VideoItem({
 function PeekableImageItem({image}: {image: app.bsky.embed.images.ViewImage}) {
   const {t: l} = useLingui()
   const saveImage = useSaveImageToMediaLibrary()
+  const thumb = resolveLocalAssetUrl(image.thumb)
+  const fullsize = resolveLocalAssetUrl(image.fullsize) ?? thumb
 
   const aspect =
     image.aspectRatio && image.aspectRatio.height > 0
       ? image.aspectRatio.width / image.aspectRatio.height
       : undefined
 
+  if (!thumb || !fullsize) {
+    return <ImageItem thumbnail={image.thumb} alt={image.alt} />
+  }
+
   return (
     <PeekMenu.Root style={[a.flex_1, {maxWidth: 100}]}>
       <PeekMenu.Trigger
         preview={{
           type: 'image',
-          uri: image.fullsize,
-          thumbUri: image.thumb,
+          uri: fullsize,
+          thumbUri: thumb,
           aspectRatio: aspect && aspect > 0 ? aspect : 1,
         }}
         borderRadius={tokens.borderRadius.xs}>
-        <ImageItem thumbnail={image.thumb} alt={image.alt} />
+        <ImageItem thumbnail={thumb} alt={image.alt} />
       </PeekMenu.Trigger>
       <PeekMenu.Menu>
-        <PeekMenu.MenuItem
-          id="save"
-          onSelect={() => void saveImage(image.fullsize)}>
+        <PeekMenu.MenuItem id="save" onSelect={() => void saveImage(fullsize)}>
           <PeekMenu.MenuItemIcon icon={DownloadIcon} />
           <PeekMenu.MenuItemText>{l`Save image`}</PeekMenu.MenuItemText>
         </PeekMenu.MenuItem>
         <PeekMenu.MenuItem
           id="share"
-          onSelect={() => void shareImageModal({uri: image.fullsize})}>
+          onSelect={() => void shareImageModal({uri: fullsize})}>
           <PeekMenu.MenuItemIcon icon={ShareIcon} />
           <PeekMenu.MenuItemText>{l`Share`}</PeekMenu.MenuItemText>
         </PeekMenu.MenuItem>
