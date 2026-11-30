@@ -7,6 +7,7 @@ import {
   useState,
 } from 'react'
 import {View} from 'react-native'
+import {getBlobCidString} from '@atproto/lex'
 import {msg} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react'
 
@@ -26,7 +27,8 @@ import {
   VideoNotFoundError,
 } from '#/components/Post/Embed/VideoEmbed/VideoEmbedInner/VideoEmbedInnerWeb'
 import {useAnalytics} from '#/analytics'
-import {type app} from '#/lexicons'
+import {OPEN_CAMPUS_CLOSED} from '#/env'
+import {app} from '#/lexicons'
 import {useActiveVideoWeb} from './ActiveVideoWebContext'
 import * as VideoFallback from './VideoEmbedInner/VideoFallback'
 
@@ -38,6 +40,23 @@ const noop = () => {}
  * full-width pillarbox.
  */
 const MIN_CARD_WIDTH = 280
+
+function getLocalCaption(
+  post: app.bsky.feed.defs.PostView | undefined,
+  cid: string,
+) {
+  const embed = app.bsky.feed.post.$ifMatches(post?.record)?.embed
+  const media = app.bsky.embed.recordWithMedia.$ifMatches(embed)?.media ?? embed
+  if (
+    !app.bsky.embed.video.$matches(media) ||
+    getBlobCidString(media.video) !== cid
+  )
+    return
+  for (const {lang, file} of media.captions ?? []) {
+    const src = resolveLocalAssetUrl(getBlobCidString(file))
+    if (src) return {lang, src}
+  }
+}
 
 export function VideoEmbed({
   embed: rawEmbed,
@@ -254,6 +273,9 @@ function VideoEmbedImpl({
         <OnlyNearScreen>
           <VideoEmbedInnerWeb
             embed={embed}
+            caption={
+              OPEN_CAMPUS_CLOSED ? getLocalCaption(post, embed.cid) : undefined
+            }
             active={active}
             setActive={setActive}
             onScreen={onScreen}

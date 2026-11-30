@@ -21,6 +21,9 @@ import {IS_WEB} from '#/env'
 import {SubtitleFilePicker} from './SubtitleFilePicker'
 
 const MAX_NUM_CAPTIONS = 1
+const CAPTION_LANGUAGES = [
+  ...new Map(LANGUAGES.map(lang => [langCode(lang), lang])).values(),
+]
 
 type CaptionsTrack = {lang: string; file: File}
 
@@ -168,7 +171,7 @@ function SubtitleDialogInner({
                   language={subtitle.lang}
                   file={subtitle.file}
                   setCaptions={setCaptions}
-                  otherLanguages={LANGUAGES.filter(
+                  otherLanguages={CAPTION_LANGUAGES.filter(
                     lang =>
                       langCode(lang) === subtitle.lang ||
                       !captions.some(s => s.lang === langCode(lang)),
@@ -265,10 +268,11 @@ function SubtitleFileRow({
             {file.name}
           </Text>
           <select
+            aria-label={_(msg`Select language...`)}
             value={language}
             onChange={evt => handleValueChange(evt.target.value)}
             style={{maxWidth: 200, flex: 1}}>
-            <option value="" disabled selected hidden>
+            <option value="" disabled hidden>
               {/* eslint-disable-next-line bsky-internal/avoid-unwrapped-text */}
               <Trans>Select language...</Trans>
             </option>

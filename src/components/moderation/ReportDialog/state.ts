@@ -56,6 +56,7 @@ export type ReportAction =
   | {
       type: 'selectOption'
       option: ReportOption
+      externalNciiForm?: boolean
     }
   | {
       type: 'clearOption'
@@ -123,15 +124,15 @@ export function reducer(state: ReportState, action: ReportAction): ReportState {
         includeVideoTimestamp: false,
       }
     case 'selectOption': {
-      const isNcii =
+      const requiresQualification =
+        action.externalNciiForm !== false &&
         action.option.reason === tools.ozone.report.defs.reasonSexualNCII.value
       return {
         ...state,
         selectedOption: action.option,
-        // NCII reports require answering qualifying questions before moving on
-        activeStepIndex1: isNcii ? 2 : 3,
+        activeStepIndex1: requiresQualification ? 2 : 3,
         detailsOpen: OTHER_REPORT_REASONS.has(action.option.reason),
-        ncii: isNcii ? {} : undefined,
+        ncii: requiresQualification ? {} : undefined,
       }
     }
     case 'clearOption':

@@ -1,5 +1,6 @@
 import {useCallback, useEffect} from 'react'
 import {Platform} from 'react-native'
+import {applicationId} from 'expo-application'
 import * as Notifications from 'expo-notifications'
 import {getBadgeCountAsync, setBadgeCountAsync} from 'expo-notifications'
 import {type Client} from '@atproto/lex'
@@ -8,6 +9,7 @@ import debounce from 'lodash.debounce'
 
 import {
   NOTIF_SERVICE,
+  OPEN_CAMPUS_DID,
   PUBLIC_APPVIEW_DID,
   PUBLIC_STAGING_APPVIEW_DID,
 } from '#/lib/constants'
@@ -16,20 +18,32 @@ import {isNetworkError} from '#/lib/strings/errors'
 import {type SessionAccount, usePdsClient, useSession} from '#/state/session'
 import {useAgeAssurance} from '#/ageAssurance'
 import {useAnalytics} from '#/analytics'
-import {IS_DEV, IS_NATIVE} from '#/env'
+import {IS_DEV, IS_NATIVE, OPEN_CAMPUS_CLOSED} from '#/env'
 import {app} from '#/lexicons'
 
 /**
- * A resumed single-use account client paired with the account's service origin
- * and handle. Produced by `createTemporaryClientsAndResume` (session util) and
- * consumed by {@link unregisterPushToken}, which needs the service host to pick
- * the appview DID and the handle for a debug log line without reaching into the
- * session internals.
+ * A resumed single-use account client with the service origin used to pick the
+ * appview DID for {@link unregisterPushToken}.
  */
 export type TemporaryPushClient = {
   client: Client
   service: string
-  handle: string
+}
+
+const canRegisterPush =
+  IS_NATIVE &&
+  (OPEN_CAMPUS_CLOSED
+    ? process.env.EXPO_PUBLIC_OPEN_CAMPUS_PUSH === 'true'
+    : !IS_DEV)
+
+export const canEnableNativePush =
+  IS_NATIVE && (!OPEN_CAMPUS_CLOSED || canRegisterPush)
+
+function pushServiceDid(service?: string) {
+  if (OPEN_CAMPUS_CLOSED) return OPEN_CAMPUS_DID
+  return service?.includes('staging')
+    ? PUBLIC_STAGING_APPVIEW_DID
+    : PUBLIC_APPVIEW_DID
 }
 
 /**
@@ -51,16 +65,16 @@ async function _registerPushToken({
 }) {
   try {
     const payload: app.bsky.notification.registerPush.$InputBody = {
-      serviceDid: currentAccount.service?.includes('staging')
-        ? PUBLIC_STAGING_APPVIEW_DID
-        : PUBLIC_APPVIEW_DID,
+      serviceDid: pushServiceDid(currentAccount.service),
       platform: Platform.OS,
       token: token.data,
-      appId: 'xyz.blueskyweb.app',
+      appId: applicationId ?? 'xyz.blueskyweb.app',
       ageRestricted: extra.ageRestricted ?? false,
     }
 
-    notyLogger.debug(`registerPushToken: registering`, {...payload})
+    notyLogger.debug(`registerPushToken: registering`, {
+      platform: payload.platform,
+    })
 
     await client.call(app.bsky.notification.registerPush, payload, {
       service: NOTIF_SERVICE,
@@ -99,7 +113,7 @@ export function useRegisterPushToken() {
       token: Notifications.DevicePushToken
       isAgeRestricted: boolean
     }) => {
-      if (!currentAccount) return
+      if (!currentAccount || !canRegisterPush) return
       return _registerPushTokenDebounced({
         client,
         currentAccount,
@@ -157,7 +171,7 @@ export function useGetAndRegisterPushToken() {
     }: {
       isAgeRestricted?: boolean
     } = {}) => {
-      if (!IS_NATIVE || IS_DEV) return
+      if (!canRegisterPush) return
 
       /**
        * This will also fire the listener added via `addPushTokenListener`. That
@@ -166,7 +180,7 @@ export function useGetAndRegisterPushToken() {
       const token = await getPushToken()
 
       notyLogger.debug(`useGetAndRegisterPushToken`, {
-        token: token ?? 'undefined',
+        hasToken: Boolean(token),
       })
 
       if (token) {
@@ -205,7 +219,7 @@ export function useNotificationsRegistration() {
      * We want this to init right away _after_ we have a logged in user, and
      * _after_ we've loaded their age assurance state.
      */
-    if (!currentAccount) return
+    if (!currentAccount || !canRegisterPush) return
 
     notyLogger.debug(`useNotificationsRegistration`)
 
@@ -234,7 +248,7 @@ export function useNotificationsRegistration() {
         token,
         isAgeRestricted: aa.state.access !== aa.Access.Full,
       })
-      notyLogger.debug(`addPushTokenListener callback`, {token})
+      notyLogger.debug(`addPushTokenListener callback`)
     })
 
     return () => {
@@ -259,6 +273,7 @@ export function useRequestNotificationsPermission() {
   return async (
     context: 'StartOnboarding' | 'AfterOnboarding' | 'Login' | 'Home',
   ) => {
+    if (OPEN_CAMPUS_CLOSED && !canRegisterPush) return
     const permissions = await Notifications.getPermissionsAsync()
 
     if (
@@ -345,27 +360,25 @@ export async function resetBadgeCount() {
 }
 
 export async function unregisterPushToken(clients: TemporaryPushClient[]) {
-  if (!IS_NATIVE) return
+  if (!IS_NATIVE || (OPEN_CAMPUS_CLOSED && !canRegisterPush)) return
 
   try {
     const token = await getPushToken()
     if (token) {
-      for (const {client, service, handle} of clients) {
+      for (const {client, service} of clients) {
         await client.call(
           app.bsky.notification.unregisterPush,
           {
-            serviceDid: service.includes('staging')
-              ? PUBLIC_STAGING_APPVIEW_DID
-              : PUBLIC_APPVIEW_DID,
+            serviceDid: pushServiceDid(service),
             platform: Platform.OS,
             token: token.data,
-            appId: 'xyz.blueskyweb.app',
+            appId: applicationId ?? 'xyz.blueskyweb.app',
           },
           {
             service: NOTIF_SERVICE,
           },
         )
-        notyLogger.debug(`Push token unregistered for ${handle}`)
+        notyLogger.debug('Push token unregistered')
       }
     } else {
       notyLogger.debug('Tried to unregister push token, but could not find one')

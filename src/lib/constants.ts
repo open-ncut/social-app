@@ -3,7 +3,13 @@ import {type Service} from '@atproto/lex'
 import {type DidString} from '@atproto/syntax'
 import {api} from '@bsky/sdk'
 
-import {BLUESKY_PROXY_DID, CHAT_PROXY_DID, MOD_PROXY_DID} from '#/env'
+import {
+  BLUESKY_PROXY_DID,
+  CHAT_PROXY_DID,
+  IS_WEB,
+  MOD_PROXY_DID,
+  OPEN_CAMPUS_CLOSED,
+} from '#/env'
 import {type app} from '#/lexicons'
 
 export const OPEN_CAMPUS_SERVICE: string =
@@ -23,7 +29,21 @@ export const BSKY_SERVICE_DID = OPEN_CAMPUS_DID
 export const PUBLIC_BSKY_SERVICE = OPEN_CAMPUS_SERVICE
 export const DEFAULT_SERVICE = OPEN_CAMPUS_SERVICE
 const HELP_DESK_LANG = 'en-us'
-export const HELP_DESK_URL = `https://blueskyweb.zendesk.com/hc/${HELP_DESK_LANG}`
+export const HELP_DESK_URL = OPEN_CAMPUS_CLOSED
+  ? '/support'
+  : `https://blueskyweb.zendesk.com/hc/${HELP_DESK_LANG}`
+export const FEEDBACK_FORM_URL = OPEN_CAMPUS_CLOSED
+  ? HELP_DESK_URL
+  : `${HELP_DESK_URL}/requests/new`
+
+/** Open the public page without leaving an in-progress account form. */
+export function getOpenCampusWebUrl(path: string) {
+  const origin =
+    IS_WEB && typeof window !== 'undefined'
+      ? window.location.origin
+      : OPEN_CAMPUS_SERVICE
+  return new URL(path, origin).href
+}
 /*
  * Chat always goes through the local open-campus service. The local server does
  * not implement chat XRPC today, so these calls fail locally instead of
@@ -53,24 +73,6 @@ export const DISCOVER_DEBUG_DIDS: Record<string, true> = {
   'did:plc:vjug55kidv6sye7ykr5faxxn': true, // emilyliu.me
   'did:plc:tgqseeot47ymot4zro244fj3': true, // iwsmith.bsky.social
   'did:plc:2dzyut5lxna5ljiaasgeuffz': true, // darrin.bsky.team
-}
-
-const BASE_FEEDBACK_FORM_URL = `${HELP_DESK_URL}/requests/new`
-export function FEEDBACK_FORM_URL({
-  email,
-  handle,
-}: {
-  email?: string
-  handle?: string
-}): string {
-  let str = BASE_FEEDBACK_FORM_URL
-  if (email) {
-    str += `?tf_anonymous_requester_email=${encodeURIComponent(email)}`
-    if (handle) {
-      str += `&tf_17205412673421=${encodeURIComponent(handle)}`
-    }
-  }
-  return str
 }
 
 export const MAX_DISPLAY_NAME = 64
@@ -103,7 +105,7 @@ export function IS_PROD_SERVICE(url?: string) {
 }
 
 export const PROD_DEFAULT_FEED = (rkey: string) =>
-  `at://did:plc:z72i7hdynmk6r22z27h6tvur/app.bsky.feed.generator/${rkey}`
+  `at://did:plc:z72i7hdynmk6r22z27h6tvur/app.bsky.feed.generator/${rkey}` as const
 
 export const STAGING_DEFAULT_FEED = (rkey: string) =>
   `at://did:plc:yofh3kx63drvfljkibw5zuxo/app.bsky.feed.generator/${rkey}`
@@ -164,8 +166,9 @@ export const BSKY_FEED_OWNER_DIDS = [
 export const TRENDING_DID = 'did:plc:qrz3lhbyuxbeilrc6nekdqme'
 export const TRENDING_HANDLE = 'trending.bsky.app'
 
-export const DISCOVER_FEED_URI =
-  `at://${OPEN_CAMPUS_DID}/app.bsky.feed.generator/all` as const
+export const DISCOVER_FEED_URI = OPEN_CAMPUS_CLOSED
+  ? (`at://${OPEN_CAMPUS_DID}/app.bsky.feed.generator/all` as const)
+  : PROD_DEFAULT_FEED('whats-hot')
 export const CAMPUS_WALL_FEED_URI =
   `at://${OPEN_CAMPUS_DID}/app.bsky.feed.generator/campus-wall` as const
 export const VIDEO_FEED_URI =
@@ -309,8 +312,12 @@ export const MOD_PROXY_SERVICE: Service = `${MOD_PROXY_DID || api.moderation.did
 export const NOTIF_SERVICE: Service = `${BLUESKY_PROXY_DID}#bsky_notif`
 
 export const webLinks = {
-  tos: `https://bsky.social/about/support/tos`,
-  privacy: `https://bsky.social/about/support/privacy-policy`,
+  tos: OPEN_CAMPUS_CLOSED
+    ? '/support/tos'
+    : 'https://bsky.social/about/support/tos',
+  privacy: OPEN_CAMPUS_CLOSED
+    ? '/support/privacy'
+    : 'https://bsky.social/about/support/privacy-policy',
   community: `https://bsky.social/about/support/community-guidelines`,
   communityDeprecated: `https://bsky.social/about/support/community-guidelines-deprecated`,
 }

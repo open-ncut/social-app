@@ -22,9 +22,10 @@ import {useAccountSwitcher} from '#/lib/hooks/useAccountSwitcher'
 import {useColorSchemeStyle} from '#/lib/hooks/useColorSchemeStyle'
 import {useNonReactiveCallback} from '#/lib/hooks/useNonReactiveCallback'
 import {
-  type ChatNotificationPayload,
   getNotificationPayload,
+  isAccountScopedNotificationPayload,
   isChatNotificationPayload,
+  type NotificationPayload,
   notificationToURL,
   storePayloadForAccountSwitch,
 } from '#/lib/hooks/useNotificationHandler'
@@ -970,15 +971,13 @@ function RoutesContainer({children}: React.PropsWithChildren<{}>) {
   const linkingUrl = Linking.useLinkingURL()
 
   /**
-   * Handle navigation to the messages tab, or prepares for account switch.
+   * Open the notification's screen once its recipient is the active account.
    *
    * Non-reactive because we need the latest data from some hooks
    * after an async call - sfn
    */
-  const handleChatNotification = useNonReactiveCallback(
-    (payload: ChatNotificationPayload) => {
-      notyLogger.debug(`handleChatNotification`, {payload})
-
+  const handleAccountNotification = useNonReactiveCallback(
+    (payload: NonNullable<NotificationPayload>) => {
       if (payload.recipientDid !== currentAccount?.did) {
         // handled in useNotificationHandler after account switch finishes
         storePayloadForAccountSwitch(payload)
@@ -1000,7 +999,7 @@ function RoutesContainer({children}: React.PropsWithChildren<{}>) {
         void dispatchNavigationAction(
           getMessagesNavigationAction({pushToConversation: payload.convoId}),
         )
-      } else {
+      } else if (isChatNotificationPayload(payload)) {
         // chat-removed-from-group, chat-join-request-rejected: the convo is
         // no longer accessible to the recipient, so just open the list.
         void dispatchNavigationAction(getMessagesNavigationAction())
@@ -1025,10 +1024,6 @@ function RoutesContainer({children}: React.PropsWithChildren<{}>) {
     const notificationResponse = Notifications.getLastNotificationResponse()
 
     if (notificationResponse) {
-      notyLogger.debug(`handlePushNotificationEntry: response`, {
-        response: notificationResponse,
-      })
-
       // Clear the last notification response to ensure it's not used again
       try {
         Notifications.clearLastNotificationResponse()
@@ -1047,8 +1042,12 @@ function RoutesContainer({children}: React.PropsWithChildren<{}>) {
           causedBoot: true,
         })
 
-        if (isChatNotificationPayload(payload)) {
-          handleChatNotification(payload)
+        if (
+          isChatNotificationPayload(payload) ||
+          (isAccountScopedNotificationPayload(payload) &&
+            payload.recipientDid !== currentAccount?.did)
+        ) {
+          handleAccountNotification(payload)
         } else {
           const path = notificationToURL(payload)
 

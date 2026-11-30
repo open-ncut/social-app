@@ -23,6 +23,7 @@ import Animated, {
 import {useSafeAreaInsets} from 'react-native-safe-area-context'
 import {scheduleOnRN} from 'react-native-worklets'
 import {type $Typed} from '@atproto/lex'
+import {AtUri} from '@atproto/syntax'
 import {useScrollEdgeEffectRef} from '@bsky.app/expo-scroll-edge-effect'
 import {RichText} from '@bsky/sdk/richtext'
 
@@ -31,9 +32,9 @@ import {mergeRefs} from '#/lib/merge-refs'
 import {ScrollProvider} from '#/lib/ScrollContext'
 import {shortenLinks, stripInvalidMentions} from '#/lib/strings/rich-text-manip'
 import {
-  convertBskyAppUrlIfNeeded,
   getChatInviteCodeFromUrl,
-  isBskyPostUrl,
+  makeRecordUri,
+  postUrlToAtUri,
 } from '#/lib/strings/url-helpers'
 import {logger} from '#/logger'
 import {
@@ -562,8 +563,7 @@ export function MessagesList({
         )
         if (linkFacet) {
           const isAtStart = linkFacet.index.byteStart === 0
-          const isAtEnd =
-            linkFacet.index.byteEnd === rt.unicodeText.graphemeLength
+          const isAtEnd = linkFacet.index.byteEnd === rt.unicodeText.length
           if (isAtStart || isAtEnd) {
             rt.delete(linkFacet.index.byteStart, linkFacet.index.byteEnd)
           }
@@ -596,15 +596,18 @@ export function MessagesList({
               }
             }
 
+            const handleUri = makeRecordUri(
+              post.author.handle,
+              'app.bsky.feed.post',
+              new AtUri(post.uri).rkey,
+            )
             stripLinkFacet(uri => {
-              if (!isBskyPostUrl(uri)) return false
-              const url = convertBskyAppUrlIfNeeded(uri)
-              const [_0, _1, _2, rkey] = url.split('/').filter(Boolean)
-              /*
-               * this might have a handle instead of a DID so just compare the
-               * rkey - not particularly dangerous
-               */
-              return post.uri.endsWith(rkey)
+              const linkedPostUri = postUrlToAtUri(uri)
+              return (
+                linkedPostUri === embedState.uri ||
+                linkedPostUri === post.uri ||
+                linkedPostUri === handleUri
+              )
             })
           }
         } catch (error) {

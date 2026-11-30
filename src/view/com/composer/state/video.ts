@@ -14,6 +14,7 @@ import {uploadVideo} from '#/lib/media/video/upload'
 import {createTokenlessVideoServiceClient} from '#/lib/media/video/util'
 import {isNetworkError} from '#/lib/strings/errors'
 import {logger} from '#/logger'
+import {OPEN_CAMPUS_CLOSED} from '#/env'
 import {app} from '#/lexicons'
 import {
   advanceVideoProgress,
@@ -368,19 +369,23 @@ export async function processVideo(
     signal,
   })
 
+  const videoClient = OPEN_CAMPUS_CLOSED
+    ? client
+    : createTokenlessVideoServiceClient()
   let pollFailures = 0
   while (true) {
     if (signal.aborted) {
       return // Exit async loop
     }
 
-    const videoClient = createTokenlessVideoServiceClient()
     let status: app.bsky.video.defs.JobStatus | undefined
     let blob: BlobRef | undefined
     try {
-      const response = await videoClient.call(app.bsky.video.getJobStatus, {
-        jobId,
-      })
+      const response = await videoClient.call(
+        app.bsky.video.getJobStatus,
+        {jobId},
+        {signal},
+      )
       status = response.jobStatus
       pollFailures = 0
 
@@ -393,6 +398,7 @@ export async function processVideo(
         throw new Error(status.error ?? 'Job failed to process')
       }
     } catch (e) {
+      if (signal.aborted) return
       if (!status) {
         pollFailures++
         if (pollFailures < 50) {

@@ -270,7 +270,7 @@ export function StepProfile() {
             openCreator={creatorControl.open}
           />
 
-          {error && (
+          {!!error && (
             <View
               style={[
                 a.flex_row,

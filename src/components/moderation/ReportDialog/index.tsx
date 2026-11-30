@@ -11,6 +11,7 @@ import {api} from '@bsky/sdk'
 import {Trans, useLingui} from '@lingui/react/macro'
 
 import {wait} from '#/lib/async/wait'
+import {HELP_DESK_URL} from '#/lib/constants'
 import {formatTime} from '#/lib/media/video/formatTime'
 import {getLabelingServiceTitle} from '#/lib/moderation'
 import {useCallOnce} from '#/lib/once'
@@ -37,7 +38,7 @@ import {createStaticClick, InlineLinkText, Link} from '#/components/Link'
 import {Loader} from '#/components/Loader'
 import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
-import {IS_NATIVE} from '#/env'
+import {IS_NATIVE, OPEN_CAMPUS_CLOSED} from '#/env'
 import {type app} from '#/lexicons'
 import {useSubmitReportMutation} from './action'
 import {
@@ -192,13 +193,14 @@ function Inner(
   const {videoTimestampSeconds} = props
 
   // some reasons ONLY go to Bluesky
-  const isBskyOnlyReason = state?.selectedOption?.reason
-    ? BSKY_LABELER_ONLY_REPORT_REASONS.has(state.selectedOption.reason)
-    : false
+  const isBskyOnlyReason =
+    !OPEN_CAMPUS_CLOSED &&
+    !!state.selectedOption &&
+    BSKY_LABELER_ONLY_REPORT_REASONS.has(state.selectedOption.reason)
   // some subjects ONLY go to Bluesky
-  const isBskyOnlySubject = BSKY_LABELER_ONLY_SUBJECT_TYPES.has(
-    props.subject.type,
-  )
+  const isBskyOnlySubject =
+    !OPEN_CAMPUS_CLOSED &&
+    BSKY_LABELER_ONLY_SUBJECT_TYPES.has(props.subject.type)
 
   /**
    * Labelers that support this `subject` and its NSID collection
@@ -422,7 +424,7 @@ function Inner(
 
                   {['post', 'account'].includes(props.subject.type) && (
                     <Link
-                      to={SUPPORT_PAGE}
+                      to={OPEN_CAMPUS_CLOSED ? HELP_DESK_URL : SUPPORT_PAGE}
                       label={l`Need to report a copyright violation, legal request, or regulatory compliance issue?`}>
                       {({hovered, pressed}) => (
                         <View
@@ -494,7 +496,11 @@ function Inner(
                   key={o.reason}
                   option={o}
                   onSelect={() => {
-                    dispatch({type: 'selectOption', option: o})
+                    dispatch({
+                      type: 'selectOption',
+                      option: o,
+                      externalNciiForm: !OPEN_CAMPUS_CLOSED,
+                    })
                   }}
                 />
               ))}
@@ -655,7 +661,9 @@ function Inner(
               </View>
 
               {videoTimestampSeconds !== undefined &&
-                state.selectedLabeler?.creator.did === api.moderation.did && (
+                (OPEN_CAMPUS_CLOSED ||
+                  state.selectedLabeler?.creator.did ===
+                    api.moderation.did) && (
                   <IncludeVideoTimestampToggle
                     seconds={videoTimestampSeconds}
                     selected={state.includeVideoTimestamp}

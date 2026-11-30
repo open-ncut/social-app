@@ -2,8 +2,10 @@ import {type Client} from '@atproto/lex'
 import {nanoid} from 'nanoid/non-secure'
 
 import {AbortError} from '#/lib/async/cancelable'
+import {VIDEO_SERVICE_DID} from '#/lib/constants'
 import {type CompressedVideo} from '#/lib/media/video/types'
 import {shouldRetryError} from '#/lib/strings/errors'
+import {OPEN_CAMPUS_CLOSED} from '#/env'
 import {type app} from '#/lexicons'
 import {getServiceAuthToken, serviceAuthExp} from '../upload.shared'
 import {mimeToExt} from '../util'
@@ -299,6 +301,7 @@ async function getServiceAuthTokenWithRetry(
       return await getServiceAuthToken({
         client,
         dispatchUrl,
+        aud: OPEN_CAMPUS_CLOSED ? VIDEO_SERVICE_DID : undefined,
         lxm: 'com.atproto.repo.uploadBlob',
         exp,
       })

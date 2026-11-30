@@ -19,11 +19,13 @@ import {
   FEEDBACK_FORM_URL,
   HELP_DESK_URL,
   UNREAD_NOTIFICATION_CAP,
+  webLinks,
 } from '#/lib/constants'
 import {type PressableScale} from '#/lib/custom-animations/PressableScale'
 import {useNavigationTabState} from '#/lib/hooks/useNavigationTabState'
 import {getTabState, TabState} from '#/lib/routes/helpers'
 import {
+  getCommonNavigationAction,
   getTabNavigationAction,
   getTabResetAction,
 } from '#/lib/routes/navigation'
@@ -82,7 +84,7 @@ import {OTAChannelNotice} from '#/components/OTAChannelNotice'
 import {ProfileBadges} from '#/components/ProfileBadges'
 import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
-import {IS_NATIVE, IS_WEB} from '#/env'
+import {IS_NATIVE, IS_WEB, OPEN_CAMPUS_CLOSED} from '#/env'
 import {InviteFriendsDialog} from '#/features/inviteFriends'
 import {useActorStatus} from '#/features/liveNow'
 
@@ -351,18 +353,29 @@ let DrawerContent = ({}: React.PropsWithoutRef<{}>): React.ReactNode => {
     if (IS_WEB) setDrawerOpen(false)
   }, [navigation, navigateToSecondaryTab, setDrawerOpen, ax])
 
-  const onPressFeedback = useCallback(() => {
-    void Linking.openURL(
-      FEEDBACK_FORM_URL({
-        email: currentAccount?.email,
-        handle: currentAccount?.handle,
-      }),
-    )
-  }, [currentAccount])
+  const openSupport = useCallback(
+    (url: string) => {
+      if (OPEN_CAMPUS_CLOSED) {
+        setDrawerOpen(false)
+        navigation.dispatch(
+          getCommonNavigationAction(
+            {name: 'Support', params: undefined},
+            navigation.getState(),
+          ),
+        )
+      } else {
+        void Linking.openURL(url)
+      }
+    },
+    [navigation, setDrawerOpen],
+  )
 
+  const onPressFeedback = useCallback(() => {
+    openSupport(FEEDBACK_FORM_URL)
+  }, [openSupport])
   const onPressHelp = useCallback(() => {
-    void Linking.openURL(HELP_DESK_URL)
-  }, [])
+    openSupport(HELP_DESK_URL)
+  }, [openSupport])
 
   // rendering
   // =
@@ -876,12 +889,12 @@ function ExtraLinks() {
       <InlineLinkText
         style={[a.text_md]}
         label={l`Terms of Service`}
-        to="https://bsky.social/about/support/tos">
+        to={webLinks.tos}>
         <Trans>Terms of Service</Trans>
       </InlineLinkText>
       <InlineLinkText
         style={[a.text_md]}
-        to="https://bsky.social/about/support/privacy-policy"
+        to={webLinks.privacy}
         label={l`Privacy Policy`}>
         <Trans>Privacy Policy</Trans>
       </InlineLinkText>

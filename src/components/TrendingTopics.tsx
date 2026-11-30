@@ -11,7 +11,7 @@ import {Link as InternalLink, type LinkProps} from '#/components/Link'
 import * as Prompt from '#/components/Prompt'
 import {Text} from '#/components/Typography'
 import {type Metrics, useAnalytics} from '#/analytics'
-import {IS_WEB} from '#/env'
+import {IS_WEB, OPEN_CAMPUS_CLOSED} from '#/env'
 import {type app} from '#/lexicons'
 
 export function TrendingTopicsPrompt({
@@ -31,10 +31,18 @@ export function TrendingTopicsPrompt({
           <Trans>Trending topics</Trans>
         </Prompt.TitleText>
         <Prompt.DescriptionText>
-          <Trans>
-            Trending topics are based on what people are talking about on the
-            network. Topic titles and descriptions are generated with AI.
-          </Trans>
+          {OPEN_CAMPUS_CLOSED ? (
+            <Trans>
+              Trending topics are based on hashtags in posts from the past 48
+              hours. They are ranked by post count, engagement, and recency, in
+              that order.
+            </Trans>
+          ) : (
+            <Trans>
+              Trending topics are based on what people are talking about on the
+              network. Topic titles and descriptions are generated with AI.
+            </Trans>
+          )}
         </Prompt.DescriptionText>
       </Prompt.Content>
       <Prompt.Actions>

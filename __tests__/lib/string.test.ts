@@ -15,6 +15,7 @@ import {enforceLen} from '../../src/lib/strings/helpers'
 import {detectLinkables} from '../../src/lib/strings/rich-text-detection'
 import {shortenLinks} from '../../src/lib/strings/rich-text-manip'
 import {
+  getAppOrigin,
   makeRecordUri,
   toNiceDomain,
   toShareUrl,
@@ -275,11 +276,11 @@ describe('toShareUrl', () => {
   const inputs = ['https://bsky.app', '/3jk7x4irgv52r', 'item/test/123']
   const outputs = [
     'https://bsky.app',
-    'https://bsky.app/3jk7x4irgv52r',
-    'https://bsky.app/item/test/123',
+    `${getAppOrigin()}/3jk7x4irgv52r`,
+    `${getAppOrigin()}/item/test/123`,
   ]
 
-  it('appends https, when not present', () => {
+  it('uses the deployment origin for app paths', () => {
     for (let i = 0; i < inputs.length; i++) {
       const result = toShareUrl(inputs[i])
       expect(result).toEqual(outputs[i])

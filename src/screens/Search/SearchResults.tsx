@@ -36,6 +36,7 @@ import {ListFooter} from '#/components/Lists'
 import {SearchError} from '#/components/SearchError'
 import {Text} from '#/components/Typography'
 import {type Metrics, useAnalytics} from '#/analytics'
+import {OPEN_CAMPUS_CLOSED} from '#/env'
 import {type app} from '#/lexicons'
 import type * as bsky from '#/types/bsky'
 
@@ -110,15 +111,16 @@ let SearchResults = ({
           <SearchScreenFeedsResults query={query} active={activePage === 3} />
         ),
       },
-      noFilters && {
-        title: l`Starter Packs`,
-        component: (
-          <SearchScreenStarterPackResults
-            query={query}
-            active={activePage === 4}
-          />
-        ),
-      },
+      noFilters &&
+        !OPEN_CAMPUS_CLOSED && {
+          title: l`Starter Packs`,
+          component: (
+            <SearchScreenStarterPackResults
+              query={query}
+              active={activePage === 4}
+            />
+          ),
+        },
     ].filter(Boolean) as {
       title: string
       component: React.ReactNode
@@ -391,7 +393,7 @@ let SearchScreenPostResults = ({
     requestSwitchToAccount({requestedAccount: 'new'})
   }
 
-  if (!hasSession) {
+  if (!hasSession && !OPEN_CAMPUS_CLOSED) {
     return (
       <SearchError title={l`Search is currently unavailable when logged out`}>
         <Text style={[a.text_md, a.text_center, a.leading_snug]}>
@@ -516,6 +518,7 @@ let SearchScreenUserResults = ({
   const ax = useAnalytics()
   const {t: l} = useLingui()
   const {hasSession} = useSession()
+  const canPaginate = hasSession || OPEN_CAMPUS_CLOSED
   const [isPTR, setIsPTR] = useState(false)
 
   const {
@@ -538,10 +541,9 @@ let SearchScreenUserResults = ({
     setIsPTR(false)
   }, [setIsPTR, refetch])
   const onEndReached = useCallback(() => {
-    if (!hasSession) return
-    if (isFetching || !hasNextPage || error) return
+    if (!canPaginate || isFetching || !hasNextPage || error) return
     void fetchNextPage()
-  }, [isFetching, error, hasNextPage, fetchNextPage, hasSession])
+  }, [canPaginate, isFetching, error, hasNextPage, fetchNextPage])
 
   const profiles = useMemo(() => {
     return results?.pages.flatMap(page => page.actors) || []
@@ -589,7 +591,7 @@ let SearchScreenUserResults = ({
           desktopFixedHeight
           ListFooterComponent={
             <ListFooter
-              hasNextPage={hasNextPage && hasSession}
+              hasNextPage={hasNextPage && canPaginate}
               isFetchingNextPage={isFetchingNextPage}
             />
           }

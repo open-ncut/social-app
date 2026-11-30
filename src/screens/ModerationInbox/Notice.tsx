@@ -36,6 +36,7 @@ import {Loader} from '#/components/Loader'
 import * as Toast from '#/components/Toast'
 import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
+import {OPEN_CAMPUS_CLOSED} from '#/env'
 import {tools} from '#/lexicons'
 import {AccountActionTimeline} from './components/AccountActionTimeline'
 import {ActionSummaryText} from './components/ActionSummaryText'
@@ -232,10 +233,16 @@ function NoticeDetails({
             <Trans>
               {serviceName} removed your content for violating our{' '}
               <InlineLinkText
-                to={webLinks.community}
-                label={l`Read our Community Guidelines`}
+                to={OPEN_CAMPUS_CLOSED ? webLinks.tos : webLinks.community}
+                label={
+                  OPEN_CAMPUS_CLOSED
+                    ? l`Read our Terms of Service`
+                    : l`Read our Community Guidelines`
+                }
                 style={[a.text_md]}>
-                Community Guidelines
+                {OPEN_CAMPUS_CLOSED
+                  ? l`Terms of Service`
+                  : l`Community Guidelines`}
               </InlineLinkText>
               .
             </Trans>

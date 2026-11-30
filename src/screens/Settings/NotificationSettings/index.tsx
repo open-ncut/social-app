@@ -1,10 +1,15 @@
 import {useEffect} from 'react'
 import {Linking, View} from 'react-native'
+import {applicationId} from 'expo-application'
 import * as Notification from 'expo-notifications'
 import {Trans, useLingui} from '@lingui/react/macro'
 import {useQuery, useQueryClient} from '@tanstack/react-query'
 
 import {useAppState} from '#/lib/appState'
+import {
+  canEnableNativePush,
+  useGetAndRegisterPushToken,
+} from '#/lib/notifications/notifications'
 import {
   type CommonNavigatorParams,
   type NativeStackScreenProps,
@@ -35,7 +40,7 @@ import {
 } from '#/components/icons/Repost'
 import {Shapes_Stroke2_Corner0_Rounded as ShapesIcon} from '#/components/icons/Shapes'
 import * as Layout from '#/components/Layout'
-import {IS_ANDROID, IS_IOS, IS_WEB} from '#/env'
+import {IS_ANDROID, IS_IOS} from '#/env'
 import * as SettingsList from '../components/SettingsList'
 import {ChatNotificationDialogs} from './components/ChatNotificationDialogs'
 import {ItemTextWithSubtitle} from './components/ItemTextWithSubtitle'
@@ -50,6 +55,7 @@ type Props = NativeStackScreenProps<
 export function NotificationSettingsScreen({}: Props) {
   const {t: l} = useLingui()
   const queryClient = useQueryClient()
+  const getAndRegisterPushToken = useGetAndRegisterPushToken()
   const {data: settings, isError} = useNotificationSettingsQuery()
   const {data: chatSettings, isError: chatError} =
     useChatNotificationSettingsQuery()
@@ -68,21 +74,21 @@ export function NotificationSettingsScreen({}: Props) {
 
   const {data: permissions, refetch} = useQuery({
     queryKey: RQKEY,
+    enabled: canEnableNativePush,
     queryFn: async () => {
-      if (IS_WEB) return null
       return await Notification.getPermissionsAsync()
     },
   })
 
   const appState = useAppState()
   useEffect(() => {
-    if (appState === 'active') {
+    if (canEnableNativePush && appState === 'active') {
       void refetch()
     }
   }, [appState, refetch])
 
   const onRequestPermissions = async () => {
-    if (IS_WEB) return
+    if (!canEnableNativePush) return
     if (permissions?.canAskAgain) {
       const response = await Notification.requestPermissionsAsync({
         ios: {
@@ -98,22 +104,25 @@ export function NotificationSettingsScreen({}: Props) {
         },
       })
       queryClient.setQueryData(RQKEY, response)
+      if (response.granted) {
+        void getAndRegisterPushToken()
+      }
     } else {
-      if (IS_ANDROID) {
+      if (IS_ANDROID && applicationId) {
         try {
           await Linking.sendIntent(
             'android.settings.APP_NOTIFICATION_SETTINGS',
             [
               {
                 key: 'android.provider.extra.APP_PACKAGE',
-                value: 'xyz.blueskyweb.app',
+                value: applicationId,
               },
             ],
           )
         } catch {
           void Linking.openSettings()
         }
-      } else if (IS_IOS) {
+      } else if (IS_ANDROID || IS_IOS) {
         void Linking.openSettings()
       }
     }
@@ -132,7 +141,7 @@ export function NotificationSettingsScreen({}: Props) {
       </Layout.Header.Outer>
       <Layout.Content>
         <SettingsList.Container>
-          {permissions && !permissions.granted && (
+          {canEnableNativePush && permissions && !permissions.granted && (
             <>
               <SettingsList.PressableItem
                 label={l`Enable push notifications`}

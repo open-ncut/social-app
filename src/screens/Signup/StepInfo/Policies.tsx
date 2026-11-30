@@ -4,22 +4,47 @@ import {msg} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react'
 import {Trans} from '@lingui/react/macro'
 
+import {DEFAULT_SERVICE, getOpenCampusWebUrl, webLinks} from '#/lib/constants'
 import {atoms as a, useTheme} from '#/alf'
 import {Admonition} from '#/components/Admonition'
 import {InlineLinkText} from '#/components/Link'
 import {Text} from '#/components/Typography'
+import {OPEN_CAMPUS_CLOSED} from '#/env'
 import {type com} from '#/lexicons'
 
 export const Policies = ({
   serviceDescription,
+  serviceUrl,
 }: {
   serviceDescription: com.atproto.server.describeServer.$OutputBody
+  serviceUrl: string
 }) => {
   const t = useTheme()
   const {_} = useLingui()
 
   if (!serviceDescription) {
     return <View />
+  }
+
+  const isOpenCampus =
+    OPEN_CAMPUS_CLOSED &&
+    serviceUrl.replace(/\/+$/, '') === DEFAULT_SERVICE.replace(/\/+$/, '')
+  if (isOpenCampus) {
+    return (
+      <Text style={[a.leading_snug, t.atoms.text_contrast_medium]}>
+        <InlineLinkText
+          label={_(msg`Terms of Service`)}
+          to={getOpenCampusWebUrl(webLinks.tos)}>
+          <Trans>Terms of Service</Trans>
+        </InlineLinkText>
+        {' ∙ '}
+        <InlineLinkText
+          label={_(msg`Privacy Policy`)}
+          to={getOpenCampusWebUrl(webLinks.privacy)}>
+          <Trans>Privacy Policy</Trans>
+        </InlineLinkText>
+      </Text>
+    )
   }
 
   const tos = validWebLink(serviceDescription.links?.termsOfService)

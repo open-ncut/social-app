@@ -43,7 +43,9 @@ export async function bulkWriteFollows(
       writes: chunk,
     })
   }
-  await whenFollowsIndexed(appviewClient, did, res => !!res?.follows.length)
+  if (followWrites.length > 0) {
+    await whenFollowsIndexed(appviewClient, did, res => !!res?.follows.length)
+  }
 
   const followUris = new Map<string, string>()
   for (const r of followWrites) {

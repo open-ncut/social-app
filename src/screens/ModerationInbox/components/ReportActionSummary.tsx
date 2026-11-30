@@ -4,6 +4,7 @@ import {Trans, useLingui} from '@lingui/react/macro'
 import {webLinks} from '#/lib/constants'
 import {atoms as a} from '#/alf'
 import {InlineLinkText} from '#/components/Link'
+import {OPEN_CAMPUS_CLOSED} from '#/env'
 import {type tools} from '#/lexicons'
 import {ActionSummaryText} from './ActionSummaryText'
 import {getReportActionLabel} from './util/reportActionLabel'
@@ -40,6 +41,14 @@ export function ReportActionSummary({
 
   if (!header) return null
 
+  const siteName = OPEN_CAMPUS_CLOSED ? 'Open Campus' : 'Bluesky'
+  const policyUrl = OPEN_CAMPUS_CLOSED ? webLinks.tos : webLinks.community
+  const policyName = OPEN_CAMPUS_CLOSED
+    ? l`Terms of Service`
+    : l`Community Guidelines`
+  const policyLabel = OPEN_CAMPUS_CLOSED
+    ? l`Read our Terms of Service`
+    : l`Read our Community Guidelines`
   let description: React.ReactNode
 
   if (report.status === 'pending' && !resolution) {
@@ -47,11 +56,8 @@ export function ReportActionSummary({
       <Trans>
         Thanks for your report. We’ll look into it and take action in accordance
         with our{' '}
-        <InlineLinkText
-          to={webLinks.community}
-          label={l`Read our Community Guidelines`}
-          style={[a.text_md]}>
-          Community Guidelines
+        <InlineLinkText to={policyUrl} label={policyLabel} style={[a.text_md]}>
+          {policyName}
         </InlineLinkText>
         .
       </Trans>
@@ -61,11 +67,8 @@ export function ReportActionSummary({
       <Trans>
         The account you reported has been restored after another review. You can
         mute or block it if you’d rather not see its content. Read our{' '}
-        <InlineLinkText
-          to={webLinks.community}
-          label={l`Read our Community Guidelines`}
-          style={[a.text_md]}>
-          Community Guidelines
+        <InlineLinkText to={policyUrl} label={policyLabel} style={[a.text_md]}>
+          {policyName}
         </InlineLinkText>
         .
       </Trans>
@@ -75,11 +78,8 @@ export function ReportActionSummary({
       <Trans>
         The content you reported has been restored after another review. If
         you’d rather not see it, you can mute or block the account. Read our{' '}
-        <InlineLinkText
-          to={webLinks.community}
-          label={l`Read our Community Guidelines`}
-          style={[a.text_md]}>
-          Community Guidelines
+        <InlineLinkText to={policyUrl} label={policyLabel} style={[a.text_md]}>
+          {policyName}
         </InlineLinkText>
         .
       </Trans>
@@ -89,11 +89,8 @@ export function ReportActionSummary({
       <Trans>
         We reviewed your report and found that this doesn’t break our rules. You
         can mute or block the account if you’d rather not see the post. Read our{' '}
-        <InlineLinkText
-          to={webLinks.community}
-          label={l`Read our Community Guidelines`}
-          style={[a.text_md]}>
-          Community Guidelines
+        <InlineLinkText to={policyUrl} label={policyLabel} style={[a.text_md]}>
+          {policyName}
         </InlineLinkText>
         .
       </Trans>
@@ -103,11 +100,8 @@ export function ReportActionSummary({
       <Trans>
         We reviewed your report and found that this doesn’t break our rules.
         Read our{' '}
-        <InlineLinkText
-          to={webLinks.community}
-          label={l`Read our Community Guidelines`}
-          style={[a.text_md]}>
-          Community Guidelines
+        <InlineLinkText to={policyUrl} label={policyLabel} style={[a.text_md]}>
+          {policyName}
         </InlineLinkText>
         .
       </Trans>
@@ -115,12 +109,9 @@ export function ReportActionSummary({
   } else if (isPost && actionTaken) {
     description = (
       <Trans>
-        Thanks for helping keep Bluesky safe. This post violated our{' '}
-        <InlineLinkText
-          to={webLinks.community}
-          label={l`Read our Community Guidelines`}
-          style={[a.text_md]}>
-          Community Guidelines
+        Thanks for helping keep {siteName} safe. This post violated our{' '}
+        <InlineLinkText to={policyUrl} label={policyLabel} style={[a.text_md]}>
+          {policyName}
         </InlineLinkText>
         .
       </Trans>
@@ -128,13 +119,10 @@ export function ReportActionSummary({
   } else if (actionTaken) {
     description = (
       <Trans>
-        Thanks for helping keep Bluesky safe. We reviewed your report and took
-        action. Read our{' '}
-        <InlineLinkText
-          to={webLinks.community}
-          label={l`Read our Community Guidelines`}
-          style={[a.text_md]}>
-          Community Guidelines
+        Thanks for helping keep {siteName} safe. We reviewed your report and
+        took action. Read our{' '}
+        <InlineLinkText to={policyUrl} label={policyLabel} style={[a.text_md]}>
+          {policyName}
         </InlineLinkText>
         .
       </Trans>
@@ -143,11 +131,8 @@ export function ReportActionSummary({
     description = (
       <Trans>
         Your report has been resolved. Read our{' '}
-        <InlineLinkText
-          to={webLinks.community}
-          label={l`Read our Community Guidelines`}
-          style={[a.text_md]}>
-          Community Guidelines
+        <InlineLinkText to={policyUrl} label={policyLabel} style={[a.text_md]}>
+          {policyName}
         </InlineLinkText>
         .
       </Trans>

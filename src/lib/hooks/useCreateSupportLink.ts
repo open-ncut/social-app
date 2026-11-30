@@ -2,7 +2,9 @@ import {useCallback} from 'react'
 import {msg} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react'
 
+import {HELP_DESK_URL} from '#/lib/constants'
 import {useSession} from '#/state/session'
+import {OPEN_CAMPUS_CLOSED} from '#/env'
 
 export const ZENDESK_SUPPORT_URL =
   'https://blueskyweb.zendesk.com/hc/requests/new'
@@ -21,6 +23,8 @@ export function useCreateSupportLink() {
 
   return useCallback(
     ({code, email}: {code: SupportCode; email?: string}) => {
+      if (OPEN_CAMPUS_CLOSED) return HELP_DESK_URL
+
       const url = new URL(ZENDESK_SUPPORT_URL)
       if (currentAccount) {
         url.search = new URLSearchParams({

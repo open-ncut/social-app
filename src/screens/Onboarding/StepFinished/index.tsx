@@ -43,7 +43,7 @@ import {Button, ButtonIcon, ButtonText} from '#/components/Button'
 import {ArrowRight_Stroke2_Corner0_Rounded as ArrowRight} from '#/components/icons/Arrow'
 import {Loader} from '#/components/Loader'
 import {useAnalytics} from '#/analytics'
-import {IS_WEB} from '#/env'
+import {IS_WEB, OPEN_CAMPUS_CLOSED} from '#/env'
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 import {ValuePropositionPager} from './ValuePropositionPager'
@@ -98,10 +98,10 @@ export function StepFinished() {
      * Hoisted above the `try`: React Compiler cannot lower these inside one, and
      * `listItems` is already settled by the earlier try/catch.
      */
-    const followDids = [
-      BSKY_APP_ACCOUNT_DID,
-      ...(listItems?.map(i => i.subject.did) ?? []),
-    ]
+    const followDids = listItems?.map(i => i.subject.did) ?? []
+    if (!OPEN_CAMPUS_CLOSED) {
+      followDids.unshift(BSKY_APP_ACCOUNT_DID)
+    }
     const starterPackRef = starterPack
       ? {uri: starterPack.uri, cid: starterPack.cid}
       : undefined
@@ -126,11 +126,10 @@ export function StepFinished() {
               ...TIMELINE_SAVED_FEED,
               id: TID.nextStr(),
             },
-            {
-              ...VIDEO_SAVED_FEED,
-              id: TID.nextStr(),
-            },
           ]
+          if (!OPEN_CAMPUS_CLOSED) {
+            feedsToSave.push({...VIDEO_SAVED_FEED, id: TID.nextStr()})
+          }
 
           // Any Starter Pack feeds will be pinned _after_ the defaults
           if (starterPack && starterPack.feeds?.length) {

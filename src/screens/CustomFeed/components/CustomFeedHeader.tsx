@@ -3,7 +3,7 @@ import {View} from 'react-native'
 import {AtUri} from '@atproto/syntax'
 import {Plural, Trans, useLingui} from '@lingui/react/macro'
 
-import {TRENDING_HANDLE} from '#/lib/constants'
+import {OPEN_CAMPUS_SERVICE, TRENDING_HANDLE} from '#/lib/constants'
 import {useHaptics} from '#/lib/haptics'
 import {makeCustomFeedLink, makeProfileLink} from '#/lib/routes/links'
 import {shareUrl} from '#/lib/sharing'
@@ -54,7 +54,7 @@ import {
 import * as Toast from '#/components/Toast'
 import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
-import {IS_WEB} from '#/env'
+import {IS_WEB, OPEN_CAMPUS_CLOSED} from '#/env'
 
 export function CustomFeedHeaderSkeleton() {
   const t = useTheme()
@@ -102,6 +102,14 @@ export function CustomFeedHeader({
   const shareSheetControl = Dialog.useDialogControl()
   const shareSheetEnabled = useShareSheetEnabled()
   const haptics = useHaptics()
+  const shareLink = OPEN_CAMPUS_CLOSED
+    ? new URL(
+        info.route.href,
+        IS_WEB && typeof window !== 'undefined'
+          ? window.location.origin
+          : OPEN_CAMPUS_SERVICE,
+      ).toString()
+    : toShareUrl(info.route.href)
 
   const {data: preferences} = usePreferencesQuery()
 
@@ -410,6 +418,7 @@ export function CustomFeedHeader({
           style={[a.w_full, gtMobile && web({width: 'auto', minWidth: 450})]}>
           <DialogInner
             info={info}
+            shareLink={shareLink}
             likeUri={likeUri}
             setLikeUri={setLikeUri}
             likeCount={likeCount}
@@ -430,7 +439,7 @@ export function CustomFeedHeader({
             type: 'feed',
             uri: info.uri,
             authorDid: info.creatorDid,
-            url: toShareUrl(info.route.href),
+            url: shareLink,
             title: l({
               message: `“${info.displayName}” feed by @${info.creatorHandle} on Bluesky`,
               comment:
@@ -445,6 +454,7 @@ export function CustomFeedHeader({
 
 function DialogInner({
   info,
+  shareLink,
   likeUri,
   setLikeUri,
   likeCount,
@@ -455,6 +465,7 @@ function DialogInner({
   onOpenShareSheet,
 }: {
   info: FeedSourceFeedInfo
+  shareLink: string
   likeUri: string
   setLikeUri: (uri: string) => void
   likeCount: number
@@ -519,9 +530,8 @@ function DialogInner({
       control.close(onOpenShareSheet)
       return
     }
-    const url = toShareUrl(info.route.href)
-    void shareUrl(url)
-  }, [ax, info, haptics, control, onOpenShareSheet])
+    void shareUrl(shareLink)
+  }, [ax, info, haptics, control, onOpenShareSheet, shareLink])
 
   const onPressReport = useCallback(() => {
     reportDialogControl.open()

@@ -67,7 +67,7 @@ import {isStandardSiteEmbed} from '#/components/Post/Embed/StandardSiteEmbed/uti
 import {PostFeedSkeleton} from '#/components/PostFeedSkeleton'
 import {RichText} from '#/components/RichText'
 import {useAnalytics} from '#/analytics'
-import {IS_IOS, IS_NATIVE, IS_WEB} from '#/env'
+import {IS_IOS, IS_NATIVE, IS_WEB, OPEN_CAMPUS_CLOSED} from '#/env'
 import {useFeedFeedbackContext} from '#/features/feedFeedback'
 import {DiscoverFeedLiveEventFeedsAndTrendingBanner} from '#/features/liveEvents/components/DiscoverFeedLiveEventFeedsAndTrendingBanner'
 import {
@@ -353,6 +353,16 @@ let PostFeed = ({
 
   const myDid = currentAccount?.did || ''
   const onPostCreated = useCallback(() => {
+    if (OPEN_CAMPUS_CLOSED && feed === `feedgen|${DISCOVER_FEED_URI}`) {
+      if (isScrolledDownRef.current) {
+        onHasNew?.(true)
+      } else {
+        onHasNew?.(false)
+        void truncateAndInvalidate(queryClient, RQKEY(feed, feedParams))
+      }
+      return
+    }
+
     // NOTE
     // only invalidate if at the top of the feed
     // changing content when scrolled can trigger some UI freakouts on iOS and android
@@ -364,7 +374,7 @@ let PostFeed = ({
     ) {
       void queryClient.invalidateQueries({queryKey: RQKEY(feed)})
     }
-  }, [queryClient, feed, myDid])
+  }, [queryClient, feed, feedParams, myDid, onHasNew])
   useEffect(() => {
     return listenPostCreated(onPostCreated)
   }, [onPostCreated])

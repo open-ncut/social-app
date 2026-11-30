@@ -44,7 +44,6 @@ export async function createTemporaryClientsAndResume(
       return {
         client: createLexClient(session),
         service: session.session.service,
-        handle: session.session.handle,
       } satisfies TemporaryPushClient
     }),
   )

@@ -13,11 +13,10 @@ import {
   type NavigationProp,
 } from '#/lib/routes/types'
 import {
-  convertBskyAppUrlIfNeeded,
   getChatInviteCodeFromUrl,
   isBskyChatInviteUrl,
   isBskyPostUrl,
-  makeRecordUri,
+  postUrlToAtUri,
 } from '#/lib/strings/url-helpers'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {usePostQuery} from '#/state/queries/post'
@@ -100,10 +99,8 @@ export function useMessageEmbed() {
           return
         }
 
-        if (isBskyPostUrl(embedUrl)) {
-          const url = convertBskyAppUrlIfNeeded(embedUrl)
-          const [_0, user, _1, rkey] = url.split('/').filter(Boolean)
-          const uri = makeRecordUri(user, 'app.bsky.feed.post', rkey)
+        const uri = postUrlToAtUri(embedUrl)
+        if (uri) {
           setEmbed({type: 'post', uri})
         }
       },

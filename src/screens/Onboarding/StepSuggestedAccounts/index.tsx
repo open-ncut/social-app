@@ -32,7 +32,7 @@ import {Loader} from '#/components/Loader'
 import * as ProfileCard from '#/components/ProfileCard'
 import * as toast from '#/components/Toast'
 import {useAnalytics} from '#/analytics'
-import {IS_WEB} from '#/env'
+import {IS_WEB, OPEN_CAMPUS_CLOSED} from '#/env'
 import type * as bsky from '#/types/bsky'
 import {bulkWriteFollows} from '../util'
 
@@ -66,6 +66,9 @@ export function StepSuggestedAccounts() {
   const interests = Object.keys(interestsDisplayNames)
     .sort(boostInterests(popularInterests))
     .sort(boostInterests(state.interestsStepResults.selectedInterests))
+  const searchByInterest = OPEN_CAMPUS_CLOSED
+    ? selectedInterest !== null
+    : !useFullExperience
 
   const {
     data: suggestedUsers,
@@ -74,8 +77,8 @@ export function StepSuggestedAccounts() {
     isRefetching,
     refetch,
   } = useSuggestedOnboardingUsers({
-    category: selectedInterest || (useFullExperience ? null : interests[0]),
-    search: !useFullExperience,
+    category: selectedInterest ?? (searchByInterest ? interests[0] : null),
+    search: searchByInterest,
     overrideInterests: state.interestsStepResults.selectedInterests,
   })
 
@@ -106,7 +109,7 @@ export function StepSuggestedAccounts() {
         ax.metric('suggestedUser:follow', {
           logContext: 'Onboarding',
           location: 'FollowAll',
-          recSource: !useFullExperience ? 'Search' : undefined,
+          recSource: searchByInterest ? 'Search' : undefined,
           recId: suggestedUsers?.recId,
           position: i,
           suggestedDid: did,
@@ -160,7 +163,7 @@ export function StepSuggestedAccounts() {
         seenProfilesRef.current.add(did)
         ax.metric('suggestedUser:seen', {
           logContext: 'Onboarding',
-          recSource: !useFullExperience ? 'Search' : undefined,
+          recSource: searchByInterest ? 'Search' : undefined,
           recId: suggestedUsers?.recId,
           position,
           suggestedDid: did,
@@ -168,7 +171,7 @@ export function StepSuggestedAccounts() {
         })
       }
     },
-    [ax, selectedInterest, suggestedUsers?.recId, useFullExperience],
+    [ax, searchByInterest, selectedInterest, suggestedUsers?.recId],
   )
 
   useEffect(() => {
@@ -254,7 +257,7 @@ export function StepSuggestedAccounts() {
                 position={index}
                 category={selectedInterest}
                 onSeen={onProfileSeen}
-                recSource={!useFullExperience ? 'Search' : undefined}
+                recSource={searchByInterest ? 'Search' : undefined}
                 recId={suggestedUsers.recId}
               />
             ))}

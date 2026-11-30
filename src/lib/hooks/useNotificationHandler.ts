@@ -18,7 +18,7 @@ import {useSession} from '#/state/session'
 import {useLoggedOutViewControls} from '#/state/shell/logged-out'
 import {useCloseAllActiveElements} from '#/state/util'
 import {useAnalytics} from '#/analytics'
-import {IS_ANDROID, IS_IOS} from '#/env'
+import {IS_ANDROID, IS_IOS, OPEN_CAMPUS_CLOSED} from '#/env'
 import {navigateToPath, resetToTab} from '#/Navigation'
 import {router} from '#/routes'
 
@@ -40,6 +40,7 @@ export type NotificationReason =
   | 'verified'
   | 'unverified'
   | 'subscribed-post'
+  | 'moderation-inbox'
 
 type ChatNotificationReason = Extract<NotificationReason, `chat-${string}`>
 
@@ -51,9 +52,16 @@ type ChatNotificationReason = Extract<NotificationReason, `chat-${string}`>
 export type NotificationPayload =
   | undefined
   | {
-      reason: Exclude<NotificationReason, ChatNotificationReason>
+      reason: Exclude<
+        NotificationReason,
+        ChatNotificationReason | 'moderation-inbox'
+      >
       uri: string
       subject: string
+      recipientDid: string
+    }
+  | {
+      reason: 'moderation-inbox'
       recipientDid: string
     }
   | {
@@ -86,6 +94,16 @@ export function isChatNotificationPayload(
   payload: NonNullable<NotificationPayload>,
 ): payload is ChatNotificationPayload {
   return payload.reason.startsWith('chat-')
+}
+
+export function isAccountScopedNotificationPayload(
+  payload: NonNullable<NotificationPayload>,
+): boolean {
+  return (
+    OPEN_CAMPUS_CLOSED ||
+    payload.reason === 'moderation-inbox' ||
+    isChatNotificationPayload(payload)
+  )
 }
 
 const DEFAULT_HANDLER_OPTIONS = {
@@ -216,31 +234,44 @@ export function useNotificationsHandler() {
         importance: Notifications.AndroidImportance.HIGH,
       },
     )
+    void Notifications.setNotificationChannelAsync(
+      'moderation-inbox' satisfies NotificationReason,
+      {
+        name: l`Moderation inbox`,
+        importance: Notifications.AndroidImportance.HIGH,
+        lockscreenVisibility:
+          Notifications.AndroidNotificationVisibility.PRIVATE,
+      },
+    )
   }, [l])
 
   useEffect(() => {
     const handleNotification = (payload?: NotificationPayload) => {
       if (!payload) return
 
+      if (
+        isAccountScopedNotificationPayload(payload) &&
+        payload.recipientDid !== currentAccount?.did
+      ) {
+        if (storedAccountSwitchPayload) return
+        storePayloadForAccountSwitch(payload)
+        closeAllActiveElements()
+
+        const account = accounts.find(a => a.did === payload.recipientDid)
+        if (account) {
+          void onPressSwitchAccount(account, 'Notification')
+        } else {
+          setShowLoggedOut(true)
+        }
+        return
+      }
+
       if (isChatNotificationPayload(payload)) {
         logger.debug(`useNotificationsHandler: handling chat notification`, {
-          payload,
+          reason: payload.reason,
         })
 
         if (
-          payload.recipientDid !== currentAccount?.did &&
-          !storedAccountSwitchPayload
-        ) {
-          storePayloadForAccountSwitch(payload)
-          closeAllActiveElements()
-
-          const account = accounts.find(a => a.did === payload.recipientDid)
-          if (account) {
-            void onPressSwitchAccount(account, 'Notification')
-          } else {
-            setShowLoggedOut(true)
-          }
-        } else if (
           payload.reason === 'chat-message' ||
           payload.reason === 'chat-reaction' ||
           payload.reason === 'chat-added-to-group'
@@ -303,7 +334,9 @@ export function useNotificationsHandler() {
 
         if (!payload) return Promise.resolve(DEFAULT_HANDLER_OPTIONS)
 
-        logger.debug('useNotificationsHandler: incoming', {e, payload})
+        logger.debug('useNotificationsHandler: incoming', {
+          reason: payload.reason,
+        })
 
         if (
           isChatNotificationPayload(payload) &&
@@ -358,11 +391,6 @@ export function useNotificationsHandler() {
             emitPushNotificationOpened()
           }
 
-          logger.debug('Notifications: handleNotification', {
-            content: e.notification.request.content,
-            payload: payload,
-          })
-
           handleNotification(payload)
           void Notifications.dismissAllNotificationsAsync()
           // Also clear the native `lastResponse` cache. Otherwise a subsequent
@@ -388,7 +416,7 @@ export function useNotificationsHandler() {
     // Whenever currentAccount changes, we should try to handle it again.
     if (
       storedAccountSwitchPayload &&
-      isChatNotificationPayload(storedAccountSwitchPayload) &&
+      isAccountScopedNotificationPayload(storedAccountSwitchPayload) &&
       currentAccount?.did === storedAccountSwitchPayload.recipientDid
     ) {
       handleNotification(storedAccountSwitchPayload)
@@ -432,12 +460,14 @@ export function getNotificationPayload(
     IS_IOS ? e.request.trigger.payload : e.request.content.data
   ) as NotificationPayload
 
-  if (payload && payload.reason) {
+  if (
+    typeof payload?.reason === 'string' &&
+    (!OPEN_CAMPUS_CLOSED || typeof payload.recipientDid === 'string')
+  ) {
     return payload
   } else {
     if (payload) {
       notyLogger.debug('getNotificationPayload: received unknown payload', {
-        payload,
         identifier: e.request.identifier,
       })
     }
@@ -484,6 +514,8 @@ export function notificationToURL(payload: NotificationPayload): string | null {
     case 'verified':
     case 'unverified':
       return '/notifications'
+    case 'moderation-inbox':
+      return '/moderation/inbox'
     default:
       // do nothing if we don't know what to do with it
       return null

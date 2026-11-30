@@ -2,6 +2,7 @@ import {type app} from '#/lexicons'
 
 export type VideoEmbedInnerWebProps = {
   embed: app.bsky.embed.video.View
+  caption?: {lang: string; src: string}
   active: boolean
   setActive: () => void
   onScreen: boolean

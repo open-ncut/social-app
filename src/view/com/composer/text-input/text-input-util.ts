@@ -1,5 +1,6 @@
 import {type RichText} from '@bsky/sdk/richtext'
 
+import {isBskyPostUrl} from '#/lib/strings/url-helpers'
 import {type app} from '#/lexicons'
 
 export type LinkFacetMatch = {
@@ -15,7 +16,7 @@ export function suggestLinkCardUri(
 ): string | undefined {
   const suggestedUris = new Set<string>()
   for (const [uri, nextMatch] of nextDetectedUris) {
-    if (!isValidUrlAndDomain(uri)) {
+    if (!isValidUrlAndDomain(uri) && !isBskyPostUrl(uri)) {
       continue
     }
     if (pastSuggestedUris.has(uri)) {

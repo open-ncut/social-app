@@ -3,7 +3,6 @@ import {type I18n} from '@lingui/core'
 
 import {AbortError} from '#/lib/async/cancelable'
 import {type CompressedVideo} from '#/lib/media/video/types'
-import {OPEN_CAMPUS_CLOSED} from '#/env'
 import {uploadVideoMultipart} from './multipart/upload'
 import {getVideoUploadLimits} from './upload.shared'
 
@@ -25,9 +24,6 @@ export async function uploadVideo({
 }) {
   if (signal.aborted) {
     throw new AbortError()
-  }
-  if (OPEN_CAMPUS_CLOSED) {
-    throw new Error('Video upload is disabled in open-campus closed mode')
   }
   await getVideoUploadLimits(client, i18n)
 

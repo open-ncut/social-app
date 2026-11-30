@@ -1,6 +1,7 @@
 import {View} from 'react-native'
 import {Pie as ProgressPie} from 'react-native-progress'
 import {type ImagePickerAsset} from 'expo-image-picker'
+import {useLingui} from '@lingui/react/macro'
 
 import {atoms as a, useTheme} from '#/alf'
 import {ConstrainedImage} from '#/components/images/AutoSizedImage'
@@ -17,6 +18,7 @@ export function VideoTranscodeProgress({
   clear: () => void
 }) {
   const t = useTheme()
+  const {t: l} = useLingui()
 
   let aspectRatio: number | undefined
   if (asset.width && asset.height) {
@@ -46,6 +48,14 @@ export function VideoTranscodeProgress({
           ]}>
           <VideoTranscodeBackdrop uri={asset.uri} />
           <View
+            accessibilityRole="progressbar"
+            accessibilityLabel={l`Compressing video...`}
+            accessibilityHint=""
+            accessibilityValue={{
+              min: 0,
+              max: 100,
+              now: Math.round(progress * 100),
+            }}
             style={[
               a.flex_1,
               a.align_center,

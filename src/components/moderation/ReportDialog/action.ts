@@ -5,7 +5,9 @@ import {useLingui} from '@lingui/react'
 import {useMutation} from '@tanstack/react-query'
 
 import {logger} from '#/logger'
+import {useModerationInboxCacheMutation} from '#/state/queries/moderation-inbox'
 import {useAppviewClient} from '#/state/session'
+import {OPEN_CAMPUS_CLOSED} from '#/env'
 import {com} from '#/lexicons'
 import {NEW_TO_OLD_REASONS_MAP, REPORT_MOD_TOOL_NAME} from './const'
 import {type ReportState} from './state'
@@ -16,6 +18,7 @@ type ReportInput = com.atproto.moderation.createReport.$InputBody
 export function useSubmitReportMutation() {
   const {_} = useLingui()
   const client = useAppviewClient()
+  const refreshInbox = useModerationInboxCacheMutation()
 
   return useMutation({
     async mutationFn({
@@ -128,7 +131,7 @@ export function useSubmitReportMutation() {
         state.includeVideoTimestamp &&
         videoTimestampSeconds != null &&
         subject.type === 'post' &&
-        labeler.creator.did === api.moderation.did
+        (OPEN_CAMPUS_CLOSED || labeler.creator.did === api.moderation.did)
           ? {videoTimestampSeconds}
           : undefined
 
@@ -139,30 +142,26 @@ export function useSubmitReportMutation() {
         }
       }
 
-      if (__DEV__) {
-        logger.info('Submitting report (dry run)', {
-          labeler: {
-            handle: labeler.creator.handle,
-          },
-          report,
-        })
-      } else {
-        /*
-         * Reports go to the labeler the user selected rather than Bluesky's, so
-         * the proxy target is built per call from that labeler's creator did.
-         *
-         * We never read the response, so skip parsing and validating it. Some
-         * third-party labelers return report ids outside JS's safe integer
-         * range, which the lex client rejects even though the report was
-         * accepted. Both options are needed: strict parsing and schema
-         * validation each reject the id on their own.
-         */
-        await client.call(com.atproto.moderation.createReport, report, {
-          service: `${labeler.creator.did}#atproto_labeler`,
-          validateResponse: false,
-          strictResponseProcessing: false,
-        })
+      if (__DEV__ && !OPEN_CAMPUS_CLOSED) {
+        logger.info('Submitting report (dry run)')
+        return
       }
+
+      /*
+       * Closed mode keeps reports on the account host. In public mode reports
+       * may go to a third-party labeler, whose accepted report IDs sometimes
+       * exceed the browser's safe integer range.
+       */
+      await client.call(com.atproto.moderation.createReport, report, {
+        service: OPEN_CAMPUS_CLOSED
+          ? null
+          : `${labeler.creator.did}#atproto_labeler`,
+        validateResponse: false,
+        strictResponseProcessing: false,
+      })
+    },
+    onSuccess() {
+      if (OPEN_CAMPUS_CLOSED) void refreshInbox()
     },
   })
 }

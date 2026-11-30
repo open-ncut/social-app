@@ -1,11 +1,12 @@
-import {type AtIdentifierString, AtUri} from '@atproto/syntax'
+import {type AtIdentifierString, AtUri, isValidRecordKey} from '@atproto/syntax'
 import {parse} from 'psl'
 import TLDs from 'tlds'
 
-import {BSKY_SERVICE} from '#/lib/constants'
+import {BSKY_SERVICE, OPEN_CAMPUS_SERVICE} from '#/lib/constants'
 import {isInvalidHandle} from '#/lib/strings/handles'
 import {startUriToStarterPackUri} from '#/lib/strings/starter-pack'
 import {logger} from '#/logger'
+import {OPEN_CAMPUS_CLOSED} from '#/env'
 
 export const BSKY_APP_HOST = 'https://bsky.app'
 export const BSKY_HOSTING_ENDSWITH = '.host.bsky.network'
@@ -89,8 +90,8 @@ export function toShortUrl(url: string): string {
 }
 
 export function toShareUrl(url: string): string {
-  if (!url.startsWith('https')) {
-    const urlp = new URL('https://bsky.app')
+  if (!/^https?:\/\//.test(url)) {
+    const urlp = new URL(getAppOrigin())
     urlp.pathname = url
     url = urlp.toString()
   }
@@ -156,84 +157,76 @@ export function isTrustedUrl(url: string): boolean {
 }
 
 export function isBskyPostUrl(url: string): boolean {
-  if (isBskyAppUrl(url)) {
-    try {
-      const urlp = new URL(url)
-      return /profile\/(?<name>[^/]+)\/post\/(?<rkey>[^/]+)/i.test(
-        urlp.pathname,
-      )
-    } catch {}
+  return postUrlToAtUri(url) !== undefined
+}
+
+function appRecordPathname(url: string): string {
+  try {
+    const parsed = new URL(url)
+    if (
+      (parsed.protocol === 'http:' || parsed.protocol === 'https:') &&
+      (parsed.origin === BSKY_APP_HOST ||
+        (OPEN_CAMPUS_CLOSED && parsed.origin === getAppOrigin()))
+    ) {
+      return parsed.pathname
+    }
+  } catch {}
+  return ''
+}
+
+export function postUrlToAtUri(url: string): string | undefined {
+  const match = /^\/profile\/([^/]+)\/post\/([^/]+)/i.exec(
+    appRecordPathname(url),
+  )
+  if (match && isValidRecordKey(match[2])) {
+    return parsePostAtUri(`at://${match[1]}/app.bsky.feed.post/${match[2]}`)
   }
-  return false
 }
 
 export function isBskyCustomFeedUrl(url: string): boolean {
-  if (isBskyAppUrl(url)) {
-    try {
-      const urlp = new URL(url)
-      return /profile\/(?<name>[^/]+)\/feed\/(?<rkey>[^/]+)/i.test(
-        urlp.pathname,
-      )
-    } catch {}
-  }
-  return false
+  return /^\/profile\/[^/]+\/feed\/[^/]+/i.test(appRecordPathname(url))
 }
 
 export function isBskyListUrl(url: string): boolean {
-  if (isBskyAppUrl(url)) {
-    try {
-      const urlp = new URL(url)
-      return /profile\/(?<name>[^/]+)\/lists\/(?<rkey>[^/]+)/i.test(
-        urlp.pathname,
-      )
-    } catch {
-      console.error('Unexpected error in isBskyListUrl()', url)
-    }
-  }
-  return false
+  return /^\/profile\/[^/]+\/lists\/[^/]+/i.test(appRecordPathname(url))
 }
 
 export function isBskyStartUrl(url: string): boolean {
-  if (isBskyAppUrl(url)) {
-    try {
-      const urlp = new URL(url)
-      return /start\/(?<name>[^/]+)\/(?<rkey>[^/]+)/i.test(urlp.pathname)
-    } catch {
-      console.error('Unexpected error in isBskyStartUrl()', url)
-    }
-  }
-  return false
+  return /^\/start\/[^/]+\/[^/]+/i.test(appRecordPathname(url))
 }
 
 export function isBskyStarterPackUrl(url: string): boolean {
-  if (isBskyAppUrl(url)) {
-    try {
-      const urlp = new URL(url)
-      return /starter-pack\/(?<name>[^/]+)\/(?<rkey>[^/]+)/i.test(urlp.pathname)
-    } catch {
-      console.error('Unexpected error in isBskyStartUrl()', url)
-    }
-  }
-  return false
+  return /^\/starter-pack\/[^/]+\/[^/]+/i.test(appRecordPathname(url))
 }
 
 // Invite codes are 7 alphanumeric characters long, supporting up to 10 here to future-proof.
 export const CHAT_INVITE_CODE_REGEX = /^\/chat\/([a-zA-Z0-9]{7,10})$/
 
+export function getAppOrigin(): string {
+  if (!OPEN_CAMPUS_CLOSED) return BSKY_APP_HOST
+  const origin =
+    typeof window === 'undefined' ? undefined : window.location?.origin
+  return origin && origin !== 'null'
+    ? origin
+    : new URL(OPEN_CAMPUS_SERVICE).origin
+}
+
+export function toChatInviteUrl(code: string): string {
+  return new URL(`/chat/${code}`, getAppOrigin()).toString()
+}
+
 export function getChatInviteCodeFromUrl(url: string): string | undefined {
-  let pathname: string
-  if (isBskyAppUrl(url)) {
-    try {
-      pathname = new URL(url).pathname
-    } catch {
+  if (!isRelativeUrl(url) && !/^https?:\/\//.test(url)) return undefined
+  try {
+    const origin = getAppOrigin()
+    const parsed = new URL(url, origin)
+    if (parsed.origin !== origin && parsed.origin !== BSKY_APP_HOST) {
       return undefined
     }
-  } else if (url.startsWith('/')) {
-    pathname = url.split('?')[0].split('#')[0]
-  } else {
+    return parsed.pathname.match(CHAT_INVITE_CODE_REGEX)?.[1]
+  } catch {
     return undefined
   }
-  return pathname.match(CHAT_INVITE_CODE_REGEX)?.[1]
 }
 
 export function isBskyChatInviteUrl(url: string): boolean {

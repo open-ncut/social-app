@@ -435,7 +435,9 @@ export function FeedsScreen(_props: Props) {
             <FeedsAboutHeader />
             <View style={{paddingHorizontal: 12, paddingBottom: 4}}>
               <SearchInput
+                label={_(msg`Search feeds`)}
                 placeholder={_(msg`Search feeds`)}
+                role="searchbox"
                 value={query}
                 onChangeText={onChangeQuery}
                 onClearText={onPressCancelSearch}

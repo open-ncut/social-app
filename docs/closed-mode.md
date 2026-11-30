@@ -26,7 +26,7 @@ Automatic media entry points call the guard before handing a URI to
 
 - post images (`ImageEmbed`, `AutoSizedImage`, `MediaPreview`)
 - avatars and banners (`UserAvatar`, `UserBanner`)
-- video poster/playlist (`VideoEmbed` web and native)
+- video poster and playback URLs (`VideoEmbed` web and native)
 - link cards (`ExternalEmbed`, `AtCard`, `StandardSiteEmbed`, profile links)
 - starter-pack share cards and Atmosphere cards
 
@@ -41,7 +41,7 @@ or routed locally:
 | --- | --- |
 | cardyb link metadata / favicon | no fetch; cards use record text only |
 | GIF search | picker hidden, queries disabled, provider URLs return empty |
-| video upload/playback | upload rejected; playlist must be a local Blob |
+| video upload/playback | multipart upload goes to the local service when its FFmpeg worker is available; playback uses a local MP4 Blob |
 | external players/iframes | `parseEmbedPlayerFromUrl` returns undefined; no WebView |
 | embed.bsky.app snippet | share embed dialog hidden; no script generated |
 | go.bsky.app short links / safelink | no automatic resolution/check |
@@ -49,6 +49,7 @@ or routed locally:
 | metrics / Sentry / Bitdrift | disabled |
 | geolocation / Live Events / App Config | no fetch; defaults used |
 | chat service | `CHAT_SERVICE` points at the local service |
+| native push | opt-in via `EXPO_PUBLIC_OPEN_CAMPUS_PUSH=true`; device registration points at the local service |
 
 Ordinary external links are still clickable and open in the browser after the
 user acts.

@@ -3,6 +3,8 @@
  * a free-text query. Kept free of React Native imports so it can be unit
  * tested in isolation (the search-posts query hook re-exports these).
  */
+import {isValidHandle} from '@atproto/syntax'
+
 import {
   filtersToApiParams,
   type SearchFilters,
@@ -122,6 +124,19 @@ export function extractSearchPostsParams(query: string): ExtractedSearchParams {
     if (token.startsWith('#') && token.length > 1 && !token.includes(':')) {
       tags.push(token.slice(1))
       continue
+    }
+    const handle = token.startsWith('@') ? token.slice(1) : undefined
+    if (!result.mentions && isValidHandle(handle)) {
+      result.mentions = handle
+      continue
+    }
+    if (!result.url && /^https?:\/\//i.test(token)) {
+      try {
+        result.url = new URL(token).href
+        continue
+      } catch {
+        // Keep incomplete or malformed links as search text.
+      }
     }
 
     const colonIdx = token.indexOf(':')

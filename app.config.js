@@ -24,6 +24,19 @@ module.exports = function (_config) {
   const IS_E2E = process.env.EXPO_PUBLIC_ENV === 'e2e'
   const IS_DEV = !IS_TESTFLIGHT && !IS_PRODUCTION
 
+  const openCampusClosed = !['false', '0'].includes(
+    process.env.EXPO_PUBLIC_OPEN_CAMPUS_CLOSED ?? '',
+  )
+  const openCampusService = process.env.EXPO_PUBLIC_OPEN_CAMPUS_SERVICE
+  const openCampusUrl =
+    openCampusClosed && openCampusService
+      ? new URL(openCampusService)
+      : undefined
+  const campusLinkHost =
+    openCampusUrl?.protocol === 'https:' && !openCampusUrl.port
+      ? openCampusUrl.hostname
+      : undefined
+
   const ASSOCIATED_DOMAINS = [
     'applinks:bsky.app',
     'applinks:staging.bsky.app',
@@ -33,6 +46,7 @@ module.exports = function (_config) {
     // is the account host). Both serve a matching apple-app-site-association.
     'webcredentials:bsky.app',
     'webcredentials:bsky.social',
+    ...(campusLinkHost ? [`applinks:${campusLinkHost}`] : []),
     // When testing local services, enter an ngrok (et al) domain here. It must use a standard HTTP/HTTPS port.
     ...(IS_DEV || IS_TESTFLIGHT ? [] : []),
   ]
@@ -43,7 +57,9 @@ module.exports = function (_config) {
    * dev client with updates on rejects unsigned manifests from a local Metro.
    */
   const UPDATES_ENABLED =
-    (IS_TESTFLIGHT || IS_PRODUCTION) && !process.env.DISABLE_UPDATES
+    !openCampusClosed &&
+    (IS_TESTFLIGHT || IS_PRODUCTION) &&
+    !process.env.DISABLE_UPDATES
 
   const USE_SENTRY = Boolean(process.env.SENTRY_AUTH_TOKEN)
 
@@ -212,7 +228,9 @@ module.exports = function (_config) {
           monochromeImage: './assets/icon-android-monochrome.png',
           backgroundColor: '#006AFF',
         },
-        googleServicesFile: './google-services.json',
+        googleServicesFile: openCampusClosed
+          ? process.env.OPEN_CAMPUS_GOOGLE_SERVICES_FILE
+          : './google-services.json',
         package: 'xyz.blueskyweb.app',
         blockedPermissions: ['android.permission.ACCESS_FINE_LOCATION'],
         intentFilters: [
@@ -235,6 +253,16 @@ module.exports = function (_config) {
             ],
             category: ['BROWSABLE', 'DEFAULT'],
           },
+          ...(campusLinkHost
+            ? [
+                {
+                  action: 'VIEW',
+                  autoVerify: true,
+                  data: [{scheme: 'https', host: campusLinkHost}],
+                  category: ['BROWSABLE', 'DEFAULT'],
+                },
+              ]
+            : []),
         ],
       },
       web: {

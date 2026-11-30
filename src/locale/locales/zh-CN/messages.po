@@ -14895,7 +14895,11 @@ msgstr "热门选项"
 msgid "Trending topics"
 msgstr "流行趋势"
 
-#: src/components/TrendingTopics.tsx:34
+#: src/components/TrendingTopics.tsx:35
+msgid "Trending topics are based on hashtags in posts from the past 48 hours. They are ranked by post count, engagement, and recency, in that order."
+msgstr "本站流行趋势取自最近 48 小时内帖子的话题标签，依次按帖子数量、互动热度和最新发帖时间排序。"
+
+#: src/components/TrendingTopics.tsx:41
 msgid "Trending topics are based on what people are talking about on the network. Topic titles and descriptions are generated with AI."
 msgstr "流行趋势基于网络上人们正在讨论的内容，趋势标题和描述由 AI 生成。"
 
@@ -17326,3 +17330,21 @@ msgstr "你的用户名和密码共享给 <0>{host}</0> 。如果你不认识此
 #: src/components/verification/VerificationsDialog.tsx:67
 msgid "Your verifications"
 msgstr "你的认证"
+
+msgid "Open Campus Support"
+msgstr "Open Campus 帮助"
+
+msgid "If you forgot your password, use the password reset option on the sign-in screen. For account questions, content reports or feedback, contact your Open Campus site administrator."
+msgstr "如果忘记密码，请在登录页选择重置密码。账户问题、内容举报或体验反馈，请联系 Open Campus 站点管理员。"
+
+msgid "Open Campus uses your email address for your account and account recovery. Your profile and public posts can be seen by visitors, including people without an account."
+msgstr "Open Campus 使用你的邮箱管理账户和帮助你找回账户。访客可以查看你的个人资料和公开帖文。"
+
+msgid "Open Campus displays copies of public posts from configured campus sources. For questions about your data or to request the removal of a synced post, contact Open Campus Support."
+msgstr "Open Campus 会展示从已接入的校园平台同步的公开帖文。如果对你的数据有疑问，或想申请移除同步帖文，请联系 Open Campus 支持。"
+
+msgid "Share content you have permission to post. Respect others' privacy and keep passwords, student IDs and other private information out of public posts."
+msgstr "请发布你有权分享的内容，尊重他人的隐私，并避免在公开帖文中分享密码、学号等个人信息。"
+
+msgid "Open Campus includes posts copied from public campus sources. Check official university channels for time-sensitive announcements."
+msgstr "Open Campus 包含从校园平台同步的公开帖文。涉及时间敏感的通知，请查阅学校官方渠道。"

@@ -39,6 +39,17 @@ describe('getNciiQualificationOutcome', () => {
 })
 
 describe('reducer NCII qualification', () => {
+  it('continues through in-app submission when no external form applies', () => {
+    const state = reducer(initialState, {
+      type: 'selectOption',
+      option: nciiOption,
+      externalNciiForm: false,
+    })
+
+    expect(state.activeStepIndex1).toBe(3)
+    expect(state.ncii).toBeUndefined()
+  })
+
   it('holds at step 2 when the NCII reason is selected', () => {
     const state = selectNciiOption()
     expect(state.activeStepIndex1).toBe(2)

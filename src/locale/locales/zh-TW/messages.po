@@ -14895,7 +14895,11 @@ msgstr "流行趨勢選項"
 msgid "Trending topics"
 msgstr "流行趨勢"
 
-#: src/components/TrendingTopics.tsx:34
+#: src/components/TrendingTopics.tsx:35
+msgid "Trending topics are based on hashtags in posts from the past 48 hours. They are ranked by post count, engagement, and recency, in that order."
+msgstr "本站流行趨勢取自最近 48 小時內貼文的主題標籤，依序按貼文數量、互動熱度和最新發文時間排序。"
+
+#: src/components/TrendingTopics.tsx:41
 msgid "Trending topics are based on what people are talking about on the network. Topic titles and descriptions are generated with AI."
 msgstr "流行趨勢根據網路上用戶討論的內容而定。主題標題和描述由 AI 生成。"
 
@@ -17326,3 +17330,21 @@ msgstr "您的使用者名稱與密碼將會分享給 <0>{host}</0>。若您不�
 #: src/components/verification/VerificationsDialog.tsx:67
 msgid "Your verifications"
 msgstr "您的驗證"
+
+msgid "Open Campus Support"
+msgstr "Open Campus 支援"
+
+msgid "If you forgot your password, use the password reset option on the sign-in screen. For account questions, content reports or feedback, contact your Open Campus site administrator."
+msgstr "如果忘記密碼，請在登入頁選擇重設密碼。帳號問題、內容檢舉或使用回饋，請聯絡 Open Campus 網站管理員。"
+
+msgid "Open Campus uses your email address for your account and account recovery. Your profile and public posts can be seen by visitors, including people without an account."
+msgstr "Open Campus 使用你的電子郵件地址管理帳號及協助你復原帳號。訪客可以查看你的個人檔案和公開貼文。"
+
+msgid "Open Campus displays copies of public posts from configured campus sources. For questions about your data or to request the removal of a synced post, contact Open Campus Support."
+msgstr "Open Campus 會顯示從已接入的校園平台同步的公開貼文。如對你的資料有疑問，或想申請移除同步貼文，請聯絡 Open Campus 支援。"
+
+msgid "Share content you have permission to post. Respect others' privacy and keep passwords, student IDs and other private information out of public posts."
+msgstr "請發布你有權分享的內容，尊重他人的隱私，並避免在公開貼文中分享密碼、學號等個人資料。"
+
+msgid "Open Campus includes posts copied from public campus sources. Check official university channels for time-sensitive announcements."
+msgstr "Open Campus 包含從校園平台同步的公開貼文。需要即時通知時，請查閱學校官方管道。"

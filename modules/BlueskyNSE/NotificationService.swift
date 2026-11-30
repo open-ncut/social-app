@@ -45,6 +45,16 @@ class NotificationService: UNNotificationServiceExtension {
 
     self.bestAttempt = bestAttempt
 
+    if request.content.userInfo["openCampus"] as? Bool == true {
+      if reason.hasPrefix("chat-") {
+        mutateWithChatMessage(bestAttempt)
+      } else {
+        mutateWithBadge(bestAttempt)
+      }
+      contentHandler(bestAttempt)
+      return
+    }
+
     if reason == "chat-message" || reason == "chat-reaction" {
       mutateWithChatMessage(bestAttempt)
       // Only apply the title->body swap for chat-message. For chat-reaction,

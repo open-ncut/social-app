@@ -11,6 +11,7 @@ import {shareUrl} from '#/lib/sharing'
 import {cleanError} from '#/lib/strings/errors'
 import {sanitizeHandle} from '#/lib/strings/handles'
 import {enforceLen} from '#/lib/strings/helpers'
+import {getAppOrigin} from '#/lib/strings/url-helpers'
 import {useSearchPostsV2Query} from '#/state/queries/search-posts-v2'
 import {useSession} from '#/state/session'
 import {useLoggedOutViewControls} from '#/state/shell/logged-out'
@@ -27,6 +28,7 @@ import {InlineLinkText} from '#/components/Link'
 import {ListFooter, ListMaybePlaceholder} from '#/components/Lists'
 import {SearchError} from '#/components/SearchError'
 import {Text} from '#/components/Typography'
+import {OPEN_CAMPUS_CLOSED} from '#/env'
 import {type app} from '#/lexicons'
 
 const renderItem = ({
@@ -68,7 +70,7 @@ export default function HashtagScreen({
   }, [author])
 
   const onShare = useCallback(() => {
-    const url = new URL('https://bsky.app')
+    const url = new URL(getAppOrigin())
     url.pathname = `/hashtag/${decodeURIComponent(tag)}`
     if (author) {
       url.searchParams.set('author', author)
@@ -225,7 +227,7 @@ function HashtagScreenTab({
     requestSwitchToAccount({requestedAccount: 'new'})
   }
 
-  if (!hasSession) {
+  if (!hasSession && !OPEN_CAMPUS_CLOSED) {
     return (
       <SearchError title={l`Search is currently unavailable when logged out`}>
         <Text style={[a.text_md, a.text_center, a.leading_snug]}>

@@ -16,6 +16,7 @@ import {atoms as a} from '#/alf'
 import {AltBadgeWithDialog} from '#/components/AltBadgeWithDialog'
 import {useFullscreen} from '#/components/hooks/useFullscreen'
 import {useReportDialogMetadataContext} from '#/components/moderation/ReportDialog/ReportDialogMetadataContext'
+import {OPEN_CAMPUS_CLOSED} from '#/env'
 import * as BandwidthEstimate from './bandwidth-estimate'
 import {loadHls} from './loadHls'
 import {
@@ -34,6 +35,7 @@ export {
 
 export function VideoEmbedInnerWeb({
   embed,
+  caption,
   active,
   setActive,
   onScreen,
@@ -52,6 +54,7 @@ export function VideoEmbedInnerWeb({
   const {t: l} = useLingui()
   const [isFullscreen] = useFullscreen(containerRef)
   const isGif = embed.presentation === 'gif'
+  const progressive = OPEN_CAMPUS_CLOSED
   const reportDialogMetadata = useReportDialogMetadataContext()
   const playbackStartTrackedRef = useRef(false)
 
@@ -62,6 +65,7 @@ export function VideoEmbedInnerWeb({
   }
 
   const {hlsRef, loop, updateCuePositions} = useHLS({
+    enabled: !progressive,
     playlist: embed.playlist,
     setHasSubtitleTrack,
     setError,
@@ -75,6 +79,15 @@ export function VideoEmbedInnerWeb({
     }
   }, [lastKnownTime])
 
+  useEffect(() => {
+    if (!caption) return
+    const track = videoRef.current?.querySelector('track')
+    if (!track) return
+    const positionCues = () => updateCuePositions()
+    track.addEventListener('load', positionCues)
+    return () => track.removeEventListener('load', positionCues)
+  }, [caption, updateCuePositions])
+
   return (
     <View
       style={[a.flex_1, a.rounded_md, a.overflow_hidden]}
@@ -84,7 +97,11 @@ export function VideoEmbedInnerWeb({
         <figure style={{margin: 0, position: 'absolute', inset: 0}}>
           <video
             ref={videoRef}
+            src={progressive ? embed.playlist : undefined}
+            crossOrigin={caption ? 'anonymous' : undefined}
             poster={embed.thumbnail}
+            width={embed.aspectRatio?.width ?? 640}
+            height={embed.aspectRatio?.height ?? 360}
             style={{width: '100%', height: '100%', objectFit: 'contain'}}
             playsInline
             preload="none"
@@ -111,6 +128,16 @@ export function VideoEmbedInnerWeb({
               }
             }}
             onPlaying={() => onPlaybackStateChange('playing')}
+            onError={
+              progressive
+                ? e =>
+                    setError(
+                      new Error('Video playback failed', {
+                        cause: e.currentTarget.error,
+                      }),
+                    )
+                : undefined
+            }
             onPause={() => onPlaybackStateChange('paused')}
             onWaiting={() => onPlaybackStateChange('buffering')}
             onCanPlay={() => {
@@ -119,8 +146,11 @@ export function VideoEmbedInnerWeb({
               }
             }}
             onEnded={onPlaybackEnd}
-            loop={loop}
-          />
+            loop={loop}>
+            {caption && (
+              <track kind="captions" srcLang={caption.lang} src={caption.src} />
+            )}
+          </video>
           {embed.alt && (
             <figcaption id={figId} style={a.sr_only}>
               {embed.alt}
@@ -137,10 +167,10 @@ export function VideoEmbedInnerWeb({
           setActive={setActive}
           focused={focused}
           setFocused={setFocused}
-          hlsLoading={hlsLoading}
+          hlsLoading={!progressive && hlsLoading}
           onScreen={onScreen}
           fullscreenRef={containerRef}
-          hasSubtitleTrack={hasSubtitleTrack}
+          hasSubtitleTrack={hasSubtitleTrack || !!caption}
           isGif={isGif}
           altText={embed.alt}
           updateCuePositions={updateCuePositions}
@@ -179,12 +209,14 @@ function canPlayBskyVideoCodecs(): boolean {
 }
 
 function useHLS({
+  enabled,
   playlist,
   setHasSubtitleTrack,
   setError,
   videoRef,
   setHlsLoading,
 }: {
+  enabled: boolean
   playlist: string
   setHasSubtitleTrack: (v: boolean) => void
   setError: (v: Error | null) => void
@@ -193,6 +225,7 @@ function useHLS({
 }) {
   const [Hls, setHls] = useState<typeof HlsTypes.default | undefined>(undefined)
   useEffect(() => {
+    if (!enabled) return
     let cancelled = false
     setHlsLoading(true)
     void loadHls().then(
@@ -214,7 +247,7 @@ function useHLS({
     return () => {
       cancelled = true
     }
-  }, [setError, setHlsLoading])
+  }, [enabled, setError, setHlsLoading])
 
   const hlsRef = useRef<HlsTypes.default | undefined>(undefined)
   const controlsVisibleRef = useRef(false)
@@ -313,7 +346,7 @@ function useHLS({
   })
 
   useEffect(() => {
-    if (!videoRef.current) return
+    if (!enabled || !videoRef.current) return
     if (!Hls) return
     if (!Hls.isSupported() || !canPlayBskyVideoCodecs()) {
       throw new HLSUnsupportedError()
@@ -427,7 +460,15 @@ function useHLS({
       hls.detachMedia()
       hls.destroy()
     }
-  }, [playlist, setError, setHasSubtitleTrack, videoRef, handleFragChange, Hls])
+  }, [
+    enabled,
+    playlist,
+    setError,
+    setHasSubtitleTrack,
+    videoRef,
+    handleFragChange,
+    Hls,
+  ])
 
   const flushOnLoop = useNonReactiveCallback(() => {
     if (!Hls) return

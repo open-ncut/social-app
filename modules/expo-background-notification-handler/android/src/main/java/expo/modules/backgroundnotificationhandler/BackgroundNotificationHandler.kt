@@ -13,7 +13,9 @@ class BackgroundNotificationHandler(
       return
     }
 
-    if (remoteMessage.data["reason"] == "chat-message" || remoteMessage.data["reason"] == "chat-reaction") {
+    val reason = remoteMessage.data["reason"]
+    val campusChat = remoteMessage.data["openCampus"] == "true" && reason?.startsWith("chat-") == true
+    if (campusChat || reason == "chat-message" || reason == "chat-reaction") {
       mutateWithChatMessage(remoteMessage)
     } else {
       mutateWithOtherReason(remoteMessage)
@@ -45,10 +47,10 @@ class BackgroundNotificationHandler(
   private fun mutateWithOtherReason(remoteMessage: RemoteMessage) {
     // If oreo or higher
     if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-      // If one of "like", "repost", "follow", "mention", "reply", "quote", "like-via-repost", "repost-via-repost", "subscribed-post"
-      // assign to it's eponymous channel. otherwise do nothing, let expo handle it
+      // Assign notifications using dedicated channels. Expo handles the others.
       when (remoteMessage.data["reason"]) {
-        "like", "repost", "follow", "mention", "reply", "quote", "like-via-repost", "repost-via-repost", "subscribed-post" -> {
+        "like", "repost", "follow", "mention", "reply", "quote",
+        "like-via-repost", "repost-via-repost", "subscribed-post", "moderation-inbox" -> {
           remoteMessage.data["channelId"] = remoteMessage.data["reason"]
         }
       }

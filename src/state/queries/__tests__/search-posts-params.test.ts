@@ -45,6 +45,26 @@ describe(`extractSearchPostsParams`, () => {
       input: `cats to:@alice.bsky.social`,
       output: {q: `cats`, mentions: `alice.bsky.social`},
     },
+    {
+      name: `lifts a valid bare handle into mentions`,
+      input: `cats @alice.bsky.social`,
+      output: {q: `cats`, mentions: `alice.bsky.social`},
+    },
+    {
+      name: `keeps quoted handles and URLs as literal terms`,
+      input: `"@alice.bsky.social" "https://example.org"`,
+      output: {q: `"@alice.bsky.social" "https://example.org"`},
+    },
+    {
+      name: `lifts an HTTP URL and retains its query parameters`,
+      input: `cats https://example.org?a=b&c=d`,
+      output: {q: `cats`, url: `https://example.org/?a=b&c=d`},
+    },
+    {
+      name: `keeps incomplete URL text and invalid handles as terms`,
+      input: `https:// @alice`,
+      output: {q: `https:// @alice`},
+    },
     // `me` is resolved by the backend, so the :me operators stay in q verbatim
     // instead of being lifted into author/mentions.
     {

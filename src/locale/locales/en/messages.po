@@ -15537,7 +15537,11 @@ msgstr ""
 msgid "Trending topics"
 msgstr "Trending topics"
 
-#: src/components/TrendingTopics.tsx:34
+#: src/components/TrendingTopics.tsx:35
+msgid "Trending topics are based on hashtags in posts from the past 48 hours. They are ranked by post count, engagement, and recency, in that order."
+msgstr "Trending topics are based on hashtags in posts from the past 48 hours. They are ranked by post count, engagement, and recency, in that order."
+
+#: src/components/TrendingTopics.tsx:41
 msgid "Trending topics are based on what people are talking about on the network. Topic titles and descriptions are generated with AI."
 msgstr "Trending topics are based on what people are talking about on the network. Topic titles and descriptions are generated with AI."
 

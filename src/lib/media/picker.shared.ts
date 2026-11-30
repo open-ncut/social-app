@@ -8,7 +8,7 @@ import {t} from '@lingui/core/macro'
 
 import {type ImageMeta} from '#/state/gallery'
 import * as Toast from '#/components/Toast'
-import {IS_IOS, OPEN_CAMPUS_CLOSED} from '#/env'
+import {IS_IOS} from '#/env'
 import {VIDEO_MAX_DURATION_MS} from '../constants'
 import {getDataUriSize} from './util'
 
@@ -55,7 +55,7 @@ export async function openUnifiedPicker({
 }) {
   return await launchImageLibraryAsync({
     exif: false,
-    mediaTypes: OPEN_CAMPUS_CLOSED ? ['images'] : ['images', 'videos'],
+    mediaTypes: ['images', 'videos'],
     quality: 1,
     allowsMultipleSelection: true,
     legacy: true,

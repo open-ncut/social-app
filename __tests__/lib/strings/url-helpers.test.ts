@@ -1,12 +1,15 @@
 import {describe, expect, it} from '@jest/globals'
 
 import {
+  getAppOrigin,
   getChatInviteCodeFromUrl,
   isPossiblyAUrl,
   isTrustedUrl,
   linkRequiresWarning,
   parsePostAtUri,
+  postUrlToAtUri,
   splitApexDomain,
+  toChatInviteUrl,
 } from '../../../src/lib/strings/url-helpers'
 
 describe('linkRequiresWarning', () => {
@@ -220,8 +223,41 @@ describe('getChatInviteCodeFromUrl', () => {
     ['https://[invalid/chat/abcdefg', undefined],
   ]
 
+  it('round-trips a generated invite at the deployment origin', () => {
+    const url = toChatInviteUrl('abcdefghij')
+    expect(url).toBe(`${getAppOrigin()}/chat/abcdefghij`)
+    expect(getChatInviteCodeFromUrl(url)).toBe('abcdefghij')
+  })
+
   it.each(cases)('given input %p, returns %p', (input, expected) => {
     expect(getChatInviteCodeFromUrl(input)).toEqual(expected)
+  })
+})
+
+describe('postUrlToAtUri', () => {
+  const path = '/profile/alice.campus.local/post/3kabc'
+  const postUri = 'at://alice.campus.local/app.bsky.feed.post/3kabc'
+
+  it('accepts copied Open Campus links with query strings and fragments', () => {
+    expect(postUrlToAtUri(`${getAppOrigin()}${path}?ref=copy#post`)).toBe(
+      postUri,
+    )
+  })
+
+  it('accepts existing Bluesky links and handle or DID routes', () => {
+    expect(postUrlToAtUri(`https://bsky.app${path}`)).toBe(postUri)
+    expect(
+      postUrlToAtUri(
+        `${getAppOrigin()}/profile/did:web:campus.local/post/3kabc`,
+      ),
+    ).toBe('at://did:web:campus.local/app.bsky.feed.post/3kabc')
+  })
+
+  it('rejects other origins and invalid record paths', () => {
+    const otherSite = new URL(path, getAppOrigin())
+    otherSite.hostname += '.example.com'
+    expect(postUrlToAtUri(otherSite.href)).toBeUndefined()
+    expect(postUrlToAtUri(`${getAppOrigin()}${path}%3Fbad`)).toBeUndefined()
   })
 })
 

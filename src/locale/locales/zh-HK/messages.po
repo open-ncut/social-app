@@ -14895,7 +14895,11 @@ msgstr "時興選項"
 msgid "Trending topics"
 msgstr "時興話題"
 
-#: src/components/TrendingTopics.tsx:34
+#: src/components/TrendingTopics.tsx:35
+msgid "Trending topics are based on hashtags in posts from the past 48 hours. They are ranked by post count, engagement, and recency, in that order."
+msgstr "本站熱門趨勢來自最近 48 小時內帖文的主題標籤，依次按帖文數量、互動熱度和最新發帖時間排列。"
+
+#: src/components/TrendingTopics.tsx:41
 msgid "Trending topics are based on what people are talking about on the network. Topic titles and descriptions are generated with AI."
 msgstr "熱門話題係根據網絡上大家嘅討論而定。話題標題同簡介都係用 AI 生成。"
 

@@ -142,13 +142,14 @@ export function Controls({
   }, [hlsRef, focused])
 
   useEffect(() => {
-    if (!hlsRef.current) return
-    if (hasSubtitleTrack && subtitlesEnabled && canPlay) {
-      hlsRef.current.subtitleTrack = 0
-    } else {
-      hlsRef.current.subtitleTrack = -1
+    const show = hasSubtitleTrack && subtitlesEnabled && canPlay
+    if (hlsRef.current) {
+      hlsRef.current.subtitleTrack = show ? 0 : -1
+      return
     }
-  }, [hasSubtitleTrack, subtitlesEnabled, hlsRef, canPlay])
+    const track = videoRef.current?.textTracks[0]
+    if (track) track.mode = show ? 'showing' : 'disabled'
+  }, [hasSubtitleTrack, subtitlesEnabled, hlsRef, videoRef, canPlay])
 
   // clicking on any button should focus the player, if it's not already focused
   const drawFocus = useCallback(() => {

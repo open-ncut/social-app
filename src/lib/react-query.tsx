@@ -15,6 +15,7 @@ import {
 import {OPEN_CAMPUS_SERVICE} from '#/lib/constants'
 import {createPersistedQueryStorage} from '#/lib/persisted-query-storage'
 import {listenNetworkConfirmed, listenNetworkLost} from '#/state/events'
+import {preferencesQueryKey} from '#/state/queries/preferences'
 import {isQueryPersisted} from '#/state/queries/util'
 import * as env from '#/env'
 import {IS_NATIVE, IS_WEB} from '#/env'
@@ -215,7 +216,16 @@ function QueryProviderInner({
   return (
     <PersistQueryClientProvider
       client={queryClient}
-      persistOptions={persistOptions}>
+      persistOptions={persistOptions}
+      onSuccess={() => {
+        if (env.OPEN_CAMPUS_CLOSED && currentDid) {
+          // A reload can interrupt the disk cache write after a saved-feed change.
+          return queryClient.invalidateQueries({
+            queryKey: preferencesQueryKey,
+            refetchType: 'none',
+          })
+        }
+      }}>
       {children}
     </PersistQueryClientProvider>
   )
