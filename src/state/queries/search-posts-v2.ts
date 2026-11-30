@@ -28,22 +28,26 @@ const searchPostsV2QueryKey = ({
   query,
   sort,
   filters,
+  hashtag,
 }: {
   query: string
   sort?: string
   filters?: SearchFilters
-}) => [searchPostsQueryKeyRoot, query, sort, filters]
+  hashtag?: string
+}) => [searchPostsQueryKeyRoot, query, sort, filters, hashtag]
 
 export function useSearchPostsV2Query({
   query,
   sort,
   enabled,
   filters,
+  hashtag,
 }: {
   query: string
   sort?: 'top' | 'latest'
   enabled?: boolean
   filters?: SearchFilters
+  hashtag?: string
 }) {
   const client = useAppviewClient()
   const moderationOpts = useModerationOpts()
@@ -68,7 +72,7 @@ export function useSearchPostsV2Query({
     QueryKey,
     string | undefined
   >({
-    queryKey: searchPostsV2QueryKey({query, sort, filters}),
+    queryKey: searchPostsV2QueryKey({query, sort, filters, hashtag}),
     queryFn: async ({pageParam}) => {
       /*
        * Operators embedded in the query string (e.g. for back-compat links) are
@@ -83,7 +87,9 @@ export function useSearchPostsV2Query({
        * the brand is asserted rather than re-validated here.
        */
       const builtFilters = buildSearchPostsV2Filters(
-        embedded,
+        hashtag
+          ? {...embedded, tag: [...(embedded.tag ?? []), hashtag]}
+          : embedded,
         filters,
       ) as app.bsky.feed.searchPostsV2.$Params
       const finalQuery = appendFromMe(q, filters?.from === 'me')

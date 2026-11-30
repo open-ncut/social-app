@@ -90,7 +90,7 @@ export default function HashtagScreen({
         title: l`Top`,
         component: (
           <HashtagScreenTab
-            fullTag={fullTag}
+            tag={decodedTag}
             author={author}
             sort="top"
             active={activeTab === 0}
@@ -101,7 +101,7 @@ export default function HashtagScreen({
         title: l`Latest`,
         component: (
           <HashtagScreenTab
-            fullTag={fullTag}
+            tag={decodedTag}
             author={author}
             sort="latest"
             active={activeTab === 1}
@@ -109,7 +109,7 @@ export default function HashtagScreen({
         ),
       },
     ]
-  }, [l, fullTag, author, activeTab])
+  }, [l, decodedTag, author, activeTab])
 
   return (
     <Layout.Screen>
@@ -156,12 +156,12 @@ export default function HashtagScreen({
 }
 
 function HashtagScreenTab({
-  fullTag,
+  tag,
   author,
   sort,
   active,
 }: {
-  fullTag: string
+  tag: string
   author: string | undefined
   sort: 'top' | 'latest'
   active: boolean
@@ -172,13 +172,6 @@ function HashtagScreenTab({
   const t = useTheme()
   const {hasSession} = useSession()
   const trackPostView = usePostViewTracking('Hashtag')
-
-  const isCashtag = fullTag.startsWith('$')
-
-  const queryParam = useMemo(() => {
-    // Cashtags need # prefix for search: "#$BTC"
-    return isCashtag ? `#${fullTag}` : fullTag
-  }, [fullTag, isCashtag])
 
   const {
     data,
@@ -191,7 +184,8 @@ function HashtagScreenTab({
     fetchNextPage,
     hasNextPage,
   } = useSearchPostsV2Query({
-    query: queryParam,
+    query: '',
+    hashtag: tag,
     sort,
     enabled: active,
     filters: {
