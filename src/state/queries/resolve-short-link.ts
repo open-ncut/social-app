@@ -3,6 +3,7 @@ import {useQuery} from '@tanstack/react-query'
 import {resolveShortLink} from '#/lib/link-meta/resolve-short-link'
 import {parseStarterPackUri} from '#/lib/strings/starter-pack'
 import {STALE} from '#/state/queries/index'
+import {OPEN_CAMPUS_CLOSED} from '#/env'
 
 const ROOT_URI = 'https://go.bsky.app/'
 
@@ -18,7 +19,8 @@ export function useResolvedStarterPackShortLink({code}: {code: string}) {
       return parseStarterPackUri(res)
     },
     retry: 1,
-    enabled: Boolean(code),
+    // Closed mode never resolves Bluesky short links.
+    enabled: !OPEN_CAMPUS_CLOSED && Boolean(code),
     staleTime: STALE.HOURS.ONE,
   })
 }

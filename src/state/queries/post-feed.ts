@@ -42,6 +42,7 @@ import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 import {useFeedTuners} from '../preferences/feed-tuners'
 import {useModerationOpts} from '../preferences/moderation-opts'
+import {hasDiscoverContinuation} from './discover-feed'
 import {usePreferencesQuery} from './preferences'
 import {
   didOrHandleUriMatches,
@@ -115,6 +116,7 @@ export interface FeedPostSlice {
 export interface FeedPageUnselected {
   api: FeedAPI
   cursor: string | undefined
+  discoverRefresh?: true
   feed: app.bsky.feed.defs.FeedViewPost[]
   fetchedAt: number
 }
@@ -123,6 +125,7 @@ export interface FeedPage {
   api: FeedAPI
   tuner: FeedTuner
   cursor: string | undefined
+  discoverRefresh?: true
   slices: FeedPostSlice[]
   fetchedAt: number
 }
@@ -181,7 +184,7 @@ export function usePostFeedQuery(
   const query = useInfiniteQuery<
     FeedPageUnselected,
     Error,
-    InfiniteData<FeedPage>,
+    InfiniteData<FeedPage, RQPageParam>,
     QueryKey,
     RQPageParam
   >({
@@ -285,6 +288,7 @@ export function usePostFeedQuery(
               api: page.api,
               tuner,
               cursor: page.cursor,
+              discoverRefresh: page.discoverRefresh,
               fetchedAt: page.fetchedAt,
               slices: tuner
                 .tune(page.feed)
@@ -380,19 +384,32 @@ export function usePostFeedQuery(
     feedDesc.startsWith('author|') &&
     feedDesc.endsWith('|posts_and_replies_only') &&
     hasReachedPageFillLimit(query.data?.pages, MIN_POSTS)
+  const isRankedDiscover = isDiscover && hasDiscoverContinuation(query.data)
   const paginatedQuery = {
     ...query,
     isPageFillLimited,
     hasNextPage: query.hasNextPage && !isPageFillLimited,
-    fetchNextPage: (...args: Parameters<typeof query.fetchNextPage>) =>
-      isPageFillLimited ? Promise.resolve(query) : query.fetchNextPage(...args),
+    fetchNextPage: (options?: Parameters<typeof query.fetchNextPage>[0]) =>
+      isPageFillLimited
+        ? Promise.resolve(query)
+        : query.fetchNextPage(
+            isRankedDiscover ? {...options, cancelRefetch: false} : options,
+          ),
   }
-  useAutoPagination(paginatedQuery, itemCount, MIN_POSTS)
+  useAutoPagination(
+    {
+      ...paginatedQuery,
+      hasNextPage:
+        paginatedQuery.hasNextPage && (!isRankedDiscover || itemCount === 0),
+    },
+    itemCount,
+    MIN_POSTS,
+  )
 
   return paginatedQuery
 }
 
-export async function pollLatest(page: FeedPage | undefined) {
+export async function pollLatest(page: FeedPage | undefined, sampleSize = 1) {
   if (!page) {
     return false
   }
@@ -401,17 +418,13 @@ export async function pollLatest(page: FeedPage | undefined) {
   }
 
   logger.debug('usePostFeedQuery: pollLatest')
-  const post = await page.api.peekLatest()
-  if (post) {
-    const slices = page.tuner.tune([post], {
-      dryRun: true,
-    })
-    if (slices[0]) {
-      return true
-    }
+  if (sampleSize > 1) {
+    const {feed} = await page.api.fetch({cursor: undefined, limit: sampleSize})
+    return page.tuner.tune(feed, {dryRun: true}).length > 0
   }
 
-  return false
+  const post = await page.api.peekLatest()
+  return !!post && page.tuner.tune([post], {dryRun: true}).length > 0
 }
 
 function createApi({

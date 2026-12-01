@@ -1,6 +1,11 @@
-import {type Client} from '@atproto/lex'
+import {Client} from '@atproto/lex'
 import {api} from '@bsky/sdk'
 import {beforeEach, describe, expect, it, jest} from '@jest/globals'
+
+jest.mock('#/env', () => ({
+  ...jest.requireActual<typeof import('#/env')>('#/env'),
+  OPEN_CAMPUS_CLOSED: true,
+}))
 
 jest.mock('#/storage', () => ({
   account: {
@@ -12,6 +17,7 @@ jest.mock('#/storage', () => ({
   },
 }))
 
+import {OPEN_CAMPUS_LABELER_DID} from '#/lib/constants'
 import {account} from '#/storage'
 import {configureGlobalAppLabelers} from '../additional-moderation-authorities'
 import {configureModerationForAccount} from '../moderation'
@@ -41,5 +47,17 @@ describe('configureModerationForAccount', () => {
     expect(chatClient.setLabelers).toHaveBeenCalledWith([
       'did:plc:account-labeler',
     ])
+  })
+
+  it('trusts the campus labeler in closed mode', () => {
+    const appviewClient = {setLabelers: jest.fn()} as unknown as Client
+    const chatClient = {setLabelers: jest.fn()} as unknown as Client
+
+    configureModerationForAccount(
+      {appviewClient, chatClient},
+      makeAccount({handle: 'alice.example.com'}),
+    )
+
+    expect(Client.appLabelers).toContain(OPEN_CAMPUS_LABELER_DID)
   })
 })

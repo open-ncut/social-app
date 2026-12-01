@@ -1,3 +1,4 @@
+/* oxlint-disable import/no-nodejs-modules, typescript/no-unsafe-call, typescript/no-unsafe-member-access -- Node build script operates on untyped build output. */
 const path = require('node:path')
 const fs = require('node:fs')
 const {execFileSync} = require('node:child_process')
@@ -100,9 +101,26 @@ const fixedIndexHtml = indexHtml
     '/assets/assets/fonts/inter/InterVariable-Italic.woff2',
     `${interFontPath}${interItalic}`,
   )
-if (fixedIndexHtml !== indexHtml) {
-  console.log('Rewriting font paths in dist/index.html to hashed filenames')
-  fs.writeFileSync(path.join(distDir, 'index.html'), fixedIndexHtml)
+
+/*
+ * Development keeps loopback in the CSP so `expo start --web` can reach the
+ * local Rust server. Production is served same-origin; strip those entries so a
+ * static deployment does not inherit the wider development policy.
+ */
+const productionIndexHtml = fixedIndexHtml.replace(
+  /(<meta\s+http-equiv="Content-Security-Policy"[\s\S]*?content=")([^"]*)(")/i,
+  (_match, prefix, policy, suffix) => {
+    const tightened = policy.replace(
+      /\s+(?:https?|wss?):\/\/(?:localhost|127\.0\.0\.1):\*/g,
+      '',
+    )
+    return `${prefix}${tightened}${suffix}`
+  },
+)
+
+if (productionIndexHtml !== indexHtml) {
+  console.log('Rewriting font paths and production CSP in dist/index.html')
+  fs.writeFileSync(path.join(distDir, 'index.html'), productionIndexHtml)
 }
 
 const interRegularPath = `{{ staticCDNHost }}/static${interFontPath}${interRegular}`

@@ -1,8 +1,9 @@
-import {type Client} from '@atproto/lex'
+import {type Client, Client as LexClient} from '@atproto/lex'
 import {type DidString} from '@atproto/syntax'
 import {api} from '@bsky/sdk'
 
-import {IS_TEST_USER} from '#/lib/constants'
+import {IS_TEST_USER, OPEN_CAMPUS_LABELER_DID} from '#/lib/constants'
+import {OPEN_CAMPUS_CLOSED} from '#/env'
 import {com} from '#/lexicons'
 import {account as accountStorage} from '#/storage'
 import {
@@ -52,15 +53,32 @@ export function applyLabelersToClient(
   client: Client,
   subscribedDids: string[],
 ) {
+  /*
+   * Global app labelers are already sent with `;redact` by lex. Filter all of
+   * them, not just the Bluesky authority, so a local labeler moved into the
+   * global list is not sent twice with different redaction semantics.
+   */
   client.setLabelers(
-    subscribedDids.filter(did => did !== api.moderation.did) as DidString[],
+    subscribedDids.filter(
+      did => !LexClient.appLabelers.includes(did as DidString),
+    ) as DidString[],
   )
+}
+
+/**
+ * Labelers every client should trust by default. In closed mode this includes
+ * the campus moderation service; otherwise only Bluesky's authority is global.
+ */
+export function defaultAppLabelers(): DidString[] {
+  return OPEN_CAMPUS_CLOSED
+    ? [api.moderation.did, OPEN_CAMPUS_LABELER_DID]
+    : [api.moderation.did]
 }
 
 export function configureModerationForGuest() {
   // This global mutation is *only* OK because this code is only relevant for testing.
   // Don't add any other global behavior here!
-  switchToBskyAppLabeler()
+  switchToDefaultAppLabelers()
   configureAdditionalModerationAuthorities()
 }
 
@@ -75,7 +93,7 @@ export function configureModerationForAccount(
 ) {
   // This global mutation is *only* OK because this code is only relevant for testing.
   // Don't add any other global behavior here!
-  switchToBskyAppLabeler()
+  switchToDefaultAppLabelers()
   if (IS_TEST_USER(account.handle)) {
     // Test accounts may briefly use the production authority while this resolves.
     void trySwitchToTestAppLabeler(bundle.appviewClient)
@@ -94,8 +112,8 @@ export function configureModerationForAccount(
   configureAdditionalModerationAuthorities()
 }
 
-function switchToBskyAppLabeler() {
-  configureGlobalAppLabelers([api.moderation.did])
+function switchToDefaultAppLabelers() {
+  configureGlobalAppLabelers(defaultAppLabelers())
 }
 
 /** Resolve and install the test environment's moderation authority. */

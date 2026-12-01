@@ -31,7 +31,7 @@ import {useBreakpoints, useTheme} from '#/alf'
 import {useHeaderOffset} from '#/components/hooks/useHeaderOffset'
 import {EditBig_Stroke2_Corner2_Rounded as EditBigIcon} from '#/components/icons/EditBig'
 import {useAnalytics} from '#/analytics'
-import {IS_NATIVE} from '#/env'
+import {IS_NATIVE, IS_WEB, OPEN_CAMPUS_CLOSED} from '#/env'
 import {FeedFeedbackProvider, useFeedFeedback} from '#/features/feedFeedback'
 import {
   isFollowingV2Eligible,
@@ -141,6 +141,12 @@ export function FeedPage({
 
   const shouldPrefetch = IS_NATIVE && isPageAdjacent
   const isDiscoverFeed = feedInfo.uri === DISCOVER_FEED_URI
+  const isCampusDiscover = OPEN_CAMPUS_CLOSED && isDiscoverFeed
+  const showLoadLatest = isCampusDiscover
+    ? IS_WEB || isScrolledDown || hasNew
+    : (isScrolledDown || hasNew) &&
+      !isFollowingV2Eligible(ax) &&
+      !(isFollowingV2HomeDotEnabled(ax) && !gtMobile)
   return (
     <View
       testID={testID}
@@ -155,7 +161,9 @@ export function FeedPage({
             feed={feed}
             feedParams={feedParams}
             pollInterval={POLL_FREQ}
-            disablePoll={hasNew || !isPageFocused}
+            disablePoll={
+              hasNew || !isPageFocused || (isCampusDiscover && !isScreenFocused)
+            }
             scrollElRef={scrollElRef}
             onScrolledDownChange={setIsScrolledDown}
             onHasNew={setHasNew}
@@ -173,15 +181,15 @@ export function FeedPage({
        * and mobile web relies on the Home tab dot. Tablet and desktop web have
        * no pill, so they keep the button.
        */}
-      {(isScrolledDown || hasNew) &&
-        !isFollowingV2Eligible(ax) &&
-        !(isFollowingV2HomeDotEnabled(ax) && !gtMobile) && (
-          <LoadLatestBtn
-            onPress={onPressLoadLatest}
-            label={_(msg`Load new posts`)}
-            showIndicator={hasNew}
-          />
-        )}
+      {showLoadLatest && (
+        <LoadLatestBtn
+          onPress={onPressLoadLatest}
+          label={
+            isCampusDiscover ? _(msg`Refresh Discover`) : _(msg`Load new posts`)
+          }
+          showIndicator={hasNew}
+        />
+      )}
 
       {hasSession && (
         <FAB

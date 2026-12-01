@@ -11,6 +11,7 @@ import {countGraphemes} from 'unicode-segmenter/grapheme'
 import {
   MAX_REPORT_REASON_GRAPHEME_LENGTH,
   MOD_PROXY_SERVICE,
+  webLinks,
 } from '#/lib/constants'
 import {cleanError} from '#/lib/strings/errors'
 import {useAppviewClient, useSession, useSessionApi} from '#/state/session'
@@ -22,7 +23,7 @@ import * as TextField from '#/components/forms/TextField'
 import {SimpleInlineLinkText} from '#/components/Link'
 import {Loader} from '#/components/Loader'
 import {P, Text} from '#/components/Typography'
-import {IS_WEB} from '#/env'
+import {IS_WEB, OPEN_CAMPUS_CLOSED} from '#/env'
 import {tools} from '#/lexicons'
 
 const COL_WIDTH = 400
@@ -210,10 +211,16 @@ export function Takendown() {
                 <Trans>
                   Your account was found to be in violation of the{' '}
                   <SimpleInlineLinkText
-                    label={_(msg`Bluesky Social Terms of Service`)}
-                    to="https://bsky.social/about/support/tos"
+                    label={
+                      OPEN_CAMPUS_CLOSED
+                        ? _(msg`Open Campus Terms of Service`)
+                        : _(msg`Bluesky Social Terms of Service`)
+                    }
+                    to={webLinks.tos}
                     style={[a.text_md, a.leading_snug]}>
-                    Bluesky Social Terms of Service
+                    {OPEN_CAMPUS_CLOSED
+                      ? _(msg`Open Campus Terms of Service`)
+                      : _(msg`Bluesky Social Terms of Service`)}
                   </SimpleInlineLinkText>
                   . You have been sent an email outlining the specific violation
                   and suspension period, if applicable. You can appeal this

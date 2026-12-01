@@ -22,16 +22,26 @@ import {type RichText as RichTextType} from '@bsky/sdk/richtext'
 import {useLingui} from '@lingui/react/macro'
 import {useQueryClient} from '@tanstack/react-query'
 
-import {DISCOVER_FEED_URI, KNOWN_SHUTDOWN_FEEDS} from '#/lib/constants'
+import {
+  DISCOVER_FEED_URI,
+  DISCOVER_HEAD_SIZE,
+  KNOWN_SHUTDOWN_FEEDS,
+} from '#/lib/constants'
 import {useBottomBarOffset} from '#/lib/hooks/useBottomBarOffset'
 import {useInitialNumToRender} from '#/lib/hooks/useInitialNumToRender'
 import {useNonReactiveCallback} from '#/lib/hooks/useNonReactiveCallback'
 import {isNetworkError} from '#/lib/strings/errors'
+import {getErrorName} from '#/lib/xrpc-error'
 import {logger} from '#/logger'
 import {usePostAuthorShadowFilter} from '#/state/cache/profile-shadow'
 import {listenPostCreated} from '#/state/events'
 import {useTrendingSettings} from '#/state/preferences/trending'
 import {STALE} from '#/state/queries'
+import {
+  advanceDiscoverFeed,
+  hasDiscoverContinuation,
+  orderDiscoverPages,
+} from '#/state/queries/discover-feed'
 import {
   type AuthorFilter,
   type FeedDescriptor,
@@ -66,6 +76,7 @@ import {TrendingVideos as TrendingVideosInterstitial} from '#/components/interst
 import {isStandardSiteEmbed} from '#/components/Post/Embed/StandardSiteEmbed/utils'
 import {PostFeedSkeleton} from '#/components/PostFeedSkeleton'
 import {RichText} from '#/components/RichText'
+import * as Toast from '#/components/Toast'
 import {useAnalytics} from '#/analytics'
 import {IS_IOS, IS_NATIVE, IS_WEB, OPEN_CAMPUS_CLOSED} from '#/env'
 import {useFeedFeedbackContext} from '#/features/feedFeedback'
@@ -78,6 +89,7 @@ import {
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 import {ComposerPrompt} from '../feeds/ComposerPrompt'
+import {CampusAllFeedLink} from './CustomFeedEmptyState'
 import {DiscoverFallbackHeader} from './DiscoverFallbackHeader'
 import {FeedShutdownMsg} from './FeedShutdownMsg'
 import {PostFeedErrorMessage} from './PostFeedErrorMessage'
@@ -196,7 +208,9 @@ export function getItemsForFeedback(feedRow: FeedRow): {
 }
 
 export type PostFeedRef = {
-  refreshFeed: () => Promise<void>
+  refreshFeed: (
+    reason?: 'pull-to-refresh' | 'soft-reset' | 'load-latest',
+  ) => Promise<void>
 }
 
 // DISABLED need to check if this is causing random feed refreshes -prf
@@ -264,6 +278,8 @@ let PostFeed = ({
   // eslint-disable-next-line react-hooks/purity
   const lastFetchRef = useRef<number>(Date.now())
   const [feedType, feedUriOrActorDid, feedTab] = feed.split('|')
+  const isCampusDiscover =
+    OPEN_CAMPUS_CLOSED && feedUriOrActorDid === DISCOVER_FEED_URI
   const videoGridColumns = useVideoGridColumns()
   const {rightNavVisible} = useLayoutBreakpoints()
   const areVideoFeedsEnabled = IS_NATIVE
@@ -297,7 +313,7 @@ let PostFeed = ({
     [enabled, ignoreFilterFor],
   )
   const {
-    data,
+    data: feedData,
     isFetching,
     isFetched,
     isError,
@@ -308,6 +324,11 @@ let PostFeed = ({
     isFetchingNextPage,
     fetchNextPage,
   } = usePostFeedQuery(feed, feedParams, opts)
+  const isRankedDiscover = isCampusDiscover && hasDiscoverContinuation(feedData)
+  const data = useMemo(() => {
+    if (!isRankedDiscover || !feedData) return feedData
+    return {...feedData, pages: orderDiscoverPages(feedData.pages)}
+  }, [feedData, isRankedDiscover])
   const lastFetchedAt = data?.pages[0].fetchedAt
   const isEmpty = useMemo(
     () => !isFetching && !data?.pages?.some(page => page.slices.length),
@@ -321,17 +342,28 @@ let PostFeed = ({
   }, [lastFetchedAt])
 
   const checkForNew = useNonReactiveCallback(async () => {
-    if (!data?.pages[0] || isFetching || !onHasNew || !enabled || disablePoll) {
+    if (
+      isRankedDiscover ||
+      !data?.pages[0] ||
+      isFetching ||
+      !onHasNew ||
+      !enabled ||
+      disablePoll
+    ) {
       return
     }
 
-    // Discover always has fresh content
-    if (feedUriOrActorDid === DISCOVER_FEED_URI) {
+    if (!OPEN_CAMPUS_CLOSED && feedUriOrActorDid === DISCOVER_FEED_URI) {
       return onHasNew(true)
     }
 
     try {
-      if (await pollLatest(data.pages[0])) {
+      if (
+        await pollLatest(
+          data.pages[0],
+          isCampusDiscover ? DISCOVER_HEAD_SIZE : 1,
+        )
+      ) {
         if (isEmpty) {
           void refetch()
         } else {
@@ -353,8 +385,8 @@ let PostFeed = ({
 
   const myDid = currentAccount?.did || ''
   const onPostCreated = useCallback(() => {
-    if (OPEN_CAMPUS_CLOSED && feed === `feedgen|${DISCOVER_FEED_URI}`) {
-      if (isScrolledDownRef.current) {
+    if (isCampusDiscover) {
+      if (isRankedDiscover || isScrolledDownRef.current) {
         onHasNew?.(true)
       } else {
         onHasNew?.(false)
@@ -374,7 +406,15 @@ let PostFeed = ({
     ) {
       void queryClient.invalidateQueries({queryKey: RQKEY(feed)})
     }
-  }, [queryClient, feed, feedParams, myDid, onHasNew])
+  }, [
+    queryClient,
+    feed,
+    feedParams,
+    myDid,
+    onHasNew,
+    isCampusDiscover,
+    isRankedDiscover,
+  ])
   useEffect(() => {
     return listenPostCreated(onPostCreated)
   }, [onPostCreated])
@@ -755,16 +795,35 @@ let PostFeed = ({
   // =
   //
 
-  const refreshFeed = async () => {
+  const refreshFeed: PostFeedRef['refreshFeed'] = async (
+    reason = 'pull-to-refresh',
+  ) => {
     if (!enabled) return
 
     ax.metric('feed:refresh', {
       feedType: feedType,
       feedUrl: feed,
-      reason: 'pull-to-refresh',
+      reason,
     })
     try {
-      await truncateAndInvalidate(queryClient, RQKEY(feed, feedParams))
+      const queryKey = RQKEY(feed, feedParams)
+      const advance = isCampusDiscover
+        ? await advanceDiscoverFeed(queryClient, queryKey, fetchNextPage)
+        : undefined
+      if (!advance) {
+        await truncateAndInvalidate(queryClient, queryKey)
+      }
+      if (advance === 'loaded' || (!advance && isRankedDiscover)) {
+        scrollElRef?.current?.scrollToOffset({
+          animated: false,
+          offset: -headerOffset,
+        })
+      } else if (advance === 'empty') {
+        Toast.show(l`No more posts to show right now.`)
+      } else if (advance === 'failed') {
+        Toast.show(l`Could not refresh Discover`, {type: 'error'})
+        return
+      }
       if (onHasNew) {
         onHasNew(false)
       }
@@ -812,9 +871,18 @@ let PostFeed = ({
     onHasNew?.(false)
   }, [refetch, onHasNew])
 
-  const onPressRetryLoadMore = useCallback(() => {
-    void fetchNextPage()
-  }, [fetchNextPage])
+  const discoverCursorExpired =
+    isCampusDiscover && getErrorName(error) === 'InvalidDiscoverCursor'
+  const onPressRetryLoadMore = useNonReactiveCallback(() => {
+    if (discoverCursorExpired) {
+      void refreshFeed()
+    } else {
+      void fetchNextPage()
+    }
+  })
+  const onPressRefreshDiscover = useNonReactiveCallback(() => {
+    void refreshFeed('load-latest')
+  })
 
   // rendering
   // =
@@ -822,6 +890,9 @@ let PostFeed = ({
   const renderItem = useCallback(
     ({item: row, index: rowIndex}: ListRenderItemInfo<FeedRow>) => {
       if (row.type === 'empty') {
+        if (isCampusDiscover) {
+          return <CampusAllFeedLink onPressRefresh={onPressRefreshDiscover} />
+        }
         return isPageFillLimited ? <RepliesFeedLimited /> : renderEmptyState()
       } else if (row.type === 'error') {
         return (
@@ -835,7 +906,11 @@ let PostFeed = ({
       } else if (row.type === 'loadMoreError') {
         return (
           <LoadMoreRetryBtn
-            label={l`There was an issue fetching posts. Tap here to try again.`}
+            label={
+              discoverCursorExpired
+                ? l`Refresh Discover`
+                : l`There was an issue fetching posts. Tap here to try again.`
+            }
             onPress={onPressRetryLoadMore}
           />
         )
@@ -946,12 +1021,15 @@ let PostFeed = ({
     [
       renderEmptyState,
       isPageFillLimited,
+      isCampusDiscover,
+      discoverCursorExpired,
       feed,
       error,
       onPressTryAgain,
       savedFeedConfig,
       l,
       onPressRetryLoadMore,
+      onPressRefreshDiscover,
       feedType,
       feedUriOrActorDid,
       feedTab,
@@ -969,7 +1047,7 @@ let PostFeed = ({
     !isEmpty &&
     !isFetching &&
     !isError &&
-    !!renderEndOfFeed
+    (isCampusDiscover || !!renderEndOfFeed)
   const bottomBarOffset = useBottomBarOffset()
   const FeedFooter = useCallback(() => {
     /*
@@ -992,7 +1070,17 @@ let PostFeed = ({
         <RepliesFeedLimited hasPosts />
       </View>
     ) : shouldRenderEndOfFeed ? (
-      <View style={{minHeight: offset}}>{renderEndOfFeed()}</View>
+      <View style={{minHeight: offset}}>
+        {isCampusDiscover ? (
+          <CampusAllFeedLink
+            onPressRefresh={
+              isRankedDiscover ? onPressRefreshDiscover : undefined
+            }
+          />
+        ) : (
+          renderEndOfFeed?.()
+        )}
+      </View>
     ) : (
       <View style={{height: offset}} />
     )
@@ -1000,6 +1088,9 @@ let PostFeed = ({
     isFetchingNextPage,
     shouldRenderPageFillLimit,
     shouldRenderEndOfFeed,
+    isCampusDiscover,
+    isRankedDiscover,
+    onPressRefreshDiscover,
     renderEndOfFeed,
     headerOffset,
     bottomBarOffset,
@@ -1185,7 +1276,7 @@ let PostFeed = ({
         }}
         onScrolledDownChange={handleScrolledDownChange}
         onEndReached={() => void onEndReached()}
-        onEndReachedThreshold={2} // screen heights from the end, not posts
+        onEndReachedThreshold={isRankedDiscover ? 0.25 : 2}
         removeClippedSubviews={true}
         extraData={extraData}
         desktopFixedHeight={

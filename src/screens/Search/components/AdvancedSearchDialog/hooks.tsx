@@ -52,14 +52,14 @@ export function useFilterFieldLabels(): Record<
         message: 'These domains',
         comment: 'Advanced search filter',
       }),
-      label: 'bsky.app atproto.com',
+      label: 'example.com atproto.com',
     },
     urls: {
       title: l({
         message: 'These URLs',
         comment: 'Advanced search filter',
       }),
-      label: 'https://bsky.app https://atproto.com',
+      label: 'https://example.com https://atproto.com',
     },
   }
 }

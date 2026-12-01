@@ -1,9 +1,15 @@
 import {Platform} from 'react-native'
-import {type Client} from '@atproto/lex'
+import {type Client, XrpcResponseError} from '@atproto/lex'
 
 import {DISCOVER_FEED_URI} from '#/lib/constants'
 import {CustomFeedAPI as FollowingV2CustomFeedAPI} from '#/features/followingV2/home/api/custom'
+import {app} from '#/lexicons'
 import {CustomFeedAPI as LegacyCustomFeedAPI} from './custom'
+
+jest.mock('#/env', () => ({
+  ...jest.requireActual('#/env'),
+  OPEN_CAMPUS_CLOSED: true,
+}))
 
 jest.mock('#/state/preferences/languages', () => ({
   getAppLanguageAsContentLanguage: () => '',
@@ -104,30 +110,50 @@ describe.each([
     )
   })
 
-  it.each([DISCOVER_FEED_URI, thirdPartyFeed] as const)(
-    'preserves the cursor and gates feed headers on both logged-out attempts: %s',
-    async feed => {
-      fetchMock
-        .mockResolvedValueOnce(Response.json({feed: []}))
-        .mockResolvedValueOnce(Response.json({feed: [], cursor: 'next'}))
-      const api = new CustomFeedAPI({
-        client: {did: undefined} as unknown as Client,
-        feedParams: {feed},
-      })
+  it('preserves the cursor and gates feed headers on both logged-out attempts', async () => {
+    fetchMock
+      .mockResolvedValueOnce(Response.json({feed: []}))
+      .mockResolvedValueOnce(Response.json({feed: [], cursor: 'next'}))
+    const api = new CustomFeedAPI({
+      client: {did: undefined} as unknown as Client,
+      feedParams: {feed: thirdPartyFeed},
+    })
 
-      await expect(api.fetch({cursor: undefined, limit: 10})).resolves.toEqual({
-        cursor: 'next',
-        feed: [],
-      })
-      expect(fetchMock).toHaveBeenCalledTimes(2)
-      for (const [, init] of fetchMock.mock.calls) {
-        const headers = new Headers(init?.headers)
-        for (const [key, value] of Object.entries(feedHeaders)) {
-          expect(headers.get(key)).toBe(
-            feed === DISCOVER_FEED_URI ? value : null,
-          )
-        }
+    await expect(api.fetch({cursor: undefined, limit: 10})).resolves.toEqual({
+      cursor: 'next',
+      feed: [],
+    })
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    for (const [, init] of fetchMock.mock.calls) {
+      const headers = new Headers(init?.headers)
+      for (const key of Object.keys(feedHeaders)) {
+        expect(headers.get(key)).toBeNull()
       }
-    },
-  )
+    }
+  })
+
+  it('keeps a successful empty Campus Discover page distinct from a failed request for guests', async () => {
+    const error = new XrpcResponseError(
+      app.bsky.feed.getFeed.main,
+      new Response(null, {status: 500}),
+      undefined,
+    )
+    const call = jest
+      .fn()
+      .mockResolvedValueOnce({feed: []})
+      .mockRejectedValueOnce(error)
+    const api = new CustomFeedAPI({
+      client: {call} as unknown as Client,
+      feedParams: {feed: DISCOVER_FEED_URI},
+    })
+    const cursor = 'discover-v1|session|1'
+
+    await expect(api.fetch({cursor, limit: 10})).resolves.toEqual({
+      cursor: undefined,
+      feed: [],
+    })
+    await expect(api.fetch({cursor: undefined, limit: 10})).rejects.toBe(error)
+    expect(call).toHaveBeenCalledTimes(2)
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
 })

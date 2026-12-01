@@ -2,6 +2,7 @@ import {useCallback, useMemo, useState} from 'react'
 import {View} from 'react-native'
 import {Trans, useLingui} from '@lingui/react/macro'
 
+import {webLinks} from '#/lib/constants'
 import {useCleanError} from '#/lib/hooks/useCleanError'
 import {isAppPassword} from '#/lib/jwt'
 import {getAge, getDateAgo} from '#/lib/strings/time'
@@ -24,7 +25,7 @@ import {DateField} from '#/components/forms/DateField'
 import {SimpleInlineLinkText} from '#/components/Link'
 import {Loader} from '#/components/Loader'
 import {Span, Text} from '#/components/Typography'
-import {IS_IOS, IS_WEB} from '#/env'
+import {IS_IOS, IS_WEB, OPEN_CAMPUS_CLOSED} from '#/env'
 
 export function BirthDateSettingsDialog({
   control,
@@ -175,10 +176,9 @@ function BirthdayInner({
       {isUnder13 && (
         <Admonition type="error">
           <Trans>
-            You must be at least 13 years old to use Bluesky. Read our{' '}
-            <SimpleInlineLinkText
-              to="https://bsky.social/about/support/tos"
-              label={l`Terms of Service`}>
+            You must be at least 13 years old to use{' '}
+            {OPEN_CAMPUS_CLOSED ? 'Open Campus' : 'Bluesky'}. Read our{' '}
+            <SimpleInlineLinkText to={webLinks.tos} label={l`Terms of Service`}>
               Terms of Service
             </SimpleInlineLinkText>{' '}
             for more information.

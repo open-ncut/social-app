@@ -1,11 +1,16 @@
-import {useCallback, useEffect, useMemo, useState} from 'react'
+import {useCallback, useEffect, useMemo, useRef, useState} from 'react'
 import {useAnimatedRef} from 'react-native-reanimated'
 import {useLingui} from '@lingui/react/macro'
 import {useIsFocused} from '@react-navigation/native'
 import {type NativeStackScreenProps} from '@react-navigation/native-stack'
 import {useQueryClient} from '@tanstack/react-query'
 
-import {TRENDING_DID, TRENDING_HANDLE, VIDEO_FEED_URIS} from '#/lib/constants'
+import {
+  DISCOVER_FEED_URI,
+  TRENDING_DID,
+  TRENDING_HANDLE,
+  VIDEO_FEED_URIS,
+} from '#/lib/constants'
 import {useOpenComposer} from '#/lib/hooks/useOpenComposer'
 import {useSetTitle} from '#/lib/hooks/useSetTitle'
 import {type CommonNavigatorParams} from '#/lib/routes/types'
@@ -25,7 +30,7 @@ import {
 import {useResolveUriQuery} from '#/state/queries/resolve-uri'
 import {truncateAndInvalidate} from '#/state/queries/util'
 import {useSession} from '#/state/session'
-import {PostFeed} from '#/view/com/posts/PostFeed'
+import {PostFeed, type PostFeedRef} from '#/view/com/posts/PostFeed'
 import {EmptyState} from '#/view/com/util/EmptyState'
 import {ErrorScreen} from '#/view/com/util/error/ErrorScreen'
 import {FAB} from '#/view/com/util/fab/FAB'
@@ -36,7 +41,7 @@ import {EditBig_Stroke2_Corner2_Rounded as EditBigIcon} from '#/components/icons
 import {HashtagWide_Stroke1_Corner0_Rounded as HashtagWideIcon} from '#/components/icons/Hashtag'
 import * as Layout from '#/components/Layout'
 import {PostFeedSkeleton} from '#/components/PostFeedSkeleton'
-import {IS_NATIVE} from '#/env'
+import {IS_NATIVE, IS_WEB, OPEN_CAMPUS_CLOSED} from '#/env'
 import {FeedFeedbackProvider, useFeedFeedback} from '#/features/feedFeedback'
 import {app} from '#/lexicons'
 import {
@@ -139,21 +144,28 @@ export function CustomFeedScreenInner({
   useSetTitle(feedInfo?.displayName)
 
   const feed = `feedgen|${feedInfo.uri}` as FeedDescriptor
+  const isCampusDiscover =
+    OPEN_CAMPUS_CLOSED && feedInfo.uri === DISCOVER_FEED_URI
 
   const [hasNew, setHasNew] = useState(false)
   const [isScrolledDown, setIsScrolledDown] = useState(false)
   const queryClient = useQueryClient()
   const feedFeedback = useFeedFeedback(feedInfo, hasSession, 'feed')
   const scrollElRef = useAnimatedRef() as ListRef
+  const feedRef = useRef<PostFeedRef>(null)
 
   const onScrollToTop = useCallback(() => {
     scrollElRef.current?.scrollToOffset({
       animated: IS_NATIVE,
       offset: 0, // -headerHeight,
     })
-    void truncateAndInvalidate(queryClient, FEED_RQKEY(feed))
+    if (isCampusDiscover) {
+      void feedRef.current?.refreshFeed('load-latest')
+    } else {
+      void truncateAndInvalidate(queryClient, FEED_RQKEY(feed))
+    }
     setHasNew(false)
-  }, [scrollElRef, queryClient, feed, setHasNew])
+  }, [scrollElRef, queryClient, feed, isCampusDiscover])
 
   useEffect(() => {
     if (!isScreenFocused) {
@@ -200,12 +212,13 @@ export function CustomFeedScreenInner({
           onScrolledDownChange={setIsScrolledDown}
           renderEmptyState={renderPostsEmpty}
           isVideoFeed={isVideoFeed}
+          ref={feedRef}
         />
       </FeedFeedbackProvider>
-      {(isScrolledDown || hasNew) && (
+      {((IS_WEB && isCampusDiscover) || isScrolledDown || hasNew) && (
         <LoadLatestBtn
           onPress={onScrollToTop}
-          label={l`Load new posts`}
+          label={isCampusDiscover ? l`Refresh Discover` : l`Load new posts`}
           showIndicator={hasNew}
         />
       )}

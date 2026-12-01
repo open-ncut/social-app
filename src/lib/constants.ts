@@ -17,6 +17,16 @@ export const OPEN_CAMPUS_SERVICE: string =
 export const OPEN_CAMPUS_DID: DidString =
   (process.env.EXPO_PUBLIC_OPEN_CAMPUS_DID as DidString | undefined) ||
   'did:web:campus.local'
+/**
+ * The local moderation service DID. The server publishes it as
+ * `did:web:labeler.<domain>`; keep the client subscribed to it so labels from
+ * the campus moderation inbox are actually interpreted by the moderation SDK.
+ */
+export const OPEN_CAMPUS_LABELER_DID: DidString =
+  (process.env.EXPO_PUBLIC_OPEN_CAMPUS_LABELER_DID as DidString | undefined) ||
+  (OPEN_CAMPUS_DID.startsWith('did:web:')
+    ? `did:web:labeler.${OPEN_CAMPUS_DID.slice('did:web:'.length)}`
+    : 'did:web:labeler.campus.local')
 export const OPEN_CAMPUS_PLC_DIRECTORY_URL: string = (
   (process.env.EXPO_PUBLIC_PLC_DIRECTORY_URL as string | undefined) ||
   `${OPEN_CAMPUS_SERVICE}/plc`
@@ -50,7 +60,9 @@ export function getOpenCampusWebUrl(path: string) {
  * silently reaching an external chat host.
  */
 export const CHAT_SERVICE = OPEN_CAMPUS_SERVICE
-export const BSKY_DOWNLOAD_URL = 'https://bsky.app/download'
+export const BSKY_DOWNLOAD_URL = OPEN_CAMPUS_CLOSED
+  ? getOpenCampusWebUrl('/')
+  : 'https://bsky.app/download'
 export const STARTER_PACK_DEFAULT_SIZE = 150
 export const STARTER_PACK_MAX_SIZE = 500
 export const CARD_ASPECT_RATIO = 1200 / 630
@@ -138,7 +150,9 @@ export const IMAGE_SIZE_CONFIG_2K_1MB = {
  * removes those proxies entirely: link cards render from text already in the
  * record, and favicons only use local blobs uploaded by the user.
  */
-export const STATUS_PAGE_URL = 'https://status.bsky.app/'
+export const STATUS_PAGE_URL = OPEN_CAMPUS_CLOSED
+  ? '/support'
+  : 'https://status.bsky.app/'
 
 // Hitslop constants
 export const createHitslop = (size: number): Insets => ({
@@ -167,8 +181,11 @@ export const TRENDING_DID = 'did:plc:qrz3lhbyuxbeilrc6nekdqme'
 export const TRENDING_HANDLE = 'trending.bsky.app'
 
 export const DISCOVER_FEED_URI = OPEN_CAMPUS_CLOSED
-  ? (`at://${OPEN_CAMPUS_DID}/app.bsky.feed.generator/all` as const)
+  ? (`at://${OPEN_CAMPUS_DID}/app.bsky.feed.generator/discover` as const)
   : PROD_DEFAULT_FEED('whats-hot')
+export const DISCOVER_HEAD_SIZE = 10
+export const CAMPUS_ALL_FEED_URI =
+  `at://${OPEN_CAMPUS_DID}/app.bsky.feed.generator/all` as const
 export const CAMPUS_WALL_FEED_URI =
   `at://${OPEN_CAMPUS_DID}/app.bsky.feed.generator/campus-wall` as const
 export const VIDEO_FEED_URI =
@@ -248,14 +265,20 @@ export const EMOJI_REACTION_LIMIT = 5
 export const urls = {
   website: {
     blog: {
-      findFriendsAnnouncement:
-        'https://bsky.social/about/blog/12-16-2025-find-friends',
-      initialVerificationAnnouncement: `https://bsky.social/about/blog/04-21-2025-verification`,
-      searchTipsAndTricks: 'https://bsky.social/about/blog/05-31-2024-search',
+      findFriendsAnnouncement: OPEN_CAMPUS_CLOSED
+        ? HELP_DESK_URL
+        : 'https://bsky.social/about/blog/12-16-2025-find-friends',
+      initialVerificationAnnouncement: OPEN_CAMPUS_CLOSED
+        ? HELP_DESK_URL
+        : `https://bsky.social/about/blog/04-21-2025-verification`,
+      searchTipsAndTricks: OPEN_CAMPUS_CLOSED
+        ? HELP_DESK_URL
+        : 'https://bsky.social/about/blog/05-31-2024-search',
     },
     support: {
-      findFriendsPrivacyPolicy:
-        'https://bsky.social/about/support/find-friends-privacy-policy',
+      findFriendsPrivacyPolicy: OPEN_CAMPUS_CLOSED
+        ? '/support/privacy'
+        : 'https://bsky.social/about/support/find-friends-privacy-policy',
     },
   },
 }

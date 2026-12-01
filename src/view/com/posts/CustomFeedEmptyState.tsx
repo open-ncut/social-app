@@ -3,16 +3,18 @@ import {StyleSheet, View} from 'react-native'
 import {Trans, useLingui} from '@lingui/react/macro'
 import {useNavigation} from '@react-navigation/native'
 
-import {DISCOVER_FEED_URI} from '#/lib/constants'
+import {CAMPUS_ALL_FEED_URI, DISCOVER_FEED_URI} from '#/lib/constants'
 import {usePalette} from '#/lib/hooks/usePalette'
 import {MagnifyingGlassIcon} from '#/lib/icons'
 import {getTabNavigationAction} from '#/lib/routes/navigation'
 import {type NavigationProp} from '#/lib/routes/types'
+import {feedUriToHref} from '#/lib/strings/url-helpers'
 import {s} from '#/lib/styles'
 import {useSession} from '#/state/session'
 import {atoms as a} from '#/alf'
 import {Button, ButtonIcon, ButtonText} from '#/components/Button'
 import {ChevronRight_Stroke2_Corner0_Rounded as ChevronRightIcon} from '#/components/icons/Chevron'
+import {Link} from '#/components/Link'
 import {useAnalytics} from '#/analytics'
 import {IS_WEB} from '#/env'
 import {useFeedFeedbackContext} from '#/features/feedFeedback'
@@ -94,3 +96,41 @@ const styles = StyleSheet.create({
     marginRight: 'auto',
   },
 })
+
+export function CampusAllFeedLink({
+  onPressRefresh,
+}: {
+  onPressRefresh?: () => void
+}) {
+  const {t: l} = useLingui()
+  const pal = usePalette('default')
+  return (
+    <View style={[a.align_center, a.py_lg, a.gap_sm]}>
+      {onPressRefresh && (
+        <>
+          <Text style={[s.textCenter, pal.textLight]}>
+            <Trans>No more posts to show right now.</Trans>
+          </Text>
+          <Button
+            label={l`Check for more posts`}
+            onPress={onPressRefresh}
+            color="secondary"
+            size="small">
+            <ButtonText>
+              <Trans>Check for more posts</Trans>
+            </ButtonText>
+          </Button>
+        </>
+      )}
+      <Link
+        to={feedUriToHref(CAMPUS_ALL_FEED_URI)}
+        label={l`Browse all campus posts`}
+        color="secondary"
+        size="small">
+        <ButtonText>
+          <Trans>Browse all campus posts</Trans>
+        </ButtonText>
+      </Link>
+    </View>
+  )
+}

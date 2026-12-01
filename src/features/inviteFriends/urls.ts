@@ -1,13 +1,12 @@
+import {getAppOrigin} from '#/lib/strings/url-helpers'
+
 /**
  * URL helpers for the Invite Friends share sheet (APP-2142).
  *
  * Every action (QR payload, share sheet, clipboard) and the displayed label
- * all derive from the same canonical `https://bsky.app/profile/{handle}` URL,
- * so what the user reads matches exactly what they copy/share. The displayed
+ * all derive from the same canonical `{appOrigin}/profile/{handle}` URL, so
+ * what the user reads matches exactly what they copy/share. The displayed
  * label simply drops the `https://` scheme for readability.
- *
- * Kept as a dependency-free leaf module (no #/lib/strings/url-helpers import)
- * so its unit tests stay fast and isolated from the lexicon graph.
  */
 
 function stripLeadingAt(handle: string): string {
@@ -18,7 +17,7 @@ function stripLeadingAt(handle: string): string {
 export function getInviteShareUrl(handle: string): string {
   const bare = stripLeadingAt(handle)
   if (!bare) return ''
-  return `https://bsky.app/profile/${bare}`
+  return `${getAppOrigin()}/profile/${bare}`
 }
 
 /**

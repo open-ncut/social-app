@@ -24,9 +24,16 @@ module.exports = function (_config) {
   const IS_E2E = process.env.EXPO_PUBLIC_ENV === 'e2e'
   const IS_DEV = !IS_TESTFLIGHT && !IS_PRODUCTION
 
-  const openCampusClosed = !['false', '0'].includes(
+  const openCampusClosedRequested = !['false', '0'].includes(
     process.env.EXPO_PUBLIC_OPEN_CAMPUS_CLOSED ?? '',
   )
+  if ((IS_PRODUCTION || IS_TESTFLIGHT) && !openCampusClosedRequested) {
+    throw new Error(
+      'EXPO_PUBLIC_OPEN_CAMPUS_CLOSED cannot be disabled in production or TestFlight builds',
+    )
+  }
+  const openCampusClosed =
+    IS_PRODUCTION || IS_TESTFLIGHT || openCampusClosedRequested
   const openCampusService = process.env.EXPO_PUBLIC_OPEN_CAMPUS_SERVICE
   const openCampusUrl =
     openCampusClosed && openCampusService
@@ -38,14 +45,20 @@ module.exports = function (_config) {
       : undefined
 
   const ASSOCIATED_DOMAINS = [
-    'applinks:bsky.app',
-    'applinks:staging.bsky.app',
-    'appclips:bsky.app',
-    'appclips:go.bsky.app', // Allows App Clip to work when scanning QR codes
-    // Password AutoFill offers credentials saved for either site (bsky.social
-    // is the account host). Both serve a matching apple-app-site-association.
-    'webcredentials:bsky.app',
-    'webcredentials:bsky.social',
+    // Closed builds must not claim Bluesky's universal links or password
+    // autofill domains. Only the configured campus host is associated.
+    ...(openCampusClosed
+      ? []
+      : [
+          'applinks:bsky.app',
+          'applinks:staging.bsky.app',
+          'appclips:bsky.app',
+          'appclips:go.bsky.app', // Allows App Clip to work when scanning QR codes
+          // Password AutoFill offers credentials saved for either site
+          // (bsky.social is the account host).
+          'webcredentials:bsky.app',
+          'webcredentials:bsky.social',
+        ]),
     ...(campusLinkHost ? [`applinks:${campusLinkHost}`] : []),
     // When testing local services, enter an ngrok (et al) domain here. It must use a standard HTTP/HTTPS port.
     ...(IS_DEV || IS_TESTFLIGHT ? [] : []),
@@ -79,8 +92,12 @@ module.exports = function (_config) {
   return {
     expo: {
       version: VERSION,
-      name: 'Bluesky',
-      slug: 'bluesky',
+      name: openCampusClosed
+        ? process.env.OPEN_CAMPUS_APP_NAME || 'Open Campus'
+        : 'Bluesky',
+      slug: openCampusClosed
+        ? process.env.OPEN_CAMPUS_APP_SLUG || 'open-campus'
+        : 'bluesky',
       scheme: 'bluesky',
       owner: 'blueskysocial',
       runtimeVersion: {
@@ -234,25 +251,35 @@ module.exports = function (_config) {
         package: 'xyz.blueskyweb.app',
         blockedPermissions: ['android.permission.ACCESS_FINE_LOCATION'],
         intentFilters: [
-          {
-            action: 'VIEW',
-            autoVerify: true,
-            data: [
-              {
-                scheme: 'https',
-                host: 'bsky.app',
-              },
-              ...(IS_DEV
-                ? [
-                    {
-                      scheme: 'http',
-                      host: 'localhost:19006',
-                    },
-                  ]
-                : []),
-            ],
-            category: ['BROWSABLE', 'DEFAULT'],
-          },
+          // Closed production builds only claim the campus host. Dev builds
+          // still need the Metro loopback entry for testing.
+          ...(openCampusClosed && !IS_DEV
+            ? []
+            : [
+                {
+                  action: 'VIEW',
+                  autoVerify: true,
+                  data: [
+                    ...(openCampusClosed
+                      ? []
+                      : [
+                          {
+                            scheme: 'https',
+                            host: 'bsky.app',
+                          },
+                        ]),
+                    ...(IS_DEV
+                      ? [
+                          {
+                            scheme: 'http',
+                            host: 'localhost:19006',
+                          },
+                        ]
+                      : []),
+                  ],
+                  category: ['BROWSABLE', 'DEFAULT'],
+                },
+              ]),
           ...(campusLinkHost
             ? [
                 {
@@ -270,7 +297,7 @@ module.exports = function (_config) {
         favicon: './assets/favicon.png',
       },
       updates: {
-        url: 'https://updates.bsky.app/manifest',
+        ...(openCampusClosed ? {} : {url: 'https://updates.bsky.app/manifest'}),
         enabled: UPDATES_ENABLED,
         fallbackToCacheTimeout: 30000,
         codeSigningCertificate: UPDATES_ENABLED
@@ -351,7 +378,9 @@ module.exports = function (_config) {
               {
                 name: 'TrendingTopicsWidget',
                 displayName: 'Trending Topics',
-                description: 'See what people are talking about on Bluesky.',
+                description: openCampusClosed
+                  ? 'See what people are talking about on Open Campus.'
+                  : 'See what people are talking about on Bluesky.',
                 ios: {
                   contentMarginsDisabled: true,
                   supportedFamilies: [
@@ -606,8 +635,9 @@ module.exports = function (_config) {
         [
           'expo-location',
           {
-            locationWhenInUsePermission:
-              'Bluesky uses your approximate location via GPS to determine the content and features available in your region.',
+            locationWhenInUsePermission: openCampusClosed
+              ? 'Open Campus uses your approximate location via GPS to determine the content and features available in your region.'
+              : 'Bluesky uses your approximate location via GPS to determine the content and features available in your region.',
             locationAlwaysAndWhenInUsePermission: false,
             locationAlwaysPermission: false,
             motionUsagePermission: false,
@@ -618,8 +648,9 @@ module.exports = function (_config) {
         [
           'expo-contacts',
           {
-            contactsPermission:
-              'I agree to allow Bluesky to use my contacts for friend discovery until I opt out.',
+            contactsPermission: openCampusClosed
+              ? 'I agree to allow Open Campus to use my contacts for friend discovery until I opt out.'
+              : 'I agree to allow Bluesky to use my contacts for friend discovery until I opt out.',
           },
         ],
       ],

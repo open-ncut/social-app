@@ -22,11 +22,21 @@ export const ENV: string = process.env.EXPO_PUBLIC_ENV as
  * network resources. Only same-origin `/blobs/<cid>` media and the open-campus
  * API are allowed; ordinary user-clicked links may still open in the browser.
  *
- * Set `EXPO_PUBLIC_OPEN_CAMPUS_CLOSED=false` only for local experiments.
+ * `EXPO_PUBLIC_OPEN_CAMPUS_CLOSED=false` is honored only while `__DEV__` is
+ * true. Production exports are always closed, even if the variable is set.
  */
-export const OPEN_CAMPUS_CLOSED: boolean =
+const openCampusClosedRequested =
   process.env.EXPO_PUBLIC_OPEN_CAMPUS_CLOSED !== 'false' &&
   process.env.EXPO_PUBLIC_OPEN_CAMPUS_CLOSED !== '0'
+
+/**
+ * Production builds cannot opt out of closed mode. The env override exists for
+ * local development and tests only; `__DEV__` is false in an Expo production
+ * export and in release native builds.
+ */
+export const OPEN_CAMPUS_CLOSED: boolean = __DEV__
+  ? openCampusClosedRequested
+  : true
 
 /**
  * Indicates whether the app is running in TestFlight

@@ -10,6 +10,7 @@ import {Plural, Trans} from '@lingui/react/macro'
 import {useMutation, useQueryClient} from '@tanstack/react-query'
 
 import {wait} from '#/lib/async/wait'
+import {getOpenCampusWebUrl} from '#/lib/constants'
 import {cleanError, isNetworkError} from '#/lib/strings/errors'
 import {logger} from '#/logger'
 import {
@@ -42,6 +43,7 @@ import * as ProfileCard from '#/components/ProfileCard'
 import * as Toast from '#/components/Toast'
 import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
+import {OPEN_CAMPUS_CLOSED} from '#/env'
 import {app} from '#/lexicons'
 import type * as bsky from '#/types/bsky'
 import {InviteInfo} from '../components/InviteInfo'
@@ -582,9 +584,13 @@ function ContactItem({
               try {
                 await SMS.sendSMSAsync(
                   [phoneNumber],
-                  _(
-                    msg`I'm on Bluesky as ${currentAccount.handle} - come find me! https://bsky.app/download`,
-                  ),
+                  OPEN_CAMPUS_CLOSED
+                    ? _(
+                        msg`I'm on Open Campus as ${currentAccount.handle} - come find me! ${getOpenCampusWebUrl('/')}`,
+                      )
+                    : _(
+                        msg`I'm on Bluesky as ${currentAccount.handle} - come find me! https://bsky.app/download`,
+                      ),
                 )
               } catch (err) {
                 Toast.show(_(msg`Failed to launch SMS app`), {type: 'error'})

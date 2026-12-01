@@ -1,12 +1,19 @@
 import {applicationId} from 'expo-application'
 
+import {HELP_DESK_URL} from '#/lib/constants'
 import {type ParsedReportSubject} from '#/components/moderation/ReportDialog/types'
-import {IS_ANDROID, IS_IOS, IS_WEB} from '#/env'
+import {IS_ANDROID, IS_IOS, IS_WEB, OPEN_CAMPUS_CLOSED} from '#/env'
 import {com, tools} from '#/lexicons'
 
-export const DMCA_LINK = 'https://bsky.social/about/support/copyright'
-export const SUPPORT_PAGE = 'https://bsky.social/about/support'
-export const NCII_FORM = 'https://forms.bsky.app/f/ncii'
+export const DMCA_LINK = OPEN_CAMPUS_CLOSED
+  ? HELP_DESK_URL
+  : 'https://bsky.social/about/support/copyright'
+export const SUPPORT_PAGE = OPEN_CAMPUS_CLOSED
+  ? HELP_DESK_URL
+  : 'https://bsky.social/about/support'
+export const NCII_FORM = OPEN_CAMPUS_CLOSED
+  ? HELP_DESK_URL
+  : 'https://forms.bsky.app/f/ncii'
 
 /**
  * Identifies this client as the source of a report.

@@ -4,6 +4,7 @@ import {msg} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react'
 import {Trans} from '@lingui/react/macro'
 
+import {HELP_DESK_URL, webLinks} from '#/lib/constants'
 import {useA11y} from '#/state/a11y'
 import {atoms as a, useTheme} from '#/alf'
 import {Button, ButtonText} from '#/components/Button'
@@ -12,7 +13,7 @@ import {Badge} from '#/components/PolicyUpdateOverlay/Badge'
 import {Overlay} from '#/components/PolicyUpdateOverlay/Overlay'
 import {type PolicyUpdateState} from '#/components/PolicyUpdateOverlay/usePolicyUpdateState'
 import {Text} from '#/components/Typography'
-import {IS_ANDROID} from '#/env'
+import {IS_ANDROID, OPEN_CAMPUS_CLOSED} from '#/env'
 
 export function Content({state}: {state: PolicyUpdateState}) {
   const t = useTheme()
@@ -27,28 +28,40 @@ export function Content({state}: {state: PolicyUpdateState}) {
   const links = {
     terms: {
       overridePresentation: false,
-      to: `https://bsky.social/about/support/tos`,
+      to: OPEN_CAMPUS_CLOSED
+        ? webLinks.tos
+        : `https://bsky.social/about/support/tos`,
       label: _(msg`Terms of Service`),
     },
     privacy: {
       overridePresentation: false,
-      to: `https://bsky.social/about/support/privacy-policy`,
+      to: OPEN_CAMPUS_CLOSED
+        ? webLinks.privacy
+        : `https://bsky.social/about/support/privacy-policy`,
       label: _(msg`Privacy Policy`),
     },
     copyright: {
       overridePresentation: false,
-      to: `https://bsky.social/about/support/copyright`,
+      to: OPEN_CAMPUS_CLOSED
+        ? HELP_DESK_URL
+        : `https://bsky.social/about/support/copyright`,
       label: _(msg`Copyright Policy`),
     },
     guidelines: {
       overridePresentation: false,
-      to: `https://bsky.social/about/support/community-guidelines`,
-      label: _(msg`Community Guidelines`),
+      to: OPEN_CAMPUS_CLOSED
+        ? webLinks.tos
+        : `https://bsky.social/about/support/community-guidelines`,
+      label: OPEN_CAMPUS_CLOSED
+        ? _(msg`Terms of Service`)
+        : _(msg`Community Guidelines`),
     },
     blog: {
       overridePresentation: false,
-      to: `https://bsky.social/about/blog/08-14-2025-updated-terms-and-policies`,
-      label: _(msg`Our blog post`),
+      to: OPEN_CAMPUS_CLOSED
+        ? HELP_DESK_URL
+        : `https://bsky.social/about/blog/08-14-2025-updated-terms-and-policies`,
+      label: OPEN_CAMPUS_CLOSED ? _(msg`Support`) : _(msg`Our blog post`),
     },
   }
   const linkButtonStyles = {

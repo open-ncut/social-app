@@ -13,8 +13,13 @@ import {
 import {type PersistedClient} from '@tanstack/react-query-persist-client'
 import {act, render, renderHook, waitFor} from '@testing-library/react-native'
 
+import {DISCOVER_FEED_URI} from '#/lib/constants'
 import {useNonReactiveCallback} from '#/lib/hooks/useNonReactiveCallback'
 import {logger} from '#/logger'
+import {
+  advanceDiscoverFeed,
+  orderDiscoverPages,
+} from '#/state/queries/discover-feed'
 import {
   findAllPostsInQueryData,
   resetProfilePostsQueries,
@@ -173,6 +178,9 @@ const mockClient = {
 
 function endpointOf(method: unknown, params: {feed?: string}) {
   if (method === app.bsky.feed.getTimeline) return 'timeline'
+  if (method === app.bsky.feed.getFeed && params.feed === DISCOVER_FEED_URI) {
+    return 'discover'
+  }
   if (method === app.bsky.feed.getFeed && params.feed === CUSTOM) {
     return 'custom'
   }
@@ -465,6 +473,104 @@ describe('pollLatest', () => {
         hook.result.current.fetcher.createFeedApi(),
       ),
     ).resolves.toBe(false)
+  })
+
+  it('finds an unseen ranked post below the current top post', async () => {
+    const {hook} = await renderFeed(`feedgen|${CUSTOM}`)
+    const {query, fetcher} = hook.result.current
+    const poll = () =>
+      pollLatest(query.data?.pages[0], fetcher.createFeedApi(), 10)
+
+    mockClient.call.mockReturnValueOnce({feed: [feedItem('custom-1')]})
+    await expect(poll()).resolves.toBe(false)
+
+    mockClient.call.mockReturnValueOnce({
+      feed: [feedItem('custom-1'), feedItem('new-original')],
+    })
+    await expect(poll()).resolves.toBe(true)
+    expect(mockClient.call.mock.calls.at(-1)?.[1]).toEqual(
+      expect.objectContaining({limit: 10, cursor: undefined}),
+    )
+  })
+})
+
+describe('continuous Discover', () => {
+  const feed = `feedgen|${DISCOVER_FEED_URI}` as const
+  const cursor = (index: number) => `discover-v1|session|${index}`
+  const response = (name: string, next: number) => ({
+    feed: [feedItem(name)],
+    cursor: cursor(next),
+  })
+
+  async function renderDiscover() {
+    mockClient.call.mockReturnValueOnce(response('first', 1))
+    const {hook, queryClient, data, fetchNextPage} = await renderFeed(feed)
+    const refresh = () =>
+      advanceDiscoverFeed(
+        queryClient,
+        RQKEY(feed),
+        hook.result.current.query.fetchNextPage,
+      )
+    return {data, fetchNextPage, refresh}
+  }
+
+  it('joins a page load during refresh, shows that batch first, and scrolls from its cursor', async () => {
+    const {data, fetchNextPage, refresh} = await renderDiscover()
+    const request = holdNextRequest()
+    await act(async () => {
+      const nextPage = fetchNextPage()
+      const refreshing = refresh()
+      request.respondWith(response('second', 2))
+      await nextPage
+      await expect(refreshing).resolves.toBe('loaded')
+    })
+
+    mockClient.call.mockReturnValueOnce(response('third', 3))
+    await fetchNextPage()
+    expect(requested()).toEqual([
+      'discover undefined',
+      `discover ${cursor(1)}`,
+      `discover ${cursor(2)}`,
+    ])
+    expect(postUris(data()).flat()).toEqual(
+      ['first', 'second', 'third'].map(name => feedItem(name).post.uri),
+    )
+    expect(orderDiscoverPages(data().pages).map(page => page.cursor)).toEqual([
+      cursor(2),
+      cursor(1),
+      cursor(3),
+    ])
+  })
+
+  it('can retry an exhausted cursor and keeps existing posts if the request fails', async () => {
+    const {data, fetchNextPage, refresh} = await renderDiscover()
+    mockClient.call.mockReturnValueOnce({feed: []})
+    await fetchNextPage()
+
+    failNextRequest(new Error('offline'))
+    await act(async () => {
+      await expect(refresh()).resolves.toBe('failed')
+    })
+    expect(postUris(data()).flat()).toEqual([feedItem('first').post.uri])
+
+    mockClient.call.mockReturnValueOnce({feed: []})
+    await act(async () => {
+      await expect(refresh()).resolves.toBe('empty')
+    })
+    expect(data().pages).toHaveLength(2)
+
+    mockClient.call.mockReturnValueOnce(response('new', 2))
+    await act(async () => {
+      await expect(refresh()).resolves.toBe('loaded')
+    })
+    expect(requested()).toEqual([
+      'discover undefined',
+      ...Array(4).fill(`discover ${cursor(1)}`),
+    ])
+    expect(orderDiscoverPages(data().pages).map(page => page.cursor)).toEqual([
+      cursor(2),
+      cursor(1),
+    ])
   })
 })
 

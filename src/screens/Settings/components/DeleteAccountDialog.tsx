@@ -29,6 +29,7 @@ import {Loader} from '#/components/Loader'
 import * as Prompt from '#/components/Prompt'
 import * as toast from '#/components/Toast'
 import {Span, Text} from '#/components/Typography'
+import {OPEN_CAMPUS_CLOSED} from '#/env'
 import {chat, com} from '#/lexicons'
 import {resetToTab} from '#/Navigation'
 
@@ -329,19 +330,30 @@ function DeleteAccountDialogInner({
               {_(msg`Are you really, really sure?`)}
             </Prompt.TitleText>
             <Prompt.DescriptionText>
-              <Trans>
-                This will irreversibly delete your Bluesky account{' '}
-                <Span style={[a.font_semi_bold, t.atoms.text]}>
-                  {currentHandle}
-                </Span>{' '}
-                and all associated data. Note that this will affect any other{' '}
-                <SimpleInlineLinkText
-                  to="https://bsky.social/about/faq"
-                  label={_(msg`AT Protocol FAQ`)}>
-                  AT Protocol
-                </SimpleInlineLinkText>{' '}
-                services you use with this account.
-              </Trans>
+              {OPEN_CAMPUS_CLOSED ? (
+                <Trans>
+                  This will irreversibly delete your Open Campus account{' '}
+                  <Span style={[a.font_semi_bold, t.atoms.text]}>
+                    {currentHandle}
+                  </Span>{' '}
+                  and all associated data. Other services you use with this
+                  account may be affected.
+                </Trans>
+              ) : (
+                <Trans>
+                  This will irreversibly delete your Bluesky account{' '}
+                  <Span style={[a.font_semi_bold, t.atoms.text]}>
+                    {currentHandle}
+                  </Span>{' '}
+                  and all associated data. Note that this will affect any other{' '}
+                  <SimpleInlineLinkText
+                    to="https://bsky.social/about/faq"
+                    label={_(msg`AT Protocol FAQ`)}>
+                    AT Protocol
+                  </SimpleInlineLinkText>{' '}
+                  services you use with this account.
+                </Trans>
+              )}
             </Prompt.DescriptionText>
           </Prompt.Content>
           <Prompt.Actions>

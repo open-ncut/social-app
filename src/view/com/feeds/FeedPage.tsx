@@ -9,7 +9,11 @@ import {
 import {View} from 'react-native'
 import {msg} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react'
-import {type NavigationProp, useNavigation} from '@react-navigation/native'
+import {
+  type NavigationProp,
+  useIsFocused,
+  useNavigation,
+} from '@react-navigation/native'
 import {useQueryClient} from '@tanstack/react-query'
 
 import {DISCOVER_FEED_URI, VIDEO_FEED_URIS} from '#/lib/constants'
@@ -26,7 +30,7 @@ import {
 } from '#/state/queries/post-feed'
 import {truncateAndInvalidate} from '#/state/queries/util'
 import {useSession} from '#/state/session'
-import {PostFeed} from '#/view/com/posts/PostFeed'
+import {PostFeed, type PostFeedRef} from '#/view/com/posts/PostFeed'
 import {FAB} from '#/view/com/util/fab/FAB'
 import {type ListMethods} from '#/view/com/util/List'
 import {LoadLatestBtn} from '#/view/com/util/load-latest/LoadLatestBtn'
@@ -35,7 +39,7 @@ import {useBreakpoints, useTheme} from '#/alf'
 import {useHeaderOffset} from '#/components/hooks/useHeaderOffset'
 import {EditBig_Stroke2_Corner2_Rounded as EditBigIcon} from '#/components/icons/EditBig'
 import {useAnalytics} from '#/analytics'
-import {IS_NATIVE} from '#/env'
+import {IS_NATIVE, IS_WEB, OPEN_CAMPUS_CLOSED} from '#/env'
 import {FeedFeedbackProvider, useFeedFeedback} from '#/features/feedFeedback'
 import {
   isFollowingV2Eligible,
@@ -70,12 +74,14 @@ export function FeedPage({
   const {hasSession} = useSession()
   const {_} = useLingui()
   const navigation = useNavigation<NavigationProp<CommonNavigatorParams>>()
+  const isScreenFocused = useIsFocused()
   const queryClient = useQueryClient()
   const {openComposer} = useOpenComposer()
   const [isScrolledDown, setIsScrolledDown] = useState(false)
   const headerOffset = useHeaderOffset()
   const feedFeedback = useFeedFeedback(feedInfo, hasSession, 'feed')
   const scrollElRef = useRef<ListMethods>(null)
+  const feedRef = useRef<PostFeedRef>(null)
   const [hasNew, setHasNew] = useState(false)
   const setHomeBadge = useSetHomeBadge()
   const isVideoFeed = useMemo(() => {
@@ -87,6 +93,8 @@ export function FeedPage({
   }, [feedInfo])
   const t = useTheme()
   const {gtMobile} = useBreakpoints()
+  const isDiscoverFeed = feedInfo.uri === DISCOVER_FEED_URI
+  const isCampusDiscover = OPEN_CAMPUS_CLOSED && isDiscoverFeed
 
   useEffect(() => {
     if (isPageFocused) {
@@ -101,21 +109,32 @@ export function FeedPage({
     })
   }, [headerOffset])
 
+  const refresh = useCallback(
+    (reason: 'soft-reset' | 'load-latest') => {
+      scrollToTop()
+      if (isCampusDiscover) {
+        void feedRef.current?.refreshFeed(reason)
+      } else {
+        void truncateAndInvalidate(queryClient, FEED_RQKEY(feed))
+        ax.metric('feed:refresh', {
+          feedType: feed.split('|')[0],
+          feedUrl: feed,
+          reason,
+        })
+      }
+      setHasNew(false)
+    },
+    [ax, feed, isCampusDiscover, queryClient, scrollToTop],
+  )
+
   const onSoftReset = useCallback(() => {
     const isScreenFocused =
       getTabState(getRootNavigation(navigation).getState(), 'Home') ===
       TabState.InsideAtRoot
     if (isScreenFocused && isPageFocused) {
-      scrollToTop()
-      truncateAndInvalidate(queryClient, FEED_RQKEY(feed))
-      setHasNew(false)
-      ax.metric('feed:refresh', {
-        feedType: feed.split('|')[0],
-        feedUrl: feed,
-        reason: 'soft-reset',
-      })
+      refresh('soft-reset')
     }
-  }, [ax, navigation, isPageFocused, scrollToTop, queryClient, feed])
+  }, [navigation, isPageFocused, refresh])
 
   // fires when page within screen is activated/deactivated
   useEffect(() => {
@@ -129,19 +148,12 @@ export function FeedPage({
     openComposer({logContext: 'Fab'})
   }, [openComposer])
 
-  const onPressLoadLatest = useCallback(() => {
-    scrollToTop()
-    truncateAndInvalidate(queryClient, FEED_RQKEY(feed))
-    setHasNew(false)
-    ax.metric('feed:refresh', {
-      feedType: feed.split('|')[0],
-      feedUrl: feed,
-      reason: 'load-latest',
-    })
-  }, [ax, scrollToTop, feed, queryClient])
-
   const shouldPrefetch = IS_NATIVE && isPageAdjacent
-  const isDiscoverFeed = feedInfo.uri === DISCOVER_FEED_URI
+  const showLoadLatest = isCampusDiscover
+    ? IS_WEB || isScrolledDown || hasNew
+    : (isScrolledDown || hasNew) &&
+      !isFollowingV2Eligible(ax) &&
+      !(isFollowingV2HomeDotEnabled(ax) && !gtMobile)
   return (
     <View
       testID={testID}
@@ -155,7 +167,9 @@ export function FeedPage({
             feed={feed}
             feedParams={feedParams}
             pollInterval={POLL_FREQ}
-            disablePoll={hasNew || !isPageFocused}
+            disablePoll={
+              hasNew || !isPageFocused || (isCampusDiscover && !isScreenFocused)
+            }
             scrollElRef={scrollElRef}
             onScrolledDownChange={setIsScrolledDown}
             onHasNew={setHasNew}
@@ -164,6 +178,7 @@ export function FeedPage({
             headerOffset={headerOffset}
             savedFeedConfig={savedFeedConfig}
             isVideoFeed={isVideoFeed}
+            ref={feedRef}
           />
         </FeedFeedbackProvider>
       </MainScrollProvider>
@@ -172,15 +187,15 @@ export function FeedPage({
        * and mobile web relies on the Home tab dot. Tablet and desktop web have
        * no pill, so they keep the button.
        */}
-      {(isScrolledDown || hasNew) &&
-        !isFollowingV2Eligible(ax) &&
-        !(isFollowingV2HomeDotEnabled(ax) && !gtMobile) && (
-          <LoadLatestBtn
-            onPress={onPressLoadLatest}
-            label={_(msg`Load new posts`)}
-            showIndicator={hasNew}
-          />
-        )}
+      {showLoadLatest && (
+        <LoadLatestBtn
+          onPress={() => refresh('load-latest')}
+          label={
+            isCampusDiscover ? _(msg`Refresh Discover`) : _(msg`Load new posts`)
+          }
+          showIndicator={hasNew}
+        />
+      )}
 
       {hasSession && (
         <FAB

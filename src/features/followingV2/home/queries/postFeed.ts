@@ -33,6 +33,7 @@ import {logger} from '#/logger'
 import {useFeedTuners} from '#/state/preferences/feed-tuners'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {STALE} from '#/state/queries'
+import {hasDiscoverContinuation} from '#/state/queries/discover-feed'
 import {RQKEY_ROOT} from '#/state/queries/post-feed'
 import {usePreferencesQuery} from '#/state/queries/preferences'
 import {DEFAULT_LOGGED_OUT_PREFERENCES} from '#/state/queries/preferences/const'
@@ -122,6 +123,7 @@ export interface FeedPostSlice {
 
 export interface FeedPageUnselected {
   cursor: string | undefined
+  discoverRefresh?: true
   /**
    * The server's cursor for the newest boundary of this page. Following pages
    * have one, once the appview supports it.
@@ -143,6 +145,7 @@ export interface FeedPageUnselected {
 export interface FeedPage {
   tuner: FeedTuner
   cursor: string | undefined
+  discoverRefresh?: true
   /** See {@link FeedPageUnselected}. */
   startCursor?: string
   /** See {@link FeedPageUnselected}. */
@@ -197,7 +200,7 @@ export function usePostFeedQuery(
   const query = useInfiniteQuery<
     FeedPageUnselected,
     Error,
-    InfiniteData<FeedPage> | undefined,
+    InfiniteData<FeedPage, RQPageParam> | undefined,
     QueryKey,
     RQPageParam
   >({
@@ -279,6 +282,7 @@ export function usePostFeedQuery(
           pages[i] = {
             tuner,
             cursor: page.cursor,
+            discoverRefresh: page.discoverRefresh,
             startCursor: page.startCursor,
             since: page.since,
             source: page.source,
@@ -322,14 +326,27 @@ export function usePostFeedQuery(
     feedDesc.startsWith('author|') &&
     feedDesc.endsWith('|posts_and_replies_only') &&
     hasReachedPageFillLimit(query.data?.pages, MIN_POSTS)
+  const isRankedDiscover = isDiscover && hasDiscoverContinuation(query.data)
   const paginatedQuery = {
     ...query,
     isPageFillLimited,
     hasNextPage: query.hasNextPage && !isPageFillLimited,
-    fetchNextPage: (...args: Parameters<typeof query.fetchNextPage>) =>
-      isPageFillLimited ? Promise.resolve(query) : query.fetchNextPage(...args),
+    fetchNextPage: (options?: Parameters<typeof query.fetchNextPage>[0]) =>
+      isPageFillLimited
+        ? Promise.resolve(query)
+        : query.fetchNextPage(
+            isRankedDiscover ? {...options, cancelRefetch: false} : options,
+          ),
   }
-  useAutoPagination(paginatedQuery, itemCount, MIN_POSTS)
+  useAutoPagination(
+    {
+      ...paginatedQuery,
+      hasNextPage:
+        paginatedQuery.hasNextPage && (!isRankedDiscover || itemCount === 0),
+    },
+    itemCount,
+    MIN_POSTS,
+  )
 
   return paginatedQuery
 }
@@ -1159,7 +1176,11 @@ async function commit(
  * Whether the feed has a newer post than its top `page` has seen. `api` should
  * be a fresh one from {@link usePostFeedFetcher}.
  */
-export async function pollLatest(page: FeedPage | undefined, api: FeedAPI) {
+export async function pollLatest(
+  page: FeedPage | undefined,
+  api: FeedAPI,
+  sampleSize = 1,
+) {
   if (!page) {
     return false
   }
@@ -1168,6 +1189,15 @@ export async function pollLatest(page: FeedPage | undefined, api: FeedAPI) {
   }
 
   logger.debug('usePostFeedQuery: pollLatest')
+  if (sampleSize > 1) {
+    const {feed} = await api.fetch({
+      cursor: undefined,
+      source: page.source,
+      limit: sampleSize,
+    })
+    return hasUnseenPosts(page, feed)
+  }
+
   const post = await api.peekLatest({source: page.source})
   return post ? hasUnseenPosts(page, [post]) : false
 }

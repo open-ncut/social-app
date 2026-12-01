@@ -4,7 +4,7 @@ import {LABELS} from '@bsky/sdk/moderation'
 import {plural} from '@lingui/core/macro'
 import {Trans, useLingui} from '@lingui/react/macro'
 
-import {UNREAD_NOTIFICATION_CAP} from '#/lib/constants'
+import {getOpenCampusWebUrl, UNREAD_NOTIFICATION_CAP} from '#/lib/constants'
 import {getLabelingServiceTitle, isAppLabeler} from '#/lib/moderation'
 import {
   type CommonNavigatorParams,
@@ -47,7 +47,7 @@ import {GlobalLabelPreference} from '#/components/moderation/LabelPreference'
 import * as Toast from '#/components/Toast'
 import {Text} from '#/components/Typography'
 import {useAgeAssurance} from '#/ageAssurance'
-import {IS_IOS} from '#/env'
+import {IS_IOS, OPEN_CAMPUS_CLOSED} from '#/env'
 
 function ErrorState({error}: {error: string}) {
   const t = useTheme()
@@ -465,14 +465,22 @@ export function ModerationScreenInner({
                     <Trans>
                       Adult content can only be enabled via the Web at{' '}
                       <InlineLinkText
-                        label={l`The Bluesky web application`}
+                        label={
+                          OPEN_CAMPUS_CLOSED
+                            ? l`The Open Campus web application`
+                            : l`The Bluesky web application`
+                        }
                         to=""
                         onPress={evt => {
                           evt.preventDefault()
-                          void Linking.openURL('https://bsky.app/')
+                          void Linking.openURL(
+                            OPEN_CAMPUS_CLOSED
+                              ? getOpenCampusWebUrl('/')
+                              : 'https://bsky.app/',
+                          )
                           return false
                         }}>
-                        bsky.app
+                        {OPEN_CAMPUS_CLOSED ? 'Open Campus' : 'bsky.app'}
                       </InlineLinkText>
                       .
                     </Trans>

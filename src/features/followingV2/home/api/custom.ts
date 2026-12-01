@@ -9,12 +9,13 @@ import {
   createBskyTopicsHeader,
   isBlueskyOwnedFeed,
 } from '#/lib/api/feed/utils'
-import {PUBLIC_APPVIEW} from '#/lib/constants'
+import {DISCOVER_FEED_URI, PUBLIC_APPVIEW} from '#/lib/constants'
 import {createLexClient} from '#/lib/lexClient'
 import {
   getAppLanguageAsContentLanguage,
   getContentLanguages,
 } from '#/state/preferences/languages'
+import {OPEN_CAMPUS_CLOSED} from '#/env'
 import {app} from '#/lexicons'
 import {type FeedAPI, type FeedAPIResponse} from './types'
 
@@ -68,33 +69,34 @@ export class CustomFeedAPI implements FeedAPI {
   }): Promise<FeedAPIResponse> {
     const contentLangs = getContentLanguages().join(',')
     const isBlueskyOwned = isBlueskyOwnedFeed(this.params.feed)
+    const isCampusDiscover =
+      OPEN_CAMPUS_CLOSED && this.params.feed === DISCOVER_FEED_URI
 
     /*
-     * The authed branch rejects on failure, so the error propagates to the
-     * query and drives the feed error UI (feedgen offline, misconfigured, rate
-     * limited). Only the logged-out branch can resolve without data, and it
-     * signals that with a null body.
+     * Campus Discover also uses the appview client for guests. An empty page
+     * marks the end of this feed, so response errors must reach the query.
      */
-    const data = this.client.did
-      ? await this.client.call(
-          app.bsky.feed.getFeed,
-          {
-            ...this.params,
-            cursor,
-            limit,
-          },
-          {
-            signal,
-            headers: {
-              ...createBskyFeedHeaders(this.params.feed),
-              ...(isBlueskyOwned
-                ? createBskyTopicsHeader(this.userInterests)
-                : {}),
-              'Accept-Language': contentLangs,
+    const data =
+      this.client.did || isCampusDiscover
+        ? await this.client.call(
+            app.bsky.feed.getFeed,
+            {
+              ...this.params,
+              cursor,
+              limit,
             },
-          },
-        )
-      : await loggedOutFetch({...this.params, cursor, limit}, signal)
+            {
+              signal,
+              headers: {
+                ...createBskyFeedHeaders(this.params.feed),
+                ...(isBlueskyOwned
+                  ? createBskyTopicsHeader(this.userInterests)
+                  : {}),
+                'Accept-Language': contentLangs,
+              },
+            },
+          )
+        : await loggedOutFetch({...this.params, cursor, limit}, signal)
 
     if (!data) {
       return {

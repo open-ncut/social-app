@@ -15,7 +15,7 @@ import {useLingui} from '@lingui/react'
 import {Trans} from '@lingui/react/macro'
 import {useMutation, useQueryClient} from '@tanstack/react-query'
 
-import {HITSLOP_10, urls} from '#/lib/constants'
+import {HELP_DESK_URL, HITSLOP_10, urls} from '#/lib/constants'
 import {cleanError} from '#/lib/strings/errors'
 import {
   createFullHandle,
@@ -45,6 +45,7 @@ import {InlineLinkText} from '#/components/Link'
 import {Loader} from '#/components/Loader'
 import {Text} from '#/components/Typography'
 import {useSimpleVerificationState} from '#/components/verification'
+import {OPEN_CAMPUS_CLOSED} from '#/env'
 import {type com} from '#/lexicons'
 import {CopyButton} from './CopyButton'
 
@@ -281,7 +282,11 @@ function ProvidedHandlePage({
                     context: `english-only-resource`,
                   }),
                 )}
-                to="https://bsky.social/about/blog/4-28-2023-domain-handle-tutorial"
+                to={
+                  OPEN_CAMPUS_CLOSED
+                    ? HELP_DESK_URL
+                    : 'https://bsky.social/about/blog/4-28-2023-domain-handle-tutorial'
+                }
                 style={[a.font_semi_bold]}
                 disableMismatchWarning>
                 Learn more here.

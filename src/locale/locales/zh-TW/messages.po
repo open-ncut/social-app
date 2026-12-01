@@ -2937,6 +2937,10 @@ msgstr "違反網站規定"
 msgid "Bring up to 50 friends together in one chat."
 msgstr "在一個對話中最多可容納 50 位朋友。"
 
+#: src/view/com/posts/CustomFeedEmptyState.tsx
+msgid "Browse all campus posts"
+msgstr "瀏覽所有校園動態"
+
 #: src/view/com/feeds/ProfileFeedgens.tsx:167
 #: src/view/com/feeds/ProfileFeedgens.tsx:168
 msgid "Browse custom feeds"
@@ -3412,6 +3416,10 @@ msgstr "在下方輸入傳送至 <0>{currentEmail}</0> 的驗證碼："
 #: src/screens/Settings/BetaFeaturesSettings.tsx:216
 msgid "Check back later!"
 msgstr "請晚點再回來看看！"
+
+#: src/view/com/posts/CustomFeedEmptyState.tsx
+msgid "Check for more posts"
+msgstr "查看是否有更多貼文"
 
 #: src/components/OTAChannelNotice.tsx:120
 msgid "Check for OTA updates"
@@ -4245,6 +4253,10 @@ msgstr "無法載入個人檔案"
 #: src/components/dms/ConvoMenu.tsx:212
 msgid "Could not mute chat"
 msgstr "無法靜音對話"
+
+#: src/view/com/posts/PostFeed.tsx
+msgid "Could not refresh Discover"
+msgstr "無法重新整理探索"
 
 #: src/components/moderation/BlockDialog.tsx:433
 msgid "Could not remove member."
@@ -9380,6 +9392,10 @@ msgstr "目前還沒有訊息"
 msgid "No more doomscrolling junk-filled algorithms. Find feeds that work for you, not against you."
 msgstr "告別那些充滿垃圾資訊的演算法，找到對您有利而非有害的動態源。"
 
+#: src/view/com/posts/CustomFeedEmptyState.tsx
+msgid "No more posts to show right now."
+msgstr "目前沒有更多貼文。"
+
 #: src/components/contacts/screens/ViewMatches.tsx:571
 msgid "No name"
 msgstr "沒有名稱"
@@ -11229,6 +11245,10 @@ msgstr ""
 #: src/screens/Notifications/components/RefreshPill.tsx:87
 msgid "Refresh"
 msgstr ""
+
+#: src/view/com/feeds/FeedPage.tsx
+msgid "Refresh Discover"
+msgstr "重新整理探索"
 
 #. Reject a chat request, this opens a menu with options
 #: src/screens/Messages/components/RequestButtons.tsx:136
