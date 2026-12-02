@@ -76,6 +76,34 @@ module.exports = function (_config) {
 
   const USE_SENTRY = Boolean(process.env.SENTRY_AUTH_TOKEN)
 
+  /*
+   * Local builds reuse an APK from `.expo/build-cache` when the native
+   * fingerprint has not changed, so daily JS work does not pay Gradle's
+   * configuration and packaging cost. CI and EAS builds keep the remote cache
+   * (they set CI), and `OPEN_CAMPUS_REMOTE_BUILD_CACHE=1` opts a local build
+   * back into the remote cache.
+   */
+  const IS_CI = process.env.CI === '1' || process.env.CI === 'true'
+  const USE_LOCAL_BUILD_CACHE =
+    !IS_CI && process.env.OPEN_CAMPUS_REMOTE_BUILD_CACHE !== '1'
+
+  /*
+   * Building React Native and Hermes from source dominates the native build.
+   * `expo run:android` already narrows debug builds to the connected device's
+   * ABI; this override covers release and E2E builds too. CI's E2E job runs on
+   * the x86_64 emulator, so the nightly APK only needs that ABI. Set
+   * `OPEN_CAMPUS_ANDROID_ARCHS=arm64-v8a` before `pnpm prebuild` to make a
+   * device-only release build.
+   */
+  const ANDROID_BUILD_ARCHS_ENV = String(
+    process.env.OPEN_CAMPUS_ANDROID_ARCHS ?? '',
+  ).trim()
+  const ANDROID_BUILD_ARCHS = ANDROID_BUILD_ARCHS_ENV
+    ? ANDROID_BUILD_ARCHS_ENV.split(/[\s,]+/).filter(Boolean)
+    : IS_E2E && IS_CI
+      ? ['x86_64']
+      : ['armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64']
+
   /**
    * Apps the share sheet can detect, generated from the share platform
    * catalog. Changing these needs a native build.
@@ -475,6 +503,7 @@ module.exports = function (_config) {
               buildToolsVersion: '37.0.0',
               buildReactNativeFromSource: true,
               enableMinifyInReleaseBuilds: true,
+              buildArchs: ANDROID_BUILD_ARCHS,
             },
           },
         ],
@@ -702,7 +731,18 @@ module.exports = function (_config) {
       },
       experiments: {
         baseUrl: '/static',
-        buildCacheProvider: 'eas',
+        buildCacheProvider: USE_LOCAL_BUILD_CACHE
+          ? {
+              /*
+               * The stock local provider keys only on fingerprint + variant,
+               * but `expo run:android` builds an APK for the connected
+               * device's ABI. Wrap it so an x86_64 emulator build is never
+               * installed on an arm64 phone (and vice versa).
+               */
+              plugin: './scripts/localAndroidBuildCache.cjs',
+              options: {},
+            }
+          : 'eas',
       },
     },
   }
