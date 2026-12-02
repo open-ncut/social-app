@@ -9,14 +9,8 @@ import {type RichText as RichTextAPI} from '@bsky/sdk/richtext'
 import {msg} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react'
 import {Trans} from '@lingui/react/macro'
-import {useNavigation} from '@react-navigation/native'
 
-import {
-  extractShadowHintFromProfile,
-  platformLabel,
-} from '#/lib/api/legacy-migration'
 import {useHaptics} from '#/lib/haptics'
-import {type NavigationProp} from '#/lib/routes/types'
 import {sanitizeDisplayName} from '#/lib/strings/display-names'
 import {logger} from '#/logger'
 import {type Shadow, useProfileShadow} from '#/state/cache/profile-shadow'
@@ -26,14 +20,13 @@ import {
 } from '#/state/queries/profile'
 import {useRequireAuth, useSession} from '#/state/session'
 import {ProfileMenu} from '#/view/com/profile/ProfileMenu'
-import {atoms as a, useTheme} from '#/alf'
+import {atoms as a} from '#/alf'
 import {SubscribeProfileButton} from '#/components/activity-notifications/SubscribeProfileButton'
 import {Button, ButtonIcon, ButtonText} from '#/components/Button'
 import {DebugFieldDisplay} from '#/components/DebugFieldDisplay'
 import {useDialogControl} from '#/components/Dialog'
 import {MessageProfileButton} from '#/components/dms/MessageProfileButton'
 import {ArrowShareRight_Stroke2_Corner2_Rounded as ArrowShareRight} from '#/components/icons/ArrowShareRight'
-import {ChainLink_Stroke2_Corner0_Rounded as ChainLinkIcon} from '#/components/icons/ChainLink'
 import {PlusLarge_Stroke2_Corner0_Rounded as Plus} from '#/components/icons/Plus'
 import {
   KnownFollowers,
@@ -42,7 +35,6 @@ import {
 import * as Prompt from '#/components/Prompt'
 import {RichText} from '#/components/RichText'
 import * as Toast from '#/components/Toast'
-import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
 import {IS_IOS, IS_NATIVE} from '#/env'
 import {InviteFriendsDialog} from '#/features/inviteFriends'
@@ -74,13 +66,7 @@ let ProfileHeaderStandard = ({
 }: Props): React.ReactNode => {
   const profile =
     useProfileShadow<app.bsky.actor.defs.ProfileViewDetailed>(profileUnshadowed)
-  const t = useTheme()
-  const navigation = useNavigation<NavigationProp>()
   const {currentAccount} = useSession()
-  const shadowHint = useMemo(
-    () => extractShadowHintFromProfile(profile),
-    [profile],
-  )
   const {_} = useLingui()
   const moderation = useMemo(
     () => moderateProfile(profile, moderationOpts),
@@ -189,47 +175,6 @@ let ProfileHeaderStandard = ({
                   ) : undefined
                 }
               />
-
-              {shadowHint && !isMe && (
-                <View
-                  style={[
-                    a.p_md,
-                    a.rounded_md,
-                    a.border,
-                    t.atoms.border_contrast_low,
-                    t.atoms.bg_contrast_25,
-                    a.flex_row,
-                    a.align_center,
-                    a.justify_between,
-                    a.gap_sm,
-                  ]}>
-                  <View style={[a.flex_1, a.gap_2xs]}>
-                    <View style={[a.flex_row, a.align_center, a.gap_xs]}>
-                      <ChainLinkIcon size="xs" fill={t.palette.primary_500} />
-                      <Text style={[a.text_sm, a.font_semi_bold]}>
-                        来自{platformLabel(shadowHint.platform)}的同步账号
-                      </Text>
-                    </View>
-                    <Text style={[a.text_xs, t.atoms.text_contrast_medium]}>
-                      如为本人账号，可认领或申请下架。
-                    </Text>
-                  </View>
-                  <Button
-                    label="认领或关联账号"
-                    size="small"
-                    color="primary_subtle"
-                    onPress={() =>
-                      navigation.navigate('LegacyMigrationSettings', {
-                        platform: shadowHint.platform,
-                        externalUid: shadowHint.externalUid,
-                        shadowDid: shadowHint.shadowDid,
-                        displayName: shadowHint.displayName,
-                      })
-                    }>
-                    <ButtonText>去关联</ButtonText>
-                  </Button>
-                </View>
-              )}
 
               {!isMe &&
                 !isBlockedUser &&

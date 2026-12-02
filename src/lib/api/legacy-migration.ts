@@ -1,12 +1,9 @@
 import {OPEN_CAMPUS_SERVICE} from '#/lib/constants'
-import {type app} from '#/lexicons'
+import {type com} from '#/lexicons'
 
 export type LegacyPlatform = 'dlxy' | 'xym'
 export type MigrationAction =
-  | 'claim_upgrade'
-  | 'claim_merge'
-  | 'claim_separate'
-  | 'opt_out'
+  'claim_upgrade' | 'claim_merge' | 'claim_separate' | 'opt_out'
 export type SyncMode = 'mirror_to_owner' | 'paused' | 'opt_out'
 
 export interface SuggestedPost {
@@ -128,7 +125,12 @@ export function formatSuggestedPostLabel(post: SuggestedPost): string {
  * account so we can offer a 1-tap claim/link/opt-out banner on its profile.
  */
 export function extractShadowHintFromProfile(
-  profile?: app.bsky.actor.defs.ProfileViewDetailed | null,
+  profile?: {
+    did: string
+    handle?: string
+    displayName?: string
+    labels?: com.atproto.label.defs.Label[]
+  } | null,
 ): ShadowProfileHint | null {
   if (!profile) return null
   const labels = profile.labels ?? []
@@ -151,7 +153,7 @@ export function extractShadowHintFromProfile(
     platform,
     externalUid,
     shadowDid: profile.did,
-    displayName: profile.displayName || profile.handle,
+    displayName: profile.displayName || profile.handle || '',
   }
 }
 

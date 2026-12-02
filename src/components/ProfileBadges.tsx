@@ -5,6 +5,11 @@ import {useProfileShadow} from '#/state/cache/profile-shadow'
 import {atoms as a, useAlf, type ViewStyleProp} from '#/alf'
 import {useNativeFontScale} from '#/alf/util/dimensions'
 import {BotBadge, BotBadgeButton, isBotAccount} from '#/components/BotBadge'
+import {
+  isExternalMirrorAccount,
+  MirrorBadge,
+  MirrorBadgeButton,
+} from '#/components/MirrorBadge'
 import {useSimpleVerificationState} from '#/components/verification'
 import {VerificationCheck} from '#/components/verification/VerificationCheck'
 import {VerificationCheckButton} from '#/components/verification/VerificationCheckButton'
@@ -27,6 +32,14 @@ const botIconSizes: Record<Size, number> = {
   md: 15,
   lg: 19,
   xl: 23,
+} as const
+
+const mirrorIconSizes: Record<Size, number> = {
+  xs: 10,
+  sm: 11,
+  md: 13,
+  lg: 16,
+  xl: 19,
 } as const
 
 const betaIconSizes: Record<Size, number> = {
@@ -78,6 +91,7 @@ export function ProfileBadges({
     verification.showBadge,
     useIsBetaBadgeVisible(profile),
     isBotAccount(shadowed),
+    isExternalMirrorAccount(shadowed),
   ]
   const badgeCount = badgeVisibility.filter(Boolean).length
   const nativeScaleMultiplier = useNativeFontScale()
@@ -96,6 +110,7 @@ export function ProfileBadges({
 
   const verificationIconWidth = verificationIconSizes[size] * scaleMultiplier
   const botIconWidth = botIconSizes[size] * scaleMultiplier
+  const mirrorIconWidth = mirrorIconSizes[size] * scaleMultiplier
   const betaIconWidth = betaIconSizes[size] * scaleMultiplier
   const betaBadgeScaledPadding = betaBadgePadding[size] * scaleMultiplier
 
@@ -146,6 +161,11 @@ export function ProfileBadges({
             width={botIconWidth}
             hitSlop={hitSlops[2]}
           />
+          <MirrorBadgeButton
+            profile={shadowed}
+            width={mirrorIconWidth}
+            hitSlop={hitSlops[3]}
+          />
         </>
       ) : (
         <>
@@ -161,6 +181,7 @@ export function ProfileBadges({
             padding={betaBadgeScaledPadding}
           />
           <BotBadge profile={shadowed} width={botIconWidth} />
+          <MirrorBadge profile={shadowed} width={mirrorIconWidth} />
         </>
       )}
     </View>
