@@ -47,8 +47,37 @@ function cidFromBlobPath(pathname: string): string | undefined {
 }
 
 /**
+ * Strictly whitelisted external image hosts permitted as a temporary fallback
+ * when upstream CDN rate-limiting prevents `campus-sync` from localizing blobs.
+ */
+const ALLOWED_FALLBACK_IMAGE_HOSTS = new Set(['img.xiaoyuancat.com'])
+
+function resolveFallbackExternalImageUrl(raw: string): string | undefined {
+  if (raw.includes('?') || raw.includes('#')) return undefined
+  if (!raw.startsWith('https://')) return undefined
+  try {
+    const url = new URL(raw)
+    if (url.protocol !== 'https:') return undefined
+    if (url.username || url.password || url.port) return undefined
+    if (!ALLOWED_FALLBACK_IMAGE_HOSTS.has(url.hostname.toLowerCase())) {
+      return undefined
+    }
+    if (url.search || url.hash) return undefined
+    const rawPath = raw.slice('https://'.length).replace(/^[^/]*/, '')
+    if (!rawPath || rawPath === '/' || /\s/.test(rawPath)) return undefined
+    const segments = rawPath.slice(1).split('/')
+    if (segments.some(seg => !seg || seg === '.' || seg === '..')) {
+      return undefined
+    }
+    return `https://${url.hostname.toLowerCase()}${rawPath}`
+  } catch {
+    return undefined
+  }
+}
+
+/**
  * Returns the canonical local blob URL for a CID, `cid:<cid>`, or same-origin
- * `/blobs/<cid>` reference. External URLs resolve to undefined.
+ * `/blobs/<cid>` reference, or a strictly whitelisted external fallback image URL.
  */
 export function resolveLocalAssetUrl(
   value: string | null | undefined,
@@ -86,13 +115,13 @@ export function resolveLocalAssetUrl(
     const url = new URL(raw)
     if (isAllowedBlobOrigin(url.origin) && !url.search && !url.hash) {
       const cid = cidFromBlobPath(url.pathname)
-      return cid ? `${url.origin}/blobs/${cid}` : undefined
+      if (cid) return `${url.origin}/blobs/${cid}`
     }
   } catch {
     // invalid URL, fall through
   }
 
-  return undefined
+  return resolveFallbackExternalImageUrl(raw)
 }
 
 /**

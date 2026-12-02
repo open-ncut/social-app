@@ -13,12 +13,20 @@ describe('localAsset', () => {
     'blob:http://localhost:8081/1234',
     'data:image/jpeg;base64,AAAA',
     'data:video/mp4;base64,AAAA',
+    'https://img.xiaoyuancat.com/image/24420586-8654-447e-8c21-385c8939b00c.jpg',
   ])('accepts local asset %s', value => {
     expect(isLocalAssetUrl(value)).toBe(true)
   })
 
   it.each([
     'https://example.com/photo.jpg',
+    'https://file.dolacc.com/avatar.jpg',
+    'http://img.xiaoyuancat.com/image/photo.jpg',
+    'https://evil.img.xiaoyuancat.com/image/photo.jpg',
+    'https://img.xiaoyuancat.com:8443/image/photo.jpg',
+    'https://user@img.xiaoyuancat.com/image/photo.jpg',
+    'https://img.xiaoyuancat.com/image/photo.jpg?token=1',
+    'https://img.xiaoyuancat.com/image/../secret.jpg',
     'http://localhost:3001/blobs/' + CID,
     'https://cdn.bsky.app/img/avatar/plain/did/x',
     'https://cardyb.bsky.app/v1/favicon?url=https%3A%2F%2Fexample.com',
