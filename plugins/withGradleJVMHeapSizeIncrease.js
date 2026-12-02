@@ -24,11 +24,20 @@ function setGradlePropertiesValue(config, key, value) {
 }
 
 module.exports = function withGradleJVMHeapSizeIncrease(config) {
-  config = setGradlePropertiesValue(
-    config,
-    'org.gradle.jvmargs',
-    '-Xmx4096m -XX:MaxMetaspaceSize=1024m', //Set data of your choice
-  )
+  // React Native and Hermes are built from source on Android. Keep the daemon
+  // heap large enough for that, and turn on parallel execution and the build
+  // cache for builds started outside `expo run:android` (Android Studio,
+  // `./gradlew`) too. The CLI already passes `--build-cache` and
+  // `--configure-on-demand`.
+  const properties = {
+    'org.gradle.jvmargs': '-Xmx4096m -XX:MaxMetaspaceSize=1024m',
+    'org.gradle.parallel': 'true',
+    'org.gradle.caching': 'true',
+  }
+
+  for (const [key, value] of Object.entries(properties)) {
+    config = setGradlePropertiesValue(config, key, value)
+  }
 
   return config
 }

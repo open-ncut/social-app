@@ -88,6 +88,7 @@ After you do `pnpm ios` and `pnpm android` once, you can later just run `pnpm we
 
 - Copy the `.env.example` to `.env` and fill in any necessary tokens. (The Sentry token is NOT required; see instructions below if you want to enable Sentry.)
 - To run on the device, add `--device` to the command (e.g. `pnpm android --device`). To build in production mode (slower build, faster app), also add `--variant release` on Android or `--configuration Release` on iOS.
+- Android rebuilds: debug/debugOptimized builds only compile the connected device's ABI. Keep the generated `android/` directory and use `pnpm prebuild:incremental` (adds `--no-clean`) when re-applying config, so `android/app/build` and `.cxx` survive. Local runs reuse an APK from `.expo/build-cache` when the native fingerprint is unchanged; set `OPEN_CAMPUS_REMOTE_BUILD_CACHE=1` to use the EAS cache instead. Installing `ccache` speeds up C++ recompiles automatically.
 - If you want to use Expo EAS on your own builds without ejecting from Expo, make sure to change the `owner` and `extra.eas.projectId` properties. If you do not have an Expo account, you may remove these properties.
 - `pnpm exec react-native info` Checks what has been installed.
 - If the Android simulator frequently hangs or is very sluggish, [bump its memory limit](https://stackoverflow.com/a/40068396)
