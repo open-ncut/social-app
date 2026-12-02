@@ -188,13 +188,21 @@ export const CAMPUS_ALL_FEED_URI =
   `at://${OPEN_CAMPUS_DID}/app.bsky.feed.generator/all` as const
 export const CAMPUS_WALL_FEED_URI =
   `at://${OPEN_CAMPUS_DID}/app.bsky.feed.generator/campus-wall` as const
-export const VIDEO_FEED_URI =
+export const LOCAL_FEED_URI =
   `at://${OPEN_CAMPUS_DID}/app.bsky.feed.generator/local` as const
+/**
+ * The local feed is the only source of campus videos, so Discover and Explore
+ * use it for their video cards. It also contains text and image posts, though,
+ * so it must not be treated as a video-only feed.
+ */
+export const VIDEO_FEED_URI = LOCAL_FEED_URI
 export const STAGING_VIDEO_FEED_URI = VIDEO_FEED_URI
-export const VIDEO_FEED_URIS: string[] = [
-  VIDEO_FEED_URI,
-  STAGING_VIDEO_FEED_URI,
-]
+/**
+ * Feeds rendered with the native video grid. That layout keeps only posts with
+ * a video embed, so it is reserved for feeds that contain nothing else. Open
+ * Campus has no such feed today.
+ */
+export const VIDEO_FEED_URIS: string[] = []
 export const DISCOVER_SAVED_FEED = {
   type: 'feed',
   value: DISCOVER_FEED_URI,
