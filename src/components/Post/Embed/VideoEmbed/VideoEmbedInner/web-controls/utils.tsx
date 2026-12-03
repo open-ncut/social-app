@@ -4,7 +4,23 @@ import {logger} from '#/logger'
 import {useVideoVolumeState} from '#/components/Post/Embed/VideoEmbed/VideoVolumeContext'
 import {IS_WEB_SAFARI} from '#/env'
 
-export function useVideoElement(ref: RefObject<HTMLVideoElement | null>) {
+function isIgnoredPlayError(err: unknown): boolean {
+  if (typeof err !== 'object' || err === null) return false
+  const name = 'name' in err && typeof err.name === 'string' ? err.name : ''
+  const message =
+    'message' in err && typeof err.message === 'string' ? err.message : ''
+  return (
+    name === 'AbortError' ||
+    name === 'NotAllowedError' ||
+    message.includes(`The request is not allowed by the user agent`) ||
+    message.includes(`The play() request was interrupted by a call to pause()`)
+  )
+}
+
+export function useVideoElement(
+  ref: RefObject<HTMLVideoElement | null>,
+  {progressive = false}: {progressive?: boolean} = {},
+) {
   const [playing, setPlaying] = useState(false)
   const [muted, setMuted] = useState(true)
   const [currentTime, setCurrentTime] = useState(0)
@@ -78,15 +94,8 @@ export function useVideoElement(ref: RefObject<HTMLVideoElement | null>) {
       if (playWhenReadyRef.current) {
         try {
           await ref.current.play()
-        } catch (e: any) {
-          if (
-            !e.message?.includes(
-              `The request is not allowed by the user agent`,
-            ) &&
-            !e.message?.includes(
-              `The play() request was interrupted by a call to pause()`,
-            )
-          ) {
+        } catch (e: unknown) {
+          if (!isIgnoredPlayError(e)) {
             throw e
           }
         }
@@ -177,24 +186,22 @@ export function useVideoElement(ref: RefObject<HTMLVideoElement | null>) {
       ref.current.currentTime = 0
     }
 
-    if (ref.current.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) {
+    if (
+      !progressive &&
+      ref.current.readyState < HTMLMediaElement.HAVE_FUTURE_DATA
+    ) {
       playWhenReadyRef.current = true
     } else {
       const promise = ref.current.play()
       if (promise !== undefined) {
-        promise.catch((err: any) => {
-          if (
-            // ignore this common error. it's fine
-            !err.message?.includes(
-              `The play() request was interrupted by a call to pause()`,
-            )
-          ) {
+        promise.catch((err: unknown) => {
+          if (!isIgnoredPlayError(err)) {
             logger.warn('Error playing video:', {message: err})
           }
         })
       }
     }
-  }, [ref])
+  }, [ref, progressive])
 
   const pause = useCallback(() => {
     if (!ref.current) return

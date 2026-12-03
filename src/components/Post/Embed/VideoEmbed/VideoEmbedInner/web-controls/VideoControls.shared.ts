@@ -3,6 +3,7 @@ import type Hls from 'hls.js'
 export type ControlsProps = {
   videoRef: React.RefObject<HTMLVideoElement | null>
   hlsRef: React.RefObject<Hls | undefined | null>
+  progressive?: boolean
   active: boolean
   setActive: () => void
   focused: boolean

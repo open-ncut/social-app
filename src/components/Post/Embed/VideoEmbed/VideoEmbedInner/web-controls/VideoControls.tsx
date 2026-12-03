@@ -39,6 +39,7 @@ import {VolumeControl} from './VolumeControl'
 export function Controls({
   videoRef,
   hlsRef,
+  progressive = false,
   active,
   setActive,
   focused,
@@ -63,7 +64,7 @@ export function Controls({
     buffering,
     error,
     canPlay,
-  } = useVideoElement(videoRef)
+  } = useVideoElement(videoRef, {progressive})
   const t = useTheme()
   const {_} = useLingui()
   const subtitlesEnabled = useSubtitlesEnabled()
@@ -162,11 +163,11 @@ export function Controls({
   const onPressEmptySpace = useCallback(() => {
     if (!focused) {
       drawFocus()
-      if (autoplayDisabled) play()
+      if (autoplayDisabled || !playing) play()
     } else {
       togglePlayPause()
     }
-  }, [togglePlayPause, drawFocus, focused, autoplayDisabled, play])
+  }, [togglePlayPause, drawFocus, focused, autoplayDisabled, playing, play])
 
   const onPressPlayPause = useCallback(() => {
     drawFocus()

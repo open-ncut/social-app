@@ -104,7 +104,7 @@ export function VideoEmbedInnerWeb({
             height={embed.aspectRatio?.height ?? 360}
             style={{width: '100%', height: '100%', objectFit: 'contain'}}
             playsInline
-            preload="none"
+            preload={progressive ? 'metadata' : 'none'}
             muted={embed.presentation === 'gif' || !focused}
             aria-labelledby={embed.alt ? figId : undefined}
             onTimeUpdate={e => {
@@ -163,6 +163,7 @@ export function VideoEmbedInnerWeb({
         <Controls
           videoRef={videoRef}
           hlsRef={hlsRef}
+          progressive={progressive}
           active={active}
           setActive={setActive}
           focused={focused}
