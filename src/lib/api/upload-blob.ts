@@ -54,6 +54,13 @@ async function uploadBlobResult(
      * brand here.
      */
     encoding: encoding as EncodingString | undefined,
+    /*
+     * A weak or interrupted mobile uplink can leave the request body undelivered
+     * until the edge's 60s body timeout kills it. Without a retry the composer
+     * looks stuck forever and the user has to tap Post again. The body is a
+     * Blob, which lex-client can re-read, so a fresh attempt is safe.
+     */
+    maxRetries: 2,
   })
   return {blob: res.body.blob}
 }
