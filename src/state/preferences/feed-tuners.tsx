@@ -1,6 +1,7 @@
 import {useMemo} from 'react'
 
 import {FeedTuner} from '#/lib/api/feed-manip'
+import {OPEN_CAMPUS_CLOSED} from '#/env'
 import {type FeedDescriptor} from '../queries/post-feed'
 import {usePreferencesQuery} from '../queries/preferences'
 import {useSession} from '../session'
@@ -22,6 +23,9 @@ export function useFeedTuners(feedDesc: FeedDescriptor) {
       }
     }
     if (feedDesc.startsWith('feedgen')) {
+      if (OPEN_CAMPUS_CLOSED) {
+        return [FeedTuner.removeMutedThreads]
+      }
       return [
         FeedTuner.preferredLangOnly(langPrefs.contentLanguages),
         FeedTuner.removeMutedThreads,

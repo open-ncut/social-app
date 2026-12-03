@@ -21,6 +21,7 @@ import {PlusLarge_Stroke2_Corner0_Rounded as PlusIcon} from '#/components/icons/
 import * as Layout from '#/components/Layout'
 import * as Select from '#/components/Select'
 import {Text} from '#/components/Typography'
+import {OPEN_CAMPUS_CLOSED} from '#/env'
 import * as SettingsList from './components/SettingsList'
 
 const DEDUPED_LANGUAGES = LANGUAGES.filter(
@@ -171,82 +172,90 @@ export function LanguageSettingsScreen({}: Props) {
               </Select.Root>
             </View>
           </SettingsList.Group>
-          <SettingsList.Divider />
-          <SettingsList.Group iconInset={false}>
-            <SettingsList.ItemText>
-              <Trans>Content languages</Trans>
-            </SettingsList.ItemText>
-            <View style={[a.gap_md]}>
-              <Text style={[a.leading_snug]}>
-                <Trans>
-                  Select which languages you want your subscribed feeds to
-                  include. If none are selected, all languages will be shown.
-                </Trans>
-              </Text>
+          {!OPEN_CAMPUS_CLOSED && (
+            <>
+              <SettingsList.Divider />
+              <SettingsList.Group iconInset={false}>
+                <SettingsList.ItemText>
+                  <Trans>Content languages</Trans>
+                </SettingsList.ItemText>
+                <View style={[a.gap_md]}>
+                  <Text style={[a.leading_snug]}>
+                    <Trans>
+                      Select which languages you want your subscribed feeds to
+                      include. If none are selected, all languages will be
+                      shown.
+                    </Trans>
+                  </Text>
 
-              {contentLanguages.length === 0 && (
-                <Admonition type="info">
-                  <Trans>All languages will be shown in your feeds.</Trans>
-                </Admonition>
-              )}
+                  {contentLanguages.length === 0 && (
+                    <Admonition type="info">
+                      <Trans>All languages will be shown in your feeds.</Trans>
+                    </Admonition>
+                  )}
 
-              <View style={[a.w_full, web({maxWidth: 400})]}>
-                <Toggle.Group
-                  label={_(msg`Select content languages`)}
-                  values={contentLanguages}
-                  onChange={setContentLanguages}>
-                  <Toggle.PanelGroup>
-                    {possibleLanguages.map((language, index) => {
-                      const name = languageName(language, langPrefs.appLanguage)
-                      return (
-                        <Toggle.Item
-                          key={language.code2}
-                          name={language.code2}
-                          label={name}>
-                          {({selected}) => (
-                            <Toggle.Panel
-                              active={selected}
-                              adjacent={index === 0 ? 'trailing' : 'both'}>
-                              <Toggle.Checkbox />
-                              <Toggle.PanelText>{name}</Toggle.PanelText>
-                            </Toggle.Panel>
-                          )}
-                        </Toggle.Item>
-                      )
-                    })}
-                    <Button
-                      label={_(msg`Add more languages…`)}
-                      onPress={contentLanguagePrefsControl.open}>
-                      <Toggle.Panel adjacent="leading">
-                        <Toggle.PanelIcon icon={PlusIcon} />
-                        <Toggle.PanelText>
-                          <Trans>Add more languages…</Trans>
-                        </Toggle.PanelText>
-                      </Toggle.Panel>
-                    </Button>
-                  </Toggle.PanelGroup>
-                </Toggle.Group>
-              </View>
+                  <View style={[a.w_full, web({maxWidth: 400})]}>
+                    <Toggle.Group
+                      label={_(msg`Select content languages`)}
+                      values={contentLanguages}
+                      onChange={setContentLanguages}>
+                      <Toggle.PanelGroup>
+                        {possibleLanguages.map((language, index) => {
+                          const name = languageName(
+                            language,
+                            langPrefs.appLanguage,
+                          )
+                          return (
+                            <Toggle.Item
+                              key={language.code2}
+                              name={language.code2}
+                              label={name}>
+                              {({selected}) => (
+                                <Toggle.Panel
+                                  active={selected}
+                                  adjacent={index === 0 ? 'trailing' : 'both'}>
+                                  <Toggle.Checkbox />
+                                  <Toggle.PanelText>{name}</Toggle.PanelText>
+                                </Toggle.Panel>
+                              )}
+                            </Toggle.Item>
+                          )
+                        })}
+                        <Button
+                          label={_(msg`Add more languages…`)}
+                          onPress={contentLanguagePrefsControl.open}>
+                          <Toggle.Panel adjacent="leading">
+                            <Toggle.PanelIcon icon={PlusIcon} />
+                            <Toggle.PanelText>
+                              <Trans>Add more languages…</Trans>
+                            </Toggle.PanelText>
+                          </Toggle.Panel>
+                        </Button>
+                      </Toggle.PanelGroup>
+                    </Toggle.Group>
+                  </View>
 
-              <LanguageSelectDialog
-                control={contentLanguagePrefsControl}
-                titleText={<Trans>Select content languages</Trans>}
-                subtitleText={
-                  <Trans>
-                    If none are selected, all languages will be shown in your
-                    feeds.
-                  </Trans>
-                }
-                currentLanguages={contentLanguages}
-                onSelectLanguages={languages => {
-                  setContentLanguages(languages)
-                  setRecentLanguages(recent => [
-                    ...new Set([...recent, ...languages]),
-                  ])
-                }}
-              />
-            </View>
-          </SettingsList.Group>
+                  <LanguageSelectDialog
+                    control={contentLanguagePrefsControl}
+                    titleText={<Trans>Select content languages</Trans>}
+                    subtitleText={
+                      <Trans>
+                        If none are selected, all languages will be shown in
+                        your feeds.
+                      </Trans>
+                    }
+                    currentLanguages={contentLanguages}
+                    onSelectLanguages={languages => {
+                      setContentLanguages(languages)
+                      setRecentLanguages(recent => [
+                        ...new Set([...recent, ...languages]),
+                      ])
+                    }}
+                  />
+                </View>
+              </SettingsList.Group>
+            </>
+          )}
         </SettingsList.Container>
       </Layout.Content>
     </Layout.Screen>
