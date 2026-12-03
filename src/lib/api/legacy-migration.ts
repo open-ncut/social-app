@@ -162,6 +162,33 @@ function normalizeBaseUrl(serviceUrl?: string): string {
   return raw.replace(/\/+$/, '')
 }
 
+/**
+ * Error raised by the legacy migration XRPC calls. `code` mirrors the ATProto
+ * error name from the response envelope when the server provides one.
+ */
+export class LegacyMigrationError extends Error {
+  code?: string
+
+  constructor(message: string, code?: string) {
+    super(message)
+    this.name = 'LegacyMigrationError'
+    this.code = code
+  }
+}
+
+/**
+ * campus-sync records the challenge comment asynchronously, so a verification
+ * attempt can legitimately arrive before the proof does. Callers should poll
+ * again instead of surfacing this as a failure.
+ */
+export function isVerificationPendingError(error: unknown): boolean {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    (error as {code?: unknown}).code === 'VerificationPending'
+  )
+}
+
 async function xrpcFetch<T>(
   baseUrl: string,
   path: string,
@@ -197,7 +224,11 @@ async function xrpcFetch<T>(
       typeof parsed.message === 'string' && parsed.message.trim()
         ? parsed.message
         : `请求失败 (${res.status})`
-    throw new Error(msg)
+    const code =
+      typeof parsed.error === 'string' && parsed.error.trim()
+        ? parsed.error
+        : undefined
+    throw new LegacyMigrationError(msg, code)
   }
   return parsed as unknown as T
 }

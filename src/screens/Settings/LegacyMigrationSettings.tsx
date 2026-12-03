@@ -7,6 +7,7 @@ import {
   type ChallengeResponse,
   createMigrationChallenge,
   formatSuggestedPostLabel,
+  isVerificationPendingError,
   type LegacyBinding,
   type LegacyPlatform,
   listLegacyBindings,
@@ -19,6 +20,7 @@ import {
   syncModeLabel,
   updateLegacySyncMode,
   verifyAndApplyMigration,
+  type VerifyAndApplyResult,
 } from '#/lib/api/legacy-migration'
 import {OPEN_CAMPUS_SERVICE} from '#/lib/constants'
 import {type CommonNavigatorParams} from '#/lib/routes/types'
@@ -41,6 +43,7 @@ import {Loader} from '#/components/Loader'
 import * as Select from '#/components/Select'
 import * as Toast from '#/components/Toast'
 import {Text} from '#/components/Typography'
+import {IS_WEB} from '#/env'
 import {CopyButton} from './components/CopyButton'
 import * as StepAccordion from './components/StepAccordion'
 
@@ -56,6 +59,63 @@ const STEP_INDEX: Record<MigrationStep, number> = {
   account: 0,
   action: 1,
   verify: 2,
+}
+
+/**
+ * campus-sync confirms the challenge comment asynchronously. Keep retrying for
+ * this long before surfacing the "not synced yet" response as a real error.
+ */
+const VERIFICATION_POLL_TIMEOUT_MS = 30_000
+const VERIFICATION_POLL_INTERVAL_MS = 2_000
+
+function sleep(ms: number) {
+  return new Promise<void>(resolve => {
+    setTimeout(resolve, ms)
+  })
+}
+
+const VERIFY_DRAFT_PREFIX = 'legacy-migration:verify:'
+
+type VerifyDraft = {
+  challenge: ChallengeResponse
+  selectedPostId: string
+  selectedShadow: ShadowCandidate | null
+  action: MigrationAction
+}
+
+function verifyDraftKey(did: string) {
+  return `${VERIFY_DRAFT_PREFIX}${did}`
+}
+
+function readVerifyDraft(did?: string): VerifyDraft | null {
+  if (!IS_WEB || !did) return null
+  try {
+    const raw = sessionStorage.getItem(verifyDraftKey(did))
+    if (!raw) return null
+    const draft = JSON.parse(raw) as VerifyDraft
+    if (!draft.challenge?.challengeId || !draft.challenge.expiresAt) {
+      sessionStorage.removeItem(verifyDraftKey(did))
+      return null
+    }
+    if (new Date(draft.challenge.expiresAt).getTime() <= Date.now()) {
+      sessionStorage.removeItem(verifyDraftKey(did))
+      return null
+    }
+    return draft
+  } catch {
+    return null
+  }
+}
+
+function writeVerifyDraft(did: string | undefined, draft: VerifyDraft | null) {
+  if (!IS_WEB || !did) return
+  try {
+    if (draft) {
+      sessionStorage.setItem(verifyDraftKey(did), JSON.stringify(draft))
+    } else {
+      sessionStorage.removeItem(verifyDraftKey(did))
+    }
+  } catch {}
 }
 
 function actionLabel(action: MigrationAction): string {
@@ -101,6 +161,9 @@ export function LegacyMigrationSettingsScreen({route, navigation}: Props) {
   const [shadowLoadError, setShadowLoadError] = useState<string | null>(null)
   const searchSeqRef = useRef(0)
   const handledInitialRouteRef = useRef(false)
+  const draftHydratedRef = useRef(false)
+  const draftSaveReadyRef = useRef(false)
+  const restoredDraftRef = useRef<VerifyDraft | null>(null)
 
   // 3-step sequential flow
   const [activeStep, setActiveStep] = useState<MigrationStep>('account')
@@ -122,6 +185,7 @@ export function LegacyMigrationSettingsScreen({route, navigation}: Props) {
   const [newEmail, setNewEmail] = useState('')
   const [newDisplayName, setNewDisplayName] = useState('')
   const [verifying, setVerifying] = useState(false)
+  const [waitingForSync, setWaitingForSync] = useState(false)
   const [verifyError, setVerifyError] = useState<string | null>(null)
   const [errorField, setErrorField] = useState<'none' | 'handle' | 'password'>(
     'none',
@@ -150,15 +214,12 @@ export function LegacyMigrationSettingsScreen({route, navigation}: Props) {
   }, [refreshBindings])
 
   useEffect(() => {
+    if (restoredDraftRef.current) return
     setAction(hasSession ? 'claim_merge' : 'claim_upgrade')
   }, [hasSession])
 
   const fetchShadowList = useCallback(
-    async (
-      qText: string,
-      filter: PlatformFilter,
-      autoSelectUid?: string,
-    ) => {
+    async (qText: string, filter: PlatformFilter, autoSelectUid?: string) => {
       const seq = ++searchSeqRef.current
       setSearching(true)
       setShadowLoadError(null)
@@ -236,6 +297,52 @@ export function LegacyMigrationSettingsScreen({route, navigation}: Props) {
     return postOptions[0]?.value ?? ''
   }, [postOptions, selectedPostId])
 
+  // A browser tab may reload while the user switches to the campus app to post
+  // the verification comment. Restore the pending challenge so they do not have
+  // to generate a new code and comment again.
+  useEffect(() => {
+    if (draftHydratedRef.current) return
+    if (!currentAccount?.did) return
+    draftHydratedRef.current = true
+    const draft = readVerifyDraft(currentAccount.did)
+    if (!draft) return
+    restoredDraftRef.current = draft
+    setChallenge(draft.challenge)
+    setSelectedShadow(draft.selectedShadow)
+    setSelectedPostId(draft.selectedPostId)
+    setAction(draft.action)
+    setActiveStep('verify')
+    Toast.show('已恢复上次的验证口令', {type: 'info'})
+  }, [currentAccount?.did])
+
+  useEffect(() => {
+    // Skip the first run so the restore effect above can read the draft before
+    // an empty challenge clears it.
+    if (!draftSaveReadyRef.current) {
+      draftSaveReadyRef.current = true
+      return
+    }
+    const did = currentAccount?.did
+    if (!did) return
+    if (!challenge || activeStep !== 'verify') {
+      writeVerifyDraft(did, null)
+      return
+    }
+    writeVerifyDraft(did, {
+      challenge,
+      selectedPostId: effectivePostId,
+      selectedShadow,
+      action,
+    })
+  }, [
+    currentAccount?.did,
+    challenge,
+    activeStep,
+    effectivePostId,
+    selectedShadow,
+    action,
+  ])
+
   const clearVerifyStepState = useCallback(
     (shadow?: ShadowCandidate | null) => {
       setChallenge(null)
@@ -245,6 +352,7 @@ export function LegacyMigrationSettingsScreen({route, navigation}: Props) {
       setNewEmail('')
       setNewDisplayName('')
       setVerifyError(null)
+      setWaitingForSync(false)
       setErrorField('none')
     },
     [],
@@ -334,20 +442,40 @@ export function LegacyMigrationSettingsScreen({route, navigation}: Props) {
 
     setVerifying(true)
     setVerifyError(null)
+    setWaitingForSync(false)
     setErrorField('none')
     try {
-      const res = await verifyAndApplyMigration(serviceUrl, accessJwt, {
-        challengeId: challenge.challengeId,
-        postId: effectivePostId,
-        handle: needsCredentials ? newHandle.trim() : undefined,
-        password: needsCredentials ? newPassword : undefined,
-        email:
-          needsCredentials && newEmail.trim() ? newEmail.trim() : undefined,
-        displayName:
-          needsCredentials && newDisplayName.trim()
-            ? newDisplayName.trim()
-            : undefined,
-      })
+      const startedAt = Date.now()
+      let res: VerifyAndApplyResult
+      for (;;) {
+        try {
+          res = await verifyAndApplyMigration(serviceUrl, accessJwt, {
+            challengeId: challenge.challengeId,
+            postId: effectivePostId,
+            handle: needsCredentials ? newHandle.trim() : undefined,
+            password: needsCredentials ? newPassword : undefined,
+            email:
+              needsCredentials && newEmail.trim() ? newEmail.trim() : undefined,
+            displayName:
+              needsCredentials && newDisplayName.trim()
+                ? newDisplayName.trim()
+                : undefined,
+          })
+          break
+        } catch (err) {
+          if (!isVerificationPendingError(err)) throw err
+          const elapsed = Date.now() - startedAt
+          if (elapsed >= VERIFICATION_POLL_TIMEOUT_MS) throw err
+          setWaitingForSync(true)
+          await sleep(
+            Math.min(
+              VERIFICATION_POLL_INTERVAL_MS,
+              VERIFICATION_POLL_TIMEOUT_MS - elapsed,
+            ),
+          )
+        }
+      }
+      setWaitingForSync(false)
 
       if (res.action === 'claim_merge') {
         const moved = res.postsMoved ?? 0
@@ -415,6 +543,7 @@ export function LegacyMigrationSettingsScreen({route, navigation}: Props) {
     } catch (err) {
       setVerifyError(cleanError(err) || '验证失败，请重试')
     } finally {
+      setWaitingForSync(false)
       setVerifying(false)
     }
   }
@@ -446,6 +575,12 @@ export function LegacyMigrationSettingsScreen({route, navigation}: Props) {
   const needsCredentials =
     action === 'claim_upgrade' || action === 'claim_separate'
 
+  const verifyButtonLabel = waitingForSync
+    ? '等待同步确认…'
+    : action === 'opt_out'
+      ? '验证并下架'
+      : '验证并完成'
+
   return (
     <Layout.Screen>
       <Layout.Header.Outer>
@@ -459,7 +594,8 @@ export function LegacyMigrationSettingsScreen({route, navigation}: Props) {
       <Layout.Content>
         <SettingsList.Container>
           <View style={[a.px_xl, a.pb_md]}>
-            <Text style={[a.text_md, a.leading_snug, t.atoms.text_contrast_medium]}>
+            <Text
+              style={[a.text_md, a.leading_snug, t.atoms.text_contrast_medium]}>
               {hasSession
                 ? '关联你在哆啦校圈或校园喵的账号，合并历史帖文或管理同步设置。'
                 : '认领你在哆啦校圈或校园喵的账号，或申请下架已同步的内容。'}
@@ -479,8 +615,7 @@ export function LegacyMigrationSettingsScreen({route, navigation}: Props) {
                       <Loader size="sm" />
                     </View>
                   ) : bindings.length === 0 ? (
-                    <Text
-                      style={[a.text_sm, t.atoms.text_contrast_medium]}>
+                    <Text style={[a.text_sm, t.atoms.text_contrast_medium]}>
                       暂未关联其他平台账号。
                     </Text>
                   ) : (
@@ -504,7 +639,10 @@ export function LegacyMigrationSettingsScreen({route, navigation}: Props) {
                               a.p_md,
                               a.gap_sm,
                               t.atoms.bg,
-                              idx > 0 && [a.border_t, t.atoms.border_contrast_low],
+                              idx > 0 && [
+                                a.border_t,
+                                t.atoms.border_contrast_low,
+                              ],
                             ]}>
                             <View
                               style={[
@@ -932,8 +1070,7 @@ export function LegacyMigrationSettingsScreen({route, navigation}: Props) {
                         <View style={[a.gap_sm, a.pt_xs]}>
                           <View>
                             <TextField.LabelText>用户名</TextField.LabelText>
-                            <TextField.Root
-                              isInvalid={errorField === 'handle'}>
+                            <TextField.Root isInvalid={errorField === 'handle'}>
                               <TextField.Input
                                 label="用户名"
                                 placeholder="例如：alice"
@@ -1001,22 +1138,26 @@ export function LegacyMigrationSettingsScreen({route, navigation}: Props) {
                         </View>
                       )}
 
+                      {waitingForSync && !verifyError && (
+                        <Admonition type="info">
+                          {
+                            '请求已提交，正在等待 campus-sync 同步确认（最多 30 秒）…'
+                          }
+                        </Admonition>
+                      )}
+
                       {verifyError && (
                         <Admonition type="error">{verifyError}</Admonition>
                       )}
 
                       <Button
-                        label={
-                          action === 'opt_out' ? '验证并下架' : '验证并完成'
-                        }
+                        label={verifyButtonLabel}
                         color={action === 'opt_out' ? 'negative' : 'primary'}
                         size="large"
                         disabled={verifying || !effectivePostId}
                         onPress={() => void handleVerifyAndApply()}>
                         {verifying && <ButtonIcon icon={Loader} />}
-                        <ButtonText>
-                          {action === 'opt_out' ? '验证并下架' : '验证并完成'}
-                        </ButtonText>
+                        <ButtonText>{verifyButtonLabel}</ButtonText>
                       </Button>
                     </View>
                   )}
