@@ -504,6 +504,7 @@ module.exports = function (_config) {
               buildReactNativeFromSource: true,
               enableMinifyInReleaseBuilds: true,
               buildArchs: ANDROID_BUILD_ARCHS,
+              usePrecompiledHeaders: true,
             },
           },
         ],
