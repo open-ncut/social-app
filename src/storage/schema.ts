@@ -97,6 +97,12 @@ export type Account = {
   lastSelectedHomeFeed?: string
 
   /**
+   * One-time marker for the home feed default migration that moves Following to
+   * the front and stops remembering the old Discover landing tab.
+   */
+  homeFeedDefaultMigrated?: boolean
+
+  /**
    * Recently selected GIFs in the GIF picker. Most recent first, capped at 20.
    */
   recentGifs?: Gif[]
