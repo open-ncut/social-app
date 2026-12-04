@@ -22,6 +22,14 @@ jest.mock('#/state/preferences/feed-tuners', () => ({
 jest.mock('#/state/preferences/moderation-opts', () => ({
   useModerationOpts: () => mockModerationOpts,
 }))
+let mockContentFilterPref: {hideUnfollowedSynced: boolean} | undefined
+let mockContentFilterLoading = false
+jest.mock('#/state/queries/content-filters', () => ({
+  useContentFilterPrefQuery: () => ({
+    data: mockContentFilterPref,
+    isLoading: mockContentFilterLoading,
+  }),
+}))
 jest.mock('#/state/queries/preferences', () => ({
   usePreferencesQuery: () => ({data: mockPreferences}),
 }))
@@ -130,6 +138,8 @@ beforeEach(() => {
   jest.clearAllMocks()
   jest.spyOn(Math, 'random').mockReturnValue(0)
   staleFeeds = []
+  mockContentFilterPref = {hideUnfollowedSynced: false}
+  mockContentFilterLoading = false
   mockPreferences = {
     feedViewPrefs: {lab_mergeFeedEnabled: true},
     savedFeeds: FEEDS.map(value => ({type: 'feed', value})),
@@ -196,5 +206,43 @@ describe('useSavedFeedSamples', () => {
     expect(renderSamples(1).hook.result.current).toBeUndefined()
 
     expect(mockClient.call).not.toHaveBeenCalled()
+  })
+
+  it('waits for content filter preferences to load and filters unfollowed synced samples', async () => {
+    mockContentFilterPref = undefined
+    mockContentFilterLoading = true
+    mockClient.call.mockImplementation(
+      (_method: unknown, params: {feed: string; cursor?: string}) => {
+        const page = params.cursor ? Number(params.cursor) + 1 : 1
+        const indexedAt = new Date().toISOString()
+        const synced = feedItem(`${nameOf(params.feed)}-${page}-0`, indexedAt)
+        synced.post.labels = [
+          {
+            src: 'did:plc:labeler',
+            uri: synced.post.uri,
+            val: 'synced',
+            cts: indexedAt,
+          },
+        ]
+        const normal = feedItem(`${nameOf(params.feed)}-${page}-1`, indexedAt)
+        return {
+          cursor: page < 3 ? String(page) : undefined,
+          feed: [synced, normal],
+        }
+      },
+    )
+
+    const {hook} = renderSamples(1)
+    expect(mockClient.call).not.toHaveBeenCalled()
+    expect(hook.result.current).toBeUndefined()
+
+    mockContentFilterPref = {hideUnfollowedSynced: true}
+    mockContentFilterLoading = false
+    hook.rerender({pages: followingPages(1)})
+
+    await waitFor(() => expect(hook.result.current).toHaveLength(2))
+    expect(
+      hook.result.current?.[0].map(sample => nameOf(sample.feedPostUri)),
+    ).toEqual(['a-1-1', 'b-1-1', 'c-1-1'])
   })
 })

@@ -54,6 +54,7 @@ import {CircleQuestion_Stroke2_Corner2_Rounded as CircleQuestionIcon} from '#/co
 import {CodeBrackets_Stroke2_Corner2_Rounded as CodeBracketsIcon} from '#/components/icons/CodeBrackets'
 import {Contacts_Stroke2_Corner2_Rounded as ContactsIcon} from '#/components/icons/Contacts'
 import {DotGrid3x1_Stroke2_Corner0_Rounded as DotsHorizontal} from '#/components/icons/DotGrid'
+import {Filter_Stroke2_Corner0_Rounded as FilterIcon} from '#/components/icons/Filter'
 import {Earth_Stroke2_Corner2_Rounded as EarthIcon} from '#/components/icons/Globe'
 import {Lock_Stroke2_Corner2_Rounded as LockIcon} from '#/components/icons/Lock'
 import {PaintRoller_Stroke2_Corner2_Rounded as PaintRollerIcon} from '#/components/icons/PaintRoller'
@@ -235,6 +236,14 @@ export function SettingsScreen({}: Props) {
             <SettingsList.ItemIcon icon={WindowIcon} />
             <SettingsList.ItemText>
               <Trans>Content and media</Trans>
+            </SettingsList.ItemText>
+          </SettingsList.LinkItem>
+          <SettingsList.LinkItem
+            to="/settings/content-filters"
+            label={l`信息屏蔽`}>
+            <SettingsList.ItemIcon icon={FilterIcon} />
+            <SettingsList.ItemText>
+              <Trans>信息屏蔽</Trans>
             </SettingsList.ItemText>
           </SettingsList.LinkItem>
           {IS_NATIVE &&

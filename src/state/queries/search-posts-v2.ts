@@ -8,7 +8,9 @@ import {
   useInfiniteQuery,
 } from '@tanstack/react-query'
 
+import {shouldHideSyncedPost} from '#/lib/content-filters'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
+import {useContentFilterPrefQuery} from '#/state/queries/content-filters'
 import {useAppviewClient} from '#/state/session'
 import {type SearchFilters} from '#/screens/Search/searchParams'
 import {app} from '#/lexicons'
@@ -51,13 +53,16 @@ export function useSearchPostsV2Query({
 }) {
   const client = useAppviewClient()
   const moderationOpts = useModerationOpts()
+  const {data: contentFilterPref, isLoading: contentFilterLoading} =
+    useContentFilterPrefQuery()
   const selectArgs = useMemo(
     () => ({
       isSearchingSpecificUser:
         /from:(\w+)/.test(query) || !!filters?.author || filters?.from === 'me',
       moderationOpts,
+      contentFilterPref,
     }),
-    [query, filters?.author, filters?.from, moderationOpts],
+    [query, filters?.author, filters?.from, moderationOpts, contentFilterPref],
   )
   const lastRun = useRef<{
     data: InfiniteData<app.bsky.feed.searchPostsV2.$OutputBody>
@@ -96,7 +101,7 @@ export function useSearchPostsV2Query({
       return await client.call(app.bsky.feed.searchPostsV2, {
         ...builtFilters,
         query: finalQuery,
-        limit: 25,
+        limit: contentFilterPref?.hideUnfollowedSynced ? 40 : 25,
         cursor: pageParam,
         /*
          * v2 calls the recency sort 'recent'; the rest of the app still uses
@@ -108,10 +113,11 @@ export function useSearchPostsV2Query({
     },
     initialPageParam: undefined,
     getNextPageParam: lastPage => lastPage.cursor,
-    enabled: enabled ?? !!moderationOpts,
+    enabled: (enabled ?? !!moderationOpts) && !contentFilterLoading,
     select: useCallback(
       (data: InfiniteData<app.bsky.feed.searchPostsV2.$OutputBody>) => {
-        const {moderationOpts, isSearchingSpecificUser} = selectArgs
+        const {moderationOpts, contentFilterPref, isSearchingSpecificUser} =
+          selectArgs
 
         /*
          * If a user applies the `from:<user>` filter, don't apply any
@@ -167,7 +173,10 @@ export function useSearchPostsV2Query({
                 ...page,
                 posts: page.posts.filter(post => {
                   const mod = moderatePost(post, moderationOpts!)
-                  return !mod.ui('contentList').filter
+                  return (
+                    !mod.ui('contentList').filter &&
+                    !shouldHideSyncedPost(post, contentFilterPref)
+                  )
                 }),
               }
             }),

@@ -5,7 +5,9 @@ import {
   type ModerationOpts,
 } from '@bsky/sdk/moderation'
 
+import {shouldHideSyncedPost} from '#/lib/content-filters'
 import {labelIsHideableOffense} from '#/lib/moderation'
+import {type ContentFilterPref} from '#/state/queries/content-filters'
 import {
   isNonEmpty,
   type NotificationView,
@@ -34,6 +36,10 @@ export type NotificationModerationArgs = {
    * Replies the viewer has hidden with a threadgate.
    */
   hiddenReplyUris: ReadonlySet<string>
+  /**
+   * User content filter preferences (e.g. hiding unfollowed synced posts).
+   */
+  contentFilterPref?: ContentFilterPref
 }
 
 /**
@@ -48,7 +54,11 @@ export type NotificationModerationArgs = {
  */
 export function moderateNotification(
   notification: NotificationView,
-  {moderationOpts, hiddenReplyUris}: NotificationModerationArgs,
+  {
+    moderationOpts,
+    hiddenReplyUris,
+    contentFilterPref,
+  }: NotificationModerationArgs,
 ): NotificationView | undefined {
   switch (notification.type) {
     case 'like':
@@ -57,6 +67,15 @@ export function moderateNotification(
     case 'repostViaRepost':
     case 'generatorLike':
     case 'follow': {
+      if (
+        (notification.type === 'like' ||
+          notification.type === 'repost' ||
+          notification.type === 'likeViaRepost' ||
+          notification.type === 'repostViaRepost') &&
+        shouldHideSyncedPost(notification.post, contentFilterPref)
+      ) {
+        return undefined
+      }
       const hiddenDids = new Set(
         notification.actors
           .filter(actor => isActorHidden(actor, moderationOpts))
@@ -81,7 +100,24 @@ export function moderateNotification(
     case 'multiPostLike':
     case 'multiPostRepost':
     case 'multiPostLikeViaRepost':
-    case 'multiPostRepostViaRepost':
+    case 'multiPostRepostViaRepost': {
+      if (isActorHidden(notification.actor, moderationOpts)) {
+        return undefined
+      }
+      const hiddenUris = new Set(
+        notification.posts
+          .filter(post => shouldHideSyncedPost(post, contentFilterPref))
+          .map(post => post.uri),
+      )
+      if (hiddenUris.size === 0) return notification
+      const posts = notification.posts.filter(post => !hiddenUris.has(post.uri))
+      if (!isNonEmpty(posts)) return undefined
+      return {
+        ...notification,
+        posts,
+        postUris: notification.postUris.filter(uri => !hiddenUris.has(uri)),
+      }
+    }
     case 'followBack':
     case 'verified':
     case 'unverified':
@@ -98,7 +134,8 @@ export function moderateNotification(
             item =>
               isActorHidden(item.actor, moderationOpts) ||
               hasMutedWordInPost(item.post, moderationOpts) ||
-              isSubscribedPostHidden(item.post, moderationOpts),
+              isSubscribedPostHidden(item.post, moderationOpts) ||
+              shouldHideSyncedPost(item.post, contentFilterPref),
           )
           .map(item => item.post.uri),
       )
@@ -121,6 +158,9 @@ export function moderateNotification(
         notification.type === 'reply' &&
         hiddenReplyUris.has(notification.post.uri)
       ) {
+        return undefined
+      }
+      if (shouldHideSyncedPost(notification.post, contentFilterPref)) {
         return undefined
       }
       if (

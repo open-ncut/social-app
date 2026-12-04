@@ -20,6 +20,10 @@ jest.mock('#/state/preferences/languages', () => ({
 jest.mock('#/state/preferences/moderation-opts', () => ({
   useModerationOpts: () => mockModerationOpts,
 }))
+const mockContentFilterPref = {hideUnfollowedSynced: false}
+jest.mock('#/state/queries/content-filters', () => ({
+  useContentFilterPrefQuery: () => ({data: mockContentFilterPref}),
+}))
 jest.mock('#/state/queries/preferences', () => ({
   usePreferencesQuery: () => ({data: mockPreferences}),
 }))

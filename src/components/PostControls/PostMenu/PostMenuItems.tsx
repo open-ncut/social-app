@@ -9,10 +9,11 @@ import * as Clipboard from 'expo-clipboard'
 import {AtUri} from '@atproto/syntax'
 import {type RichText as RichTextAPI} from '@bsky/sdk/richtext'
 import {plural} from '@lingui/core/macro'
-import {useLingui} from '@lingui/react/macro'
+import {Trans, useLingui} from '@lingui/react/macro'
 import {useNavigation} from '@react-navigation/native'
 
 import {DISCOVER_DEBUG_DIDS} from '#/lib/constants'
+import {hasSyncedLabel} from '#/lib/content-filters'
 import {useOpenLink} from '#/lib/hooks/useOpenLink'
 import {getCurrentRoute} from '#/lib/routes/helpers'
 import {makeProfileLink} from '#/lib/routes/links'
@@ -32,6 +33,10 @@ import {
   useHiddenPostsApi,
   useLanguagePrefs,
 } from '#/state/preferences'
+import {
+  useContentFilterPrefQuery,
+  useSetContentFilterPrefMutation,
+} from '#/state/queries/content-filters'
 import {usePinnedPostMutation} from '#/state/queries/pinned-post'
 import {
   usePostDeleteMutation,
@@ -41,6 +46,7 @@ import {useToggleQuoteDetachmentMutation} from '#/state/queries/postgate'
 import {getMaybeDetachedQuoteEmbed} from '#/state/queries/postgate/util'
 import {
   useProfileBlockMutationQueue,
+  useProfileFollowMutationQueue,
   useProfileMuteMutationQueue,
 } from '#/state/queries/profile'
 import {
@@ -186,6 +192,13 @@ let PostMenuItems = ({
 
   const [queueBlock] = useProfileBlockMutationQueue(postAuthor)
   const [queueMute, queueUnmute] = useProfileMuteMutationQueue(postAuthor)
+  const [queueFollow, queueUnfollow] = useProfileFollowMutationQueue(
+    postAuthor,
+    'PostMenu',
+  )
+  const {data: contentFilterPref} = useContentFilterPrefQuery()
+  const {mutateAsync: setContentFilterPref} = useSetContentFilterPrefMutation()
+  const isSyncedPost = hasSyncedLabel(post)
 
   const prefetchPostInteractionSettings = usePrefetchPostInteractionSettings({
     postUri: post.uri,
@@ -481,6 +494,158 @@ let PostMenuItems = ({
     }
   }
 
+  const onUnfollowAndMuteAuthor = async () => {
+    const wasFollowing = Boolean(postAuthor.viewer?.following)
+    const wasMuted = Boolean(postAuthor.viewer?.muted)
+    let didUnfollow = false
+    let didMute = false
+
+    const createUndoAction =
+      ({unfollowed, muted}: {unfollowed: boolean; muted: boolean}) =>
+      () => {
+        void (async () => {
+          try {
+            if (unfollowed) {
+              await queueFollow()
+            }
+            if (muted) {
+              await queueUnmute()
+            }
+          } catch (err) {
+            const e = err as Error
+            if (e?.name !== 'AbortError') {
+              logger.error('Failed to undo unfollow and mute account', {
+                message: e,
+              })
+              Toast.show(l`撤销失败，请重试`, {
+                type: 'error',
+              })
+            }
+          }
+        })()
+      }
+
+    if (wasFollowing) {
+      try {
+        await queueUnfollow()
+        didUnfollow = true
+      } catch (err) {
+        const e = err as Error
+        if (e?.name !== 'AbortError') {
+          logger.error('Failed to unfollow account', {message: e})
+          Toast.show(l`操作失败，请重试`, {
+            type: 'error',
+          })
+        }
+        return
+      }
+    }
+
+    if (!wasMuted) {
+      try {
+        await queueMute()
+        didMute = true
+      } catch (err) {
+        const e = err as Error
+        if (e?.name !== 'AbortError') {
+          logger.error('Failed to mute account after unfollowing', {
+            message: e,
+          })
+        }
+        if (didUnfollow) {
+          Toast.show(
+            <Toast.Outer>
+              <Toast.Icon />
+              <Toast.Text>
+                <Trans>已取消关注，但静音该账号失败</Trans>
+              </Toast.Text>
+              <Toast.Action
+                label={l`撤销`}
+                onPress={createUndoAction({unfollowed: true, muted: false})}>
+                <Trans>撤销</Trans>
+              </Toast.Action>
+            </Toast.Outer>,
+            {type: 'warning'},
+          )
+        } else if (e?.name !== 'AbortError') {
+          Toast.show(l`操作失败，请重试`, {
+            type: 'error',
+          })
+        }
+        return
+      }
+    }
+
+    if (didMute) {
+      feedItem.sendUnspecced({type: 'muteAuthor'})
+    }
+
+    if (!didUnfollow && !didMute) {
+      return
+    }
+
+    Toast.show(
+      <Toast.Outer>
+        <Toast.Icon />
+        <Toast.Text>
+          {didUnfollow && didMute ? (
+            <Trans>已取消关注并静音该账号</Trans>
+          ) : didUnfollow ? (
+            <Trans>已取消关注该账号</Trans>
+          ) : (
+            <Trans>已静音该账号</Trans>
+          )}
+        </Toast.Text>
+        <Toast.Action
+          label={l`撤销`}
+          onPress={createUndoAction({unfollowed: didUnfollow, muted: didMute})}>
+          <Trans>撤销</Trans>
+        </Toast.Action>
+      </Toast.Outer>,
+      {type: 'success'},
+    )
+  }
+
+  const onHideUnfollowedSynced = async () => {
+    try {
+      await setContentFilterPref({hideUnfollowedSynced: true})
+      Toast.show(
+        <Toast.Outer>
+          <Toast.Icon />
+          <Toast.Text>
+            <Trans>已隐藏未关注的同步内容</Trans>
+          </Toast.Text>
+          <Toast.Action
+            label={l`撤销`}
+            onPress={() => {
+              void (async () => {
+                try {
+                  await setContentFilterPref({hideUnfollowedSynced: false})
+                } catch (err) {
+                  const e = err as Error
+                  logger.error('Failed to undo hideUnfollowedSynced', {
+                    message: e,
+                  })
+                  Toast.show(l`撤销失败，请重试`, {
+                    type: 'error',
+                  })
+                }
+              })()
+            }}>
+            <Trans>撤销</Trans>
+          </Toast.Action>
+        </Toast.Outer>,
+        {type: 'success'},
+      )
+    } catch (err) {
+      const e = err as Error
+      logger.error('Failed to enable hideUnfollowedSynced', {message: e})
+      Toast.show(l`操作失败，请重试`, {
+        type: 'error',
+      })
+    }
+  }
+
   const onReportMisclassification = () => {
     const url = `https://docs.google.com/forms/d/e/1FAIpQLSd0QPqhNFksDQf1YyOos7r1ofCLvmrKAH1lU042TaS3GAZaWQ/viewform?entry.1756031717=${toShareUrl(
       href,
@@ -659,6 +824,26 @@ let PostMenuItems = ({
                 <Menu.ItemText>{l`Mute words & tags`}</Menu.ItemText>
                 <Menu.ItemIcon icon={Filter} position="right" />
               </Menu.Item>
+
+              {!isAuthor &&
+                isSyncedPost &&
+                (postAuthor.viewer?.following ? (
+                  <Menu.Item
+                    testID="postDropdownUnfollowAndMuteSyncedBtn"
+                    label={l`取消关注并静音该账号`}
+                    onPress={() => void onUnfollowAndMuteAuthor()}>
+                    <Menu.ItemText>{l`取消关注并静音该账号`}</Menu.ItemText>
+                    <Menu.ItemIcon icon={MuteIcon} position="right" />
+                  </Menu.Item>
+                ) : !contentFilterPref?.hideUnfollowedSynced ? (
+                  <Menu.Item
+                    testID="postDropdownHideUnfollowedSyncedBtn"
+                    label={l`隐藏未关注的同步内容`}
+                    onPress={() => void onHideUnfollowedSynced()}>
+                    <Menu.ItemText>{l`隐藏未关注的同步内容`}</Menu.ItemText>
+                    <Menu.ItemIcon icon={Filter} position="right" />
+                  </Menu.Item>
+                ) : null)}
             </Menu.Group>
           </>
         )}

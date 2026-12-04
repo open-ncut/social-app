@@ -8,6 +8,7 @@ import {
 
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {STALE} from '#/state/queries'
+import {useContentFilterPrefQuery} from '#/state/queries/content-filters'
 import {getNextCursor} from '#/state/queries/notifications/grouped/cursor'
 import {
   createGroupActorsPage,
@@ -158,6 +159,8 @@ export function useGroupedNotificationsQuery({
   const client = useAppviewClient()
   const {currentAccount} = useSession()
   const moderationOpts = useModerationOpts()
+  const {data: contentFilterPref, isLoading: contentFilterLoading} =
+    useContentFilterPrefQuery()
   const {uris: hiddenReplyUris} = useThreadgateHiddenReplyUris()
   const viewerDid = currentAccount?.did
   /*
@@ -167,8 +170,8 @@ export function useGroupedNotificationsQuery({
   const seenAtMs = seenAt?.getTime()
 
   const query = useInfiniteQuery({
-    // Wait for moderation, so unmoderated rows never flash up
-    enabled: enabled && !!moderationOpts,
+    // Wait for moderation and content filter prefs, so unfiltered rows never flash up
+    enabled: enabled && !!moderationOpts && !contentFilterLoading,
     staleTime: STALE.INFINITY,
     queryKey: createGroupedNotificationsQueryKey({feed}),
     async queryFn({pageParam}): Promise<LoadedGroupedNotificationsPage> {
@@ -189,6 +192,7 @@ export function useGroupedNotificationsQuery({
       return selectNotifications(data, {
         moderationOpts,
         hiddenReplyUris,
+        contentFilterPref,
         seenAtMs,
       })
     },
@@ -231,6 +235,7 @@ function selectNotifications(
         !cached ||
         cached.args.moderationOpts !== args.moderationOpts ||
         cached.args.hiddenReplyUris !== args.hiddenReplyUris ||
+        cached.args.contentFilterPref !== args.contentFilterPref ||
         cached.args.seenAtMs !== args.seenAtMs
       ) {
         cached = {

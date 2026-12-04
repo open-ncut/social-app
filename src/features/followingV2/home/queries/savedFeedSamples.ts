@@ -9,6 +9,7 @@ import {feedUriToHref} from '#/lib/strings/url-helpers'
 import {useFeedTuners} from '#/state/preferences/feed-tuners'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {STALE} from '#/state/queries'
+import {useContentFilterPrefQuery} from '#/state/queries/content-filters'
 import {RQKEY_ROOT} from '#/state/queries/post-feed'
 import {usePreferencesQuery} from '#/state/queries/preferences'
 import {useAppviewClient} from '#/state/session'
@@ -85,6 +86,8 @@ export function useSavedFeedSamples({
   pages: FeedPage[] | undefined
 }): FeedPostSlice[][] | undefined {
   const {data: preferences} = usePreferencesQuery()
+  const {data: contentFilterPref, isLoading: contentFilterLoading} =
+    useContentFilterPrefQuery()
   const moderationOpts = useModerationOpts()
   const feedTuners = useFeedTuners('following')
   const client = useAppviewClient()
@@ -96,7 +99,11 @@ export function useSavedFeedSamples({
   const generation = sampled[0]?.fetchedAt
   const isOn = feeds.length >= 2
   const isEnabled =
-    enabled && isOn && generation !== undefined && moderationOpts !== undefined
+    enabled &&
+    isOn &&
+    generation !== undefined &&
+    moderationOpts !== undefined &&
+    !contentFilterLoading
 
   const {data, hasNextPage, isFetchingNextPage, fetchNextPage} =
     useInfiniteQuery({
@@ -116,7 +123,10 @@ export function useSavedFeedSamples({
           tuner
             .tune(page.feed)
             .map(slice =>
-              toFeedPostSlice(slice, {moderationOpts: moderationOpts!}),
+              toFeedPostSlice(slice, {
+                moderationOpts: moderationOpts!,
+                contentFilterPref,
+              }),
             )
             .filter(slice => !!slice)
             .map(keySample),

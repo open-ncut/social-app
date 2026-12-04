@@ -93,6 +93,7 @@ export type CommonNavigatorParams = {
   PrivacyAndSecuritySettings: undefined
   ActivityPrivacySettings: undefined
   ContentAndMediaSettings: undefined
+  ContentFiltersSettings: undefined
   NotificationSettings: undefined
   ActivityNotificationSettings: undefined
   InterestsSettings: undefined

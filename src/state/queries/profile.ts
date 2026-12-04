@@ -30,6 +30,7 @@ import {updateProfileShadow} from '#/state/cache/profile-shadow'
 import {type Shadow} from '#/state/cache/types'
 import {type ImageMeta} from '#/state/gallery'
 import {STALE} from '#/state/queries'
+import {invalidateContentFilteredLists} from '#/state/queries/content-filters'
 import {resetProfilePostsQueries} from '#/state/queries/post-feed'
 import {RQKEY as PROFILE_FOLLOWS_RQKEY} from '#/state/queries/profile-follows'
 import {
@@ -371,6 +372,8 @@ export function useProfileFollowMutationQueue(
             userActionHistory.followSuggestion(dids)
           })
       }
+
+      invalidateContentFilteredLists(queryClient)
     },
   })
 
@@ -561,6 +564,7 @@ function useProfileMuteMutation() {
     },
     onSuccess() {
       void queryClient.invalidateQueries({queryKey: RQKEY_MY_MUTED()})
+      invalidateContentFilteredLists(queryClient)
     },
   })
 }
@@ -577,6 +581,7 @@ function useProfileMuteRepostsMutation() {
     },
     onSuccess() {
       void queryClient.invalidateQueries({queryKey: RQKEY_MY_MUTED()})
+      invalidateContentFilteredLists(queryClient)
     },
   })
 }
@@ -590,6 +595,7 @@ function useProfileUnmuteMutation() {
     },
     onSuccess() {
       void queryClient.invalidateQueries({queryKey: RQKEY_MY_MUTED()})
+      invalidateContentFilteredLists(queryClient)
     },
   })
 }

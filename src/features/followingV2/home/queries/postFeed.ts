@@ -27,12 +27,17 @@ import {
   type FeedViewPostsSlice,
 } from '#/lib/api/feed-manip'
 import {DISCOVER_FEED_URI} from '#/lib/constants'
+import {shouldHideFeedItem} from '#/lib/content-filters'
 import {useNonReactiveCallback} from '#/lib/hooks/useNonReactiveCallback'
 import {isNetworkError} from '#/lib/strings/errors'
 import {logger} from '#/logger'
 import {useFeedTuners} from '#/state/preferences/feed-tuners'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {STALE} from '#/state/queries'
+import {
+  type ContentFilterPref,
+  useContentFilterPrefQuery,
+} from '#/state/queries/content-filters'
 import {hasDiscoverContinuation} from '#/state/queries/discover-feed'
 import {RQKEY_ROOT} from '#/state/queries/post-feed'
 import {usePreferencesQuery} from '#/state/queries/preferences'
@@ -170,6 +175,8 @@ export function usePostFeedQuery(
   const feedTuners = useFeedTuners(feedDesc)
   const moderationOpts = useModerationOpts()
   const {data: preferences} = usePreferencesQuery()
+  const {data: contentFilterPref, isLoading: contentFilterLoading} =
+    useContentFilterPrefQuery()
   /**
    * Load bearing: we need to await AA state or risk FOUC. This marginally
    * delays feeds, but AA state is fetched immediately on load and is then
@@ -177,7 +184,10 @@ export function usePostFeedQuery(
    * loads. -esb
    */
   const enabled =
-    opts?.enabled !== false && Boolean(moderationOpts) && Boolean(preferences)
+    opts?.enabled !== false &&
+    Boolean(moderationOpts) &&
+    Boolean(preferences) &&
+    !contentFilterLoading
   const {fetchPage} = usePostFeedFetcher(feedDesc)
   const lastRun = useRef<{
     args: typeof selectArgs
@@ -191,10 +201,17 @@ export function usePostFeedQuery(
     () => ({
       feedTuners,
       moderationOpts,
+      contentFilterPref,
       ignoreFilterFor: opts?.ignoreFilterFor,
       isDiscover,
     }),
-    [feedTuners, moderationOpts, opts?.ignoreFilterFor, isDiscover],
+    [
+      feedTuners,
+      moderationOpts,
+      contentFilterPref,
+      opts?.ignoreFilterFor,
+      isDiscover,
+    ],
   )
 
   const query = useInfiniteQuery<
@@ -223,8 +240,13 @@ export function usePostFeedQuery(
       (data: InfiniteData<FeedPageUnselected, RQPageParam>) => {
         // If the selection depends on some data, that data should
         // be included in the selectArgs object and read here.
-        const {feedTuners, moderationOpts, ignoreFilterFor, isDiscover} =
-          selectArgs
+        const {
+          feedTuners,
+          moderationOpts,
+          contentFilterPref,
+          ignoreFilterFor,
+          isDiscover,
+        } = selectArgs
         /*
          * Data restored from disk is here before the query is enabled, so it
          * can be here before what moderates it is. Until that's ready there's
@@ -292,6 +314,7 @@ export function usePostFeedQuery(
               .map(slice =>
                 toFeedPostSlice(slice, {
                   moderationOpts,
+                  contentFilterPref,
                   ignoreFilterFor,
                   isDiscover,
                 }),
@@ -359,10 +382,12 @@ export function toFeedPostSlice(
   slice: FeedViewPostsSlice,
   {
     moderationOpts,
+    contentFilterPref,
     ignoreFilterFor,
     isDiscover = false,
   }: {
     moderationOpts: ModerationOpts
+    contentFilterPref?: ContentFilterPref
     ignoreFilterFor?: string
     isDiscover?: boolean
   },
@@ -380,7 +405,17 @@ export function toFeedPostSlice(
         cause => cause.type !== 'muted',
       )
     }
-    if (!ignoreFilter && moderations[i]?.ui('contentList').filter) {
+    if (
+      !ignoreFilter &&
+      (moderations[i]?.ui('contentList').filter ||
+        shouldHideFeedItem(
+          {
+            post: slice.items[i].post,
+            reason: slice._feedPost.reason,
+          },
+          contentFilterPref,
+        ))
+    ) {
       return undefined
     }
   }
@@ -433,6 +468,7 @@ export function toFeedPostSlice(
  */
 export function usePostFeedFetcher(feedDesc: FeedDescriptor) {
   const {data: preferences} = usePreferencesQuery()
+  const {data: contentFilterPref} = useContentFilterPrefQuery()
   const userInterests = aggregateUserInterests(preferences)
   const {hasSession} = useSession()
   const client = useAppviewClient()
@@ -442,7 +478,9 @@ export function usePostFeedFetcher(feedDesc: FeedDescriptor) {
    * unwanted content, we may over-fetch here to try and fill pages by
    * `MIN_POSTS`. But if you're doing this, ask @why if it's ok first.
    */
-  const fetchLimit = MIN_POSTS
+  const fetchLimit = contentFilterPref?.hideUnfollowedSynced
+    ? MIN_POSTS * 2
+    : MIN_POSTS
 
   const createFeedApi = () =>
     createApi({

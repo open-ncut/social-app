@@ -17,9 +17,11 @@ import {
   FeedTuner,
   type ValidFeedPostNumbering,
 } from '#/lib/api/feed-manip'
+import {shouldHideFeedItem} from '#/lib/content-filters'
 import {cleanError} from '#/lib/strings/errors'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {STALE} from '#/state/queries'
+import {useContentFilterPrefQuery} from '#/state/queries/content-filters'
 import {
   type FeedPostSlice,
   type FeedPostSliceItem,
@@ -129,9 +131,12 @@ export function useFeedPreviews(
   const client = useAppviewClient()
   const queryClient = useQueryClient()
   const {data: preferences} = usePreferencesQuery()
+  const {data: contentFilterPref, isLoading: contentFilterLoading} =
+    useContentFilterPrefQuery()
   const userInterests = aggregateUserInterests(preferences)
   const moderationOpts = useModerationOpts()
-  const enabled = feeds.length > 0 && isEnabled
+  const enabled = feeds.length > 0 && isEnabled && !contentFilterLoading
+  const fetchLimit = contentFilterPref?.hideUnfollowedSynced ? LIMIT * 2 : LIMIT
 
   const processedPageCache = useRef(
     new Map<
@@ -142,6 +147,7 @@ export function useFeedPreviews(
       FeedPreviewItem[]
     >(),
   )
+  const lastCacheDeps = useRef({moderationOpts, contentFilterPref})
 
   const query = useInfiniteQuery({
     enabled,
@@ -161,7 +167,7 @@ export function useFeedPreviews(
           })
           const data = await api.fetch({
             cursor: undefined,
-            limit: LIMIT,
+            limit: fetchLimit,
             signal,
           })
           return {
@@ -207,6 +213,14 @@ export function useFeedPreviews(
             key: 'empty',
           })
         } else if (data) {
+          if (
+            lastCacheDeps.current.moderationOpts !== moderationOpts ||
+            lastCacheDeps.current.contentFilterPref !== contentFilterPref
+          ) {
+            processedPageCache.current.clear()
+            lastCacheDeps.current = {moderationOpts, contentFilterPref}
+          }
+
           for (let pageIndex = 0; pageIndex < data.pages.length; pageIndex++) {
             const page = data.pages[pageIndex]
 
@@ -224,14 +238,24 @@ export function useFeedPreviews(
             for (const item of tuner.tune(page.posts)) {
               if (item.isFallbackMarker) continue
 
-              const moderations = item.items.map(item =>
-                moderatePost(item.post, moderationOpts!),
+              const moderations = item.items.map(subItem =>
+                moderatePost(subItem.post, moderationOpts!),
               )
 
               // apply moderation filters
-              item.items = item.items.filter((_, i) => {
-                return !moderations[i]?.ui('contentList').filter
-              })
+              const filteredItems = item.items
+                .map((subItem, i) => ({
+                  subItem,
+                  moderation: moderations[i],
+                }))
+                .filter(
+                  ({subItem, moderation}) =>
+                    !moderation?.ui('contentList').filter &&
+                    !shouldHideFeedItem(
+                      {post: subItem.post, reason: item._feedPost.reason},
+                      contentFilterPref,
+                    ),
+                )
 
               const slice = {
                 _reactKey: page.feed.uri + item._reactKey,
@@ -242,19 +266,19 @@ export function useFeedPreviews(
                 reqId: item.reqId,
                 reason: item.reason,
                 feedPostUri: item.feedPostUri,
-                items: item.items
+                items: filteredItems
                   .slice(0, 6)
-                  .filter(subItem => {
+                  .filter(({subItem}) => {
                     return !PINNED_POST_URIS[subItem.post.uri]
                   })
-                  .map((subItem, i) => {
+                  .map(({subItem, moderation}, i) => {
                     const feedPostSliceItem: FeedPostSliceItem = {
                       _reactKey: `${item._reactKey}-${i}-${subItem.post.uri}`,
                       uri: subItem.post.uri,
                       post: subItem.post,
                       record: subItem.record,
                       postNumbering: subItem.postNumbering,
-                      moderation: moderations[i],
+                      moderation,
                       parentAuthor: subItem.parentAuthor,
                       isParentBlocked: subItem.isParentBlocked,
                       isParentNotFound: subItem.isParentNotFound,
@@ -359,6 +383,7 @@ export function useFeedPreviews(
       isError,
       isPending,
       moderationOpts,
+      contentFilterPref,
       _,
       error,
     ]),

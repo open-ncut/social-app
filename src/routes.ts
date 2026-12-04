@@ -65,6 +65,7 @@ export const router = new Router<AllNavigatableRoutes>({
   PrivacyAndSecuritySettings: '/settings/privacy-and-security',
   ActivityPrivacySettings: '/settings/privacy-and-security/activity',
   ContentAndMediaSettings: '/settings/content-and-media',
+  ContentFiltersSettings: '/settings/content-filters',
   InterestsSettings: '/settings/interests',
   AboutSettings: '/settings/about',
   AppIconSettings: '/settings/app-icon',

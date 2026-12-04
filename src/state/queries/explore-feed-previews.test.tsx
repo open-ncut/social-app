@@ -32,6 +32,11 @@ jest.mock('#/state/preferences/moderation-opts', () => ({
   useModerationOpts: jest.fn(),
 }))
 
+const mockContentFilterPref = {hideUnfollowedSynced: false}
+jest.mock('#/state/queries/content-filters', () => ({
+  useContentFilterPrefQuery: () => ({data: mockContentFilterPref}),
+}))
+
 jest.mock('#/state/queries/preferences', () => ({
   usePreferencesQuery: jest.fn(),
 }))
