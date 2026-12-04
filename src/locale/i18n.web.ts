@@ -299,7 +299,10 @@ export async function dynamicActivate(locale: AppLanguage) {
     }
   }
 
-  i18n.load(locale, messages)
+  // Fall back to the English catalog for strings not yet translated in the
+  // active locale, instead of rendering the message id (a hash in production).
+  const enMessages = await import('./locales/en/messages').then(m => m.messages)
+  i18n.load(locale, {...enMessages, ...messages})
   i18n.activate(locale)
 
   return dateLocale

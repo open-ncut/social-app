@@ -23,7 +23,7 @@ msgid "Your account may already be suspended or at risk of suspension. See your 
 msgstr ""
 
 #. placeholder {0}: record.text
-#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:104
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:179
 msgid "“{0}”"
 msgstr ""
 
@@ -457,10 +457,9 @@ msgid "{0}, a list by {1}"
 msgstr "{0}，由 {1} 创建的列表"
 
 #. placeholder {0}: option.text
-#. placeholder {1}: Math.round(percent)
-#: src/components/Post/Embed/PollEmbed.tsx:146
-msgid "{0}: {1} percent, {votes, plural, one {# vote} other {# votes}}"
-msgstr "{0}：{1}%，{votes, plural, one {# 票} other {# 票}}"
+#: src/components/Post/Embed/PollEmbed.tsx:378
+msgid "{0}: {percent}, {votes, plural, one {# vote} other {# votes}}"
+msgstr "{0}：{percent}，{votes, plural, one {# 票} other {# 票}}"
 
 #. placeholder {0}: sanitizeDisplayName( profile.displayName || sanitizeHandle(profile.handle), )
 #. placeholder {0}: sanitizeDisplayName( profile.displayName || sanitizeHandle(profile.handle), )
@@ -802,7 +801,7 @@ msgstr ""
 msgid "{MAX_DISPLAY_NAME, plural, other {Name is too long. The maximum number of characters is #.}}"
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:389
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:402
 msgid "{MAX_HIDDEN_REPLIES, plural, other {You can hide a maximum of # replies.}}"
 msgstr "{MAX_HIDDEN_REPLIES, plural,other {你最多可以隐藏 # 则回复。}}"
 
@@ -1035,12 +1034,11 @@ msgstr ""
 msgid "{total, plural, one {# photo} other {# photos}}"
 msgstr ""
 
-#: src/components/Post/Embed/PollEmbed.tsx:244
-#: src/components/Post/Embed/PollEmbed.tsx:246
+#: src/components/Post/Embed/PollEmbed.tsx:167
 msgid "{totalVotes, plural, one {# vote} other {# votes}}"
 msgstr "{totalVotes, plural, one {# 票} other {# 票}}"
 
-#: src/screens/Settings/Settings.tsx:212
+#: src/screens/Settings/Settings.tsx:213
 #: src/view/shell/Drawer.tsx:784
 msgid "{unreadCount, plural, one {# unread update} other {# unread updates}}"
 msgstr ""
@@ -1288,14 +1286,6 @@ msgstr "<0>你</0> 及<1> </1><2>{0} </2>已包含在你的新手包中"
 msgid "⚠Invalid Handle"
 msgstr "⚠无效的账户代码"
 
-#: src/view/com/composer/poll/PollComposer.tsx:165
-msgid "1 day"
-msgstr "1 天"
-
-#: src/view/com/composer/poll/PollComposer.tsx:163
-msgid "1 hour"
-msgstr "1 小时"
-
 #: src/components/dialogs/MutedWords.tsx:204
 #: src/components/dialogs/MutedWords.tsx:553
 #: src/components/dialogs/MutedWords.tsx:556
@@ -1306,10 +1296,6 @@ msgstr "24 小时"
 msgid "2FA Confirmation"
 msgstr "两步验证"
 
-#: src/view/com/composer/poll/PollComposer.tsx:167
-msgid "3 days"
-msgstr "3 天"
-
 #: src/components/dialogs/MutedWords.tsx:243
 #: src/components/dialogs/MutedWords.tsx:567
 #: src/components/dialogs/MutedWords.tsx:570
@@ -1319,7 +1305,6 @@ msgstr "30 天"
 #: src/components/dialogs/MutedWords.tsx:228
 #: src/components/dialogs/MutedWords.tsx:560
 #: src/components/dialogs/MutedWords.tsx:563
-#: src/view/com/composer/poll/PollComposer.tsx:169
 msgid "7 days"
 msgstr "7 天"
 
@@ -1437,10 +1422,10 @@ msgstr "选择的收信人未被发信人关注。"
 msgid "A small kawaii scene with no ratio on record"
 msgstr ""
 
-#: src/Navigation.tsx:534
+#: src/Navigation.tsx:543
 #: src/screens/Settings/AboutSettings.tsx:86
-#: src/screens/Settings/Settings.tsx:289
-#: src/screens/Settings/Settings.tsx:292
+#: src/screens/Settings/Settings.tsx:298
+#: src/screens/Settings/Settings.tsx:301
 msgid "About"
 msgstr "关于"
 
@@ -1481,22 +1466,22 @@ msgid "Access requested! The group owner will review your request."
 msgstr "已发送申请！请等待群组所有者同意以加入群组。"
 
 #: src/screens/Settings/AccessibilitySettings.tsx:45
-#: src/screens/Settings/Settings.tsx:262
-#: src/screens/Settings/Settings.tsx:265
+#: src/screens/Settings/Settings.tsx:271
+#: src/screens/Settings/Settings.tsx:274
 msgid "Accessibility"
 msgstr "无障碍"
 
-#: src/Navigation.tsx:434
+#: src/Navigation.tsx:435
 msgid "Accessibility Settings"
 msgstr "无障碍设置"
 
-#: src/Navigation.tsx:450
+#: src/Navigation.tsx:451
 #: src/screens/ModerationInbox/components/hooks/useSubjectPreviewProfile.ts:22
 #: src/screens/ModerationInbox/components/hooks/useSubjectPreviewProfile.ts:23
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/AccountSubjectPreview.tsx:74
 #: src/screens/Settings/AccountSettings.tsx:55
-#: src/screens/Settings/Settings.tsx:187
-#: src/screens/Settings/Settings.tsx:190
+#: src/screens/Settings/Settings.tsx:188
+#: src/screens/Settings/Settings.tsx:191
 msgid "Account"
 msgstr "账户"
 
@@ -1504,7 +1489,7 @@ msgstr "账户"
 msgid "Account {authorName}"
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:422
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:435
 #: src/screens/Messages/components/RequestButtons.tsx:104
 #: src/screens/Messages/ConversationSettings/MemberMenu.tsx:122
 #: src/view/com/profile/ProfileMenu.tsx:223
@@ -1538,7 +1523,7 @@ msgctxt "moderation-inbox-setting"
 msgid "Account labeling notifications"
 msgstr "账户标签通知"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:465
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:478
 #: src/view/com/profile/ProfileMenu.tsx:159
 msgctxt "toast"
 msgid "Account muted"
@@ -1553,11 +1538,11 @@ msgstr "已隐藏该账户"
 msgid "Account Muted by List"
 msgstr "该账户已被列表隐藏"
 
-#: src/screens/Settings/Settings.tsx:673
+#: src/screens/Settings/Settings.tsx:682
 msgid "Account options"
 msgstr "账户选项"
 
-#: src/screens/Settings/Settings.tsx:708
+#: src/screens/Settings/Settings.tsx:717
 msgid "Account removed from quick access"
 msgstr "已从快速访问中移除该账户"
 
@@ -1606,7 +1591,7 @@ msgstr "已取消关注该账户"
 msgid "Account unknown"
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:445
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:458
 #: src/view/com/profile/ProfileMenu.tsx:146
 msgctxt "toast"
 msgid "Account unmuted"
@@ -1632,7 +1617,7 @@ msgstr ""
 msgid "Active index {0} (from {1}), {2} user navigation events"
 msgstr ""
 
-#: src/Navigation.tsx:201
+#: src/Navigation.tsx:202
 #: src/screens/Atmosphere/ActivityList/index.tsx:55
 msgid "Activity"
 msgstr ""
@@ -1643,7 +1628,7 @@ msgstr ""
 msgid "Activity from others"
 msgstr "其他人的动态"
 
-#: src/Navigation.tsx:510
+#: src/Navigation.tsx:511
 msgid "Activity notifications"
 msgstr "活动通知"
 
@@ -1662,7 +1647,7 @@ msgstr "添加"
 msgid "Add {displayName} to Starter Pack"
 msgstr "将 {displayName} 添加至新手包"
 
-#: src/view/com/composer/poll/PollComposer.tsx:153
+#: src/view/com/composer/poll/PollComposer.tsx:241
 msgid "Add 2–4 unique options, each up to 25 characters."
 msgstr "添加 2–4 个不重复的选项，每个最多 25 个字符。"
 
@@ -1705,8 +1690,8 @@ msgstr "添加替代文本"
 msgid "Add alt text (optional)"
 msgstr "添加替代文本（可选）"
 
-#: src/screens/Settings/Settings.tsx:611
-#: src/screens/Settings/Settings.tsx:614
+#: src/screens/Settings/Settings.tsx:620
+#: src/screens/Settings/Settings.tsx:623
 #: src/view/shell/desktop/LeftNav.tsx:388
 #: src/view/shell/desktop/LeftNav.tsx:391
 msgid "Add another account"
@@ -1716,7 +1701,7 @@ msgstr "添加其他账户"
 msgid "Add another post"
 msgstr "添加另一则帖文"
 
-#: src/view/com/composer/Composer.tsx:2411
+#: src/view/com/composer/Composer.tsx:2417
 msgid "Add another post to thread"
 msgstr "添加另一则帖文至帖文串"
 
@@ -1758,6 +1743,11 @@ msgstr "添加群组对话成员"
 msgid "Add image"
 msgstr "添加图片"
 
+#. placeholder {0}: index + 1
+#: src/view/com/composer/poll/PollComposer.tsx:315
+msgid "Add image to option {0}"
+msgstr "为选项 {0} 添加图片"
+
 #: src/features/profileLinks/components/LinkFormDialog.tsx:404
 #: src/features/profileLinks/components/LinkFormDialog.tsx:423
 #: src/features/profileLinks/components/ProfileLinksEditor.tsx:155
@@ -1793,8 +1783,7 @@ msgstr "使用所选配置添加隐藏字词"
 msgid "Add muted words and tags"
 msgstr "添加隐藏字词和标签"
 
-#: src/view/com/composer/poll/PollComposer.tsx:115
-#: src/view/com/composer/poll/PollComposer.tsx:123
+#: src/view/com/composer/poll/PollComposer.tsx:423
 msgid "Add option"
 msgstr "添加选项"
 
@@ -1813,7 +1802,7 @@ msgstr "将用户新增至列表"
 msgid "Add people with a link"
 msgstr "通过邀请链接添加成员"
 
-#: src/view/com/composer/Composer.tsx:2370
+#: src/view/com/composer/Composer.tsx:2372
 msgid "Add poll"
 msgstr "添加投票"
 
@@ -1907,6 +1896,10 @@ msgstr "补充说明（一千个字以内）"
 #: src/components/moderation/ReportDialog/index.tsx:641
 msgid "Additional details (limit 300 characters)"
 msgstr "补充说明（300 个字以内）"
+
+#: src/view/com/composer/poll/PollComposer.tsx:424
+msgid "Adds another poll option"
+msgstr "添加另一个投票选项"
 
 #: src/screens/Messages/ConversationSettings/Member.tsx:94
 #: src/screens/Messages/ConversationSettings/MemberMenu.tsx:155
@@ -2160,7 +2153,7 @@ msgstr "压缩视频时发生错误。"
 msgid "An error occurred while fetching suggested accounts."
 msgstr "获取建议账户出错。"
 
-#: src/state/queries/explore-feed-previews.tsx:201
+#: src/state/queries/explore-feed-previews.tsx:207
 msgid "An error occurred while fetching the feed."
 msgstr "载入动态源时发生错误。"
 
@@ -2334,7 +2327,7 @@ msgstr "关注我的人"
 msgid "Anyone who has it will no longer be able to join or request to join. You can always create a new one."
 msgstr "任何人都无法再通过此链接加入对话，但你随时可以重新创建链接。"
 
-#: src/Navigation.tsx:542
+#: src/Navigation.tsx:551
 #: src/screens/Settings/AppIconSettings/index.tsx:65
 #: src/screens/Settings/AppIconSettings/SettingsListItem.tsx:19
 #: src/screens/Settings/AppIconSettings/SettingsListItem.tsx:24
@@ -2372,7 +2365,7 @@ msgstr "应用密码名称至少应包含 4 个字符"
 msgid "App passwords"
 msgstr "应用密码"
 
-#: src/Navigation.tsx:410
+#: src/Navigation.tsx:411
 #: src/screens/Settings/AppPasswords.tsx:52
 msgid "App Passwords"
 msgstr "应用密码"
@@ -2453,10 +2446,10 @@ msgstr "对此标记提出申诉"
 msgid "Appeal under review"
 msgstr ""
 
-#: src/Navigation.tsx:442
+#: src/Navigation.tsx:443
 #: src/screens/Settings/AppearanceSettings.tsx:71
-#: src/screens/Settings/Settings.tsx:254
-#: src/screens/Settings/Settings.tsx:257
+#: src/screens/Settings/Settings.tsx:263
+#: src/screens/Settings/Settings.tsx:266
 msgid "Appearance"
 msgstr "外观"
 
@@ -2469,8 +2462,8 @@ msgstr "应用"
 msgid "Apply default recommended feeds"
 msgstr "使用默认推荐的动态源"
 
-#: src/screens/Settings/Settings.tsx:542
-#: src/screens/Settings/Settings.tsx:544
+#: src/screens/Settings/Settings.tsx:551
+#: src/screens/Settings/Settings.tsx:553
 msgid "Apply Pull Request"
 msgstr "应用提交变更"
 
@@ -2600,8 +2593,8 @@ msgstr "要求应用和网站不要向未登录用户显示我的账户"
 msgid "Ask apps to hide my posts from algorithmic recommendations"
 msgstr "要求应用不要在算法推荐中展示我的帖文"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:621
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:623
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:786
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:788
 msgid "Assign topic for algo"
 msgstr "为算法指定主题"
 
@@ -2613,7 +2606,7 @@ msgstr "至少应包含 8 个字符"
 msgid "AT Protocol FAQ"
 msgstr "AT 协议常见问题"
 
-#: src/Navigation.tsx:196
+#: src/Navigation.tsx:197
 #: src/screens/Atmosphere/index.tsx:78
 #: src/view/shell/desktop/LeftNav.tsx:774
 #: src/view/shell/Drawer.tsx:662
@@ -2649,7 +2642,7 @@ msgstr "自动"
 msgid "Automation label"
 msgstr "自动化标记"
 
-#: src/Navigation.tsx:473
+#: src/Navigation.tsx:474
 #: src/screens/Settings/AutomationLabelSettings.tsx:104
 msgid "Automation Label"
 msgstr "自动化标记"
@@ -2790,10 +2783,10 @@ msgstr ""
 msgid "Beta Feature"
 msgstr "测试功能"
 
-#: src/Navigation.tsx:465
+#: src/Navigation.tsx:466
 #: src/screens/Settings/BetaFeaturesSettings.tsx:118
-#: src/screens/Settings/Settings.tsx:276
-#: src/screens/Settings/Settings.tsx:279
+#: src/screens/Settings/Settings.tsx:285
+#: src/screens/Settings/Settings.tsx:288
 msgid "Beta features"
 msgstr "测试功能"
 
@@ -2840,8 +2833,8 @@ msgstr "屏蔽 {displayName}"
 
 #: src/components/dms/ConvoMenu.tsx:284
 #: src/components/dms/ConvoMenu.tsx:288
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:770
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:772
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:955
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:957
 #: src/screens/Messages/components/RequestButtons.tsx:154
 #: src/screens/Messages/components/RequestButtons.tsx:156
 #: src/view/com/profile/ProfileMenu.tsx:510
@@ -2902,7 +2895,7 @@ msgstr "屏蔽该用户或删除整个对话（多选）"
 msgid "Block user and/or leave this conversation"
 msgstr "屏蔽该用户或离开对话（多选）"
 
-#: src/components/Post/Embed/index.tsx:270
+#: src/components/Post/Embed/index.tsx:276
 msgid "Blocked"
 msgstr "已被屏蔽"
 
@@ -2910,7 +2903,7 @@ msgstr "已被屏蔽"
 msgid "Blocked accounts"
 msgstr "已屏蔽账户"
 
-#: src/Navigation.tsx:246
+#: src/Navigation.tsx:247
 #: src/view/screens/ModerationBlockedAccounts.tsx:94
 msgid "Blocked Accounts"
 msgstr "已屏蔽账户"
@@ -3237,7 +3230,7 @@ msgstr "需要相机权限"
 #: src/screens/Settings/components/ChangeHandleDialog.tsx:88
 #: src/screens/Settings/components/ChangePasswordDialog.tsx:242
 #: src/screens/Settings/components/ChangePasswordDialog.tsx:248
-#: src/screens/Settings/Settings.tsx:334
+#: src/screens/Settings/Settings.tsx:343
 #: src/screens/Takendown.tsx:103
 #: src/screens/Takendown.tsx:106
 #: src/view/com/composer/Composer.tsx:1924
@@ -3366,6 +3359,11 @@ msgstr "更改账户代码"
 msgid "Change hosting provider"
 msgstr "更改托管服务提供商"
 
+#. placeholder {0}: index + 1
+#: src/view/com/composer/poll/PollComposer.tsx:314
+msgid "Change image for option {0}"
+msgstr "更换选项 {0} 的图片"
+
 #: src/components/moderation/ReportDialog/index.tsx:540
 msgid "Change moderation service"
 msgstr "更改内容审核提供方"
@@ -3430,7 +3428,7 @@ msgid "Channel"
 msgstr "通道"
 
 #: src/lib/hooks/useNotificationHandler.ts:152
-#: src/Navigation.tsx:560
+#: src/Navigation.tsx:569
 #: src/view/shell/bottom-bar/BottomBar.tsx:246
 #: src/view/shell/desktop/LeftNav.tsx:761
 #: src/view/shell/Drawer.tsx:606
@@ -3490,7 +3488,7 @@ msgstr "对话所有者无法离开对话。"
 msgid "Chat recipient is not followed by the sender."
 msgstr "对话收信人未被发信人关注。"
 
-#: src/Navigation.tsx:580
+#: src/Navigation.tsx:589
 msgid "Chat request inbox"
 msgstr "对话邀请收件箱"
 
@@ -3500,7 +3498,7 @@ msgid "Chat requests"
 msgstr "对话邀请"
 
 #: src/components/dms/ConvoMenu.tsx:88
-#: src/Navigation.tsx:575
+#: src/Navigation.tsx:584
 #: src/screens/Messages/ChatList.tsx:97
 #: src/screens/Messages/ChatList.tsx:101
 #: src/screens/Messages/ChatList.tsx:671
@@ -3668,11 +3666,11 @@ msgstr ""
 msgid "Clear all recent searches?"
 msgstr ""
 
-#: src/screens/Settings/Settings.tsx:534
+#: src/screens/Settings/Settings.tsx:543
 msgid "Clear all storage data"
 msgstr "清除所有数据"
 
-#: src/screens/Settings/Settings.tsx:536
+#: src/screens/Settings/Settings.tsx:545
 msgid "Clear all storage data (restart after this)"
 msgstr "清除所有数据（并重新启动应用）"
 
@@ -3884,6 +3882,10 @@ msgstr "关闭密码更新警告"
 msgid "Closes post composer and discards post draft"
 msgstr "关闭编辑器并舍弃草稿"
 
+#: src/components/Post/Embed/PollEmbed.tsx:518
+msgid "Closes the poll for everyone"
+msgstr "为所有人结束投票"
+
 #: src/screens/Notifications/components/NotificationItem/Item/group.tsx:286
 #: src/screens/Notifications/components/NotificationItem/Item/group.tsx:493
 msgid "Collapse list of users"
@@ -3919,7 +3921,7 @@ msgid "Communication sent"
 msgstr ""
 
 #: src/components/PolicyUpdateOverlay/updates/202508/index.tsx:57
-#: src/Navigation.tsx:400
+#: src/Navigation.tsx:401
 #: src/screens/ModerationInbox/components/ReportActionSummary.tsx:48
 #: src/screens/ModerationInbox/Notice.tsx:245
 #: src/view/screens/CommunityGuidelines.tsx:30
@@ -3949,11 +3951,11 @@ msgstr "撰写最多 {0, plural,other {# 个字符}} 的帖文"
 msgid "Compose reply"
 msgstr "撰写回复"
 
-#: src/view/com/composer/Composer.tsx:2801
+#: src/view/com/composer/Composer.tsx:2807
 msgid "Compressing GIF..."
 msgstr "正在压缩 GIF……"
 
-#: src/view/com/composer/Composer.tsx:2803
+#: src/view/com/composer/Composer.tsx:2809
 #: src/view/com/composer/videos/VideoTranscodeProgress.tsx:52
 msgid "Compressing video..."
 msgstr "正在压缩视频……"
@@ -4048,12 +4050,12 @@ msgstr ""
 msgid "Content & Media"
 msgstr "内容与媒体"
 
-#: src/screens/Settings/Settings.tsx:234
-#: src/screens/Settings/Settings.tsx:237
+#: src/screens/Settings/Settings.tsx:235
+#: src/screens/Settings/Settings.tsx:238
 msgid "Content and media"
 msgstr "内容与媒体"
 
-#: src/Navigation.tsx:518
+#: src/Navigation.tsx:519
 msgid "Content and Media"
 msgstr "内容与媒体"
 
@@ -4201,7 +4203,7 @@ msgstr "已将链接复制至剪贴板"
 #: src/components/dms/ChatInvite/Root.tsx:101
 #: src/components/dms/MessageContextMenu.tsx:96
 #: src/components/PostControls/DiscoverDebug.tsx:36
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:276
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:289
 #: src/components/PostControls/ShareMenu/ShareMenuItems.tsx:104
 #: src/components/ShareDialog/ShareSheet.tsx:127
 #: src/lib/sharing.ts:42
@@ -4320,8 +4322,8 @@ msgstr "复制信息文本"
 msgid "Copy post at:// URI"
 msgstr "复制帖文 at:// 链接"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:576
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:578
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:741
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:743
 msgid "Copy post text"
 msgstr "复制帖文文字"
 
@@ -4339,10 +4341,14 @@ msgstr "复制 TXT 记录值"
 
 #: src/components/PolicyUpdateOverlay/updates/202508/index.tsx:48
 #: src/components/PolicyUpdateOverlay/updates/202508/index.tsx:121
-#: src/Navigation.tsx:405
+#: src/Navigation.tsx:406
 #: src/view/screens/CopyrightPolicy.tsx:27
 msgid "Copyright Policy"
 msgstr "版权许可"
+
+#: src/view/com/composer/poll/PollComposer.tsx:123
+msgid "Could not add image. Please try again."
+msgstr "无法添加图片，请重试。"
 
 #: src/features/inviteFriends/InviteFriendsDialogInner.tsx:80
 msgid "Could not capture QR code"
@@ -4364,7 +4370,7 @@ msgstr "无法复制——请重试"
 msgid "Could not download – please try again"
 msgstr "无法下载——请重试"
 
-#: src/components/Post/Embed/PollEmbed.tsx:117
+#: src/components/Post/Embed/PollEmbed.tsx:158
 msgid "Could not end the poll. Please try again."
 msgstr "结束投票失败，请重试。"
 
@@ -4470,7 +4476,7 @@ msgstr "无法上传联系人。{0}"
 msgid "Could not upload contacts. You need to re-verify your phone number to proceed"
 msgstr "无法上传通讯录，你需要重新验证电话号码以继续"
 
-#: src/components/Post/Embed/PollEmbed.tsx:96
+#: src/components/Post/Embed/PollEmbed.tsx:137
 msgid "Could not vote. Please try again."
 msgstr "投票失败，请重试。"
 
@@ -4537,7 +4543,7 @@ msgstr "为新手包创建二维码"
 
 #: src/components/StarterPack/ProfileStarterPacks.tsx:206
 #: src/components/StarterPack/ProfileStarterPacks.tsx:315
-#: src/Navigation.tsx:611
+#: src/Navigation.tsx:620
 #: src/view/screens/Profile.tsx:629
 #: src/view/screens/Profile.tsx:630
 msgid "Create a Starter Pack"
@@ -4677,7 +4683,7 @@ msgstr "当前对话"
 msgid "Current status:"
 msgstr ""
 
-#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:152
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:254
 msgid "Current version of post"
 msgstr ""
 
@@ -4730,13 +4736,17 @@ msgstr "黎明"
 msgid "Day"
 msgstr "白天"
 
+#: src/view/com/composer/poll/PollComposer.tsx:202
+msgid "Days"
+msgstr "天"
+
 #: src/screens/Settings/AccountSettings.tsx:184
 #: src/screens/Settings/AccountSettings.tsx:189
 #: src/screens/Settings/components/DeactivateAccountDialog.tsx:73
 msgid "Deactivate account"
 msgstr "停用账户"
 
-#: src/screens/Settings/Settings.tsx:499
+#: src/screens/Settings/Settings.tsx:508
 msgid "Debug Moderation"
 msgstr "调试内容审核"
 
@@ -4757,7 +4767,7 @@ msgid "Default icons"
 msgstr "默认图标"
 
 #: src/components/dms/MessageOverlays.tsx:184
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:826
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:1011
 #: src/screens/ProfileList/components/MoreOptionsMenu.tsx:335
 #: src/screens/Settings/AppPasswords.tsx:214
 #: src/screens/StarterPack/StarterPackScreen.tsx:637
@@ -4789,8 +4799,8 @@ msgstr "要删除应用密码吗？"
 msgid "Delete chat"
 msgstr "删除对话"
 
-#: src/screens/Settings/Settings.tsx:504
-#: src/screens/Settings/Settings.tsx:506
+#: src/screens/Settings/Settings.tsx:513
+#: src/screens/Settings/Settings.tsx:515
 msgid "Delete chat declaration record"
 msgstr "删除对话声明记录"
 
@@ -4827,8 +4837,8 @@ msgstr "仅为我删除信息"
 msgid "Delete my account"
 msgstr "删除我的账户"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:810
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:812
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:995
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:997
 #: src/view/com/composer/Composer.tsx:1820
 msgid "Delete post"
 msgstr "删除帖文"
@@ -4846,11 +4856,11 @@ msgstr "要删除新手包吗？"
 msgid "Delete this list?"
 msgstr "要删除此列表吗？"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:823
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:1008
 msgid "Delete this post?"
 msgstr "要删除这则帖文吗？"
 
-#: src/components/Post/Embed/index.tsx:263
+#: src/components/Post/Embed/index.tsx:269
 msgid "Deleted"
 msgstr "已删除"
 
@@ -4897,12 +4907,12 @@ msgstr ""
 msgid "Descriptive alt text"
 msgstr "扩充描述替代文本"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:714
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:724
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:899
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:909
 msgid "Detach quote"
 msgstr "分离引用"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:860
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:1045
 msgid "Detach quote post?"
 msgstr "要分离引用帖文吗？"
 
@@ -4920,8 +4930,8 @@ msgctxt "toast"
 msgid "Developer mode enabled"
 msgstr "已启用开发者模式"
 
-#: src/screens/Settings/Settings.tsx:316
-#: src/screens/Settings/Settings.tsx:319
+#: src/screens/Settings/Settings.tsx:325
+#: src/screens/Settings/Settings.tsx:328
 msgid "Developer options"
 msgstr "开发者选项"
 
@@ -5068,7 +5078,7 @@ msgstr "跳过"
 msgid "Dismiss banner"
 msgstr "忽略横幅提示"
 
-#: src/view/com/composer/Composer.tsx:2743
+#: src/view/com/composer/Composer.tsx:2749
 msgid "Dismiss error"
 msgstr "忽略错误"
 
@@ -5347,8 +5357,8 @@ msgstr "编辑群组名称"
 msgid "Edit image"
 msgstr "编辑图片"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:791
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:804
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:976
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:989
 msgid "Edit interaction settings"
 msgstr "编辑互动选项"
 
@@ -5389,7 +5399,7 @@ msgstr "编辑直播状态"
 msgid "Edit moderation list"
 msgstr "编辑内容审核列表"
 
-#: src/Navigation.tsx:415
+#: src/Navigation.tsx:416
 #: src/view/screens/Feeds.tsx:514
 msgid "Edit My Feeds"
 msgstr "编辑我的动态源"
@@ -5450,7 +5460,7 @@ msgstr "编辑用户列表"
 msgid "Edit who can reply"
 msgstr "编辑哪些人可以回复"
 
-#: src/Navigation.tsx:616
+#: src/Navigation.tsx:625
 msgid "Edit your Starter Pack"
 msgstr "编辑你的新手包"
 
@@ -5592,13 +5602,13 @@ msgstr ""
 msgid "End of feed"
 msgstr "已浏览到末尾"
 
-#: src/components/Post/Embed/PollEmbed.tsx:261
-#: src/components/Post/Embed/PollEmbed.tsx:267
-#: src/components/Post/Embed/PollEmbed.tsx:281
+#: src/components/Post/Embed/PollEmbed.tsx:517
+#: src/components/Post/Embed/PollEmbed.tsx:523
+#: src/components/Post/Embed/PollEmbed.tsx:536
 msgid "End poll"
 msgstr "结束投票"
 
-#: src/components/Post/Embed/PollEmbed.tsx:276
+#: src/components/Post/Embed/PollEmbed.tsx:531
 msgid "End this poll?"
 msgstr "结束这个投票？"
 
@@ -5607,7 +5617,9 @@ msgstr "结束这个投票？"
 msgid "ENDED"
 msgstr ""
 
-#: src/components/Post/Embed/PollEmbed.tsx:256
+#: src/components/Post/Embed/PollEmbed.tsx:181
+#: src/components/Post/Embed/PollEmbed.tsx:191
+#: src/components/Post/Embed/PollEmbed.tsx:201
 msgid "Ends in {distance}"
 msgstr "剩余 {distance}"
 
@@ -5692,7 +5704,7 @@ msgstr "娱乐"
 msgid "Equal-height cards"
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:2821
+#: src/view/com/composer/Composer.tsx:2827
 #: src/view/com/util/error/ErrorScreen.tsx:40
 msgid "Error"
 msgstr "错误"
@@ -5810,7 +5822,7 @@ msgstr ""
 msgid "Expands or collapses post text"
 msgstr "展开或折叠帖文文本"
 
-#: src/lib/api/index.ts:514
+#: src/lib/api/index.ts:545
 msgid "Expected uri to resolve to a record"
 msgstr "URL 应解析为记录"
 
@@ -5849,7 +5861,7 @@ msgstr "血腥、露骨或其他可能引起不适的媒体内容。"
 msgid "Explicit sexual images."
 msgstr "露骨的色情图片。"
 
-#: src/Navigation.tsx:934
+#: src/Navigation.tsx:943
 #: src/screens/Atmosphere/index.tsx:50
 #: src/screens/Search/Shell.tsx:573
 #: src/view/shell/desktop/LeftNav.tsx:741
@@ -5946,7 +5958,7 @@ msgstr "无法删除对话"
 msgid "Failed to delete message"
 msgstr "无法删除信息"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:223
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:236
 msgid "Failed to delete post, please try again"
 msgstr "无法删除帖文，请重试"
 
@@ -6172,7 +6184,7 @@ msgstr "无法提交申诉，请重试。"
 msgid "Failed to submit appeal. Please try again."
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:255
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:268
 msgid "Failed to toggle thread mute, please try again"
 msgstr "无法隐藏讨论串，请重试"
 
@@ -6254,7 +6266,7 @@ msgstr ""
 msgid "Featured publications"
 msgstr ""
 
-#: src/Navigation.tsx:345
+#: src/Navigation.tsx:346
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/FeedSubjectPreview.tsx:51
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/FeedSubjectPreview.tsx:86
 #: src/screens/ModerationInbox/components/util/reportSubjectLabel.ts:52
@@ -6317,15 +6329,15 @@ msgstr "动态源不可用"
 msgid "Feedback"
 msgstr "反馈"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:307
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:325
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:320
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:338
 #: src/screens/Atmosphere/components/AtmosphereCardMenu.tsx:284
 #: src/screens/Atmosphere/components/AtmosphereCardMenu.tsx:299
 msgctxt "toast"
 msgid "Feedback sent to feed operator"
 msgstr "已提交反馈给动态源维护者"
 
-#: src/Navigation.tsx:596
+#: src/Navigation.tsx:605
 #: src/screens/Atmosphere/components/appCategories.ts:13
 #: src/screens/SavedFeeds.tsx:116
 #: src/screens/SavedFeeds.tsx:314
@@ -6407,6 +6419,10 @@ msgctxt "search"
 msgid "Filters"
 msgstr "筛选器"
 
+#: src/components/Post/Embed/PollEmbed.tsx:173
+msgid "Final results"
+msgstr "最终结果"
+
 #: src/screens/Onboarding/StepFinished/index.tsx:340
 msgid "Finalizing"
 msgstr "正在完成"
@@ -6434,13 +6450,13 @@ msgstr "去关注更多账户"
 
 #: src/features/inviteFriends/components/FollowersPromoBanner.tsx:52
 #: src/screens/Settings/FindContactsSettings.tsx:87
-#: src/screens/Settings/Settings.tsx:245
-#: src/screens/Settings/Settings.tsx:248
+#: src/screens/Settings/Settings.tsx:254
+#: src/screens/Settings/Settings.tsx:257
 msgid "Find and invite friends"
 msgstr "寻找并邀请朋友"
 
-#: src/Navigation.tsx:497
-#: src/Navigation.tsx:638
+#: src/Navigation.tsx:498
+#: src/Navigation.tsx:647
 msgid "Find Contacts"
 msgstr "寻找联系人"
 
@@ -6640,7 +6656,7 @@ msgid "Followers can join"
 msgstr "关注者可以加入"
 
 #. placeholder {0}: route.params.name
-#: src/Navigation.tsx:299
+#: src/Navigation.tsx:300
 msgid "Followers of @{0} that you know"
 msgstr "你认识的这些人也关注了 @{0}"
 
@@ -6693,7 +6709,7 @@ msgstr ""
 msgid "Following feed preferences"
 msgstr "“Following”动态源偏好设置"
 
-#: src/Navigation.tsx:421
+#: src/Navigation.tsx:422
 #: src/screens/Settings/FollowingFeedPreferences.tsx:57
 msgid "Following Feed Preferences"
 msgstr "“Following”动态源偏好设置"
@@ -6964,7 +6980,7 @@ msgstr "开始吧"
 msgid "GIF"
 msgstr "GIF"
 
-#: src/view/com/composer/Composer.tsx:2826
+#: src/view/com/composer/Composer.tsx:2832
 msgid "GIF uploaded"
 msgstr "已上传 GIF"
 
@@ -7149,7 +7165,7 @@ msgctxt "toast"
 msgid "Group chat name updated"
 msgstr "已更新群组对话名称"
 
-#: src/Navigation.tsx:565
+#: src/Navigation.tsx:574
 #: src/screens/Messages/ConversationSettings/index.tsx:111
 msgid "Group chat settings"
 msgstr "群组对话设置"
@@ -7194,7 +7210,7 @@ msgstr "群组名称"
 msgid "Group name is too long. {MAX_GROUP_NAME_GRAPHEME_LENGTH, plural, other {The maximum number of characters is #.}}"
 msgstr "群组名称太长，{MAX_GROUP_NAME_GRAPHEME_LENGTH, plural,other {不能超过 # 个字符。}}"
 
-#: src/screens/Settings/Settings.tsx:484
+#: src/screens/Settings/Settings.tsx:493
 msgid "GrowthBook"
 msgstr "GrowthBook"
 
@@ -7251,7 +7267,7 @@ msgstr "有害或高风险活动"
 msgid "Harming or endangering minors"
 msgstr "伤害或危及未成年人安全"
 
-#: src/Navigation.tsx:549
+#: src/Navigation.tsx:558
 msgid "Hashtag"
 msgstr "标签"
 
@@ -7285,8 +7301,8 @@ msgstr ""
 msgid "Held by Bluesky for 7 days to prevent abuse, then deleted"
 msgstr "由 Bluesky 保留 7 天以防止滥用，并在之后删除"
 
-#: src/screens/Settings/Settings.tsx:282
-#: src/screens/Settings/Settings.tsx:285
+#: src/screens/Settings/Settings.tsx:291
+#: src/screens/Settings/Settings.tsx:294
 #: src/view/shell/desktop/RightNav.tsx:127
 #: src/view/shell/desktop/RightNav.tsx:130
 #: src/view/shell/Drawer.tsx:520
@@ -7336,7 +7352,7 @@ msgstr ""
 #: src/components/moderation/ContentHider.tsx:208
 #: src/components/moderation/LabelPreference.tsx:141
 #: src/components/moderation/PostHider.tsx:137
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:834
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:1019
 #: src/lib/moderation/useLabelBehaviorDescription.ts:18
 #: src/lib/moderation/useLabelBehaviorDescription.ts:23
 #: src/lib/moderation/useLabelBehaviorDescription.ts:28
@@ -7360,18 +7376,18 @@ msgstr "隐藏列表"
 msgid "Hide password"
 msgstr "隐藏密码"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:674
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:677
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:859
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:862
 msgid "Hide post for me"
 msgstr "仅为我隐藏这则帖文"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:688
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:698
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:873
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:883
 msgid "Hide reply for everyone"
 msgstr "为所有人隐藏回复"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:674
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:677
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:859
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:862
 msgid "Hide reply for me"
 msgstr "仅为我隐藏回复"
 
@@ -7384,19 +7400,19 @@ msgstr "在动态中隐藏转发帖文"
 msgid "Hide this card"
 msgstr "隐藏这张卡片"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:831
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:1016
 msgid "Hide this post?"
 msgstr "要隐藏这则帖文吗？"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:831
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:867
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:1016
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:1052
 msgid "Hide this reply?"
 msgstr "要隐藏这则回复吗？"
 
 #: src/components/Post/Translated/index.tsx:213
 #: src/components/Post/Translated/index.tsx:347
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:551
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:553
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:716
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:718
 msgid "Hide translation"
 msgstr "隐藏翻译"
 
@@ -7470,8 +7486,8 @@ msgstr "抱歉，我们无法加载该内容审核提供服务方。"
 msgid "Hold up! We’re gradually giving access to video, and you’re still waiting in line. Check back soon!"
 msgstr "请稍等！我们正在逐步开放上传视频的权限。你目前仍在等待队伍中，请稍后再回来查看！"
 
-#: src/Navigation.tsx:929
-#: src/Navigation.tsx:950
+#: src/Navigation.tsx:938
+#: src/Navigation.tsx:959
 #: src/view/shell/bottom-bar/BottomBar.tsx:200
 #: src/view/shell/desktop/LeftNav.tsx:729
 #: src/view/shell/Drawer.tsx:580
@@ -7497,6 +7513,10 @@ msgstr "托管服务提供商：{0}"
 #: src/screens/Login/LoginForm.tsx:612
 msgid "Hosting provider: Bluesky"
 msgstr "托管服务提供商：Bluesky"
+
+#: src/view/com/composer/poll/PollComposer.tsx:208
+msgid "Hours"
+msgstr "小时"
 
 #: src/components/contacts/components/InviteInfo.tsx:54
 msgid "How it works:"
@@ -7580,7 +7600,7 @@ msgstr "若你拥有自己的域名，你可以将其用作自己的账户代码
 msgid "If you need to update your email, <0>click here</0>."
 msgstr "如果你需要更新你的电子邮箱，请<0>点击这里</0>。"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:824
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:1009
 msgid "If you remove this post, you won't be able to recover it."
 msgstr "如果你删除这则帖文，则以后将无法恢复。"
 
@@ -7868,7 +7888,7 @@ msgstr "无效的群组对话代码。"
 msgid "Invalid handle. Please try a different one."
 msgstr "账户代码无效，请尝试输入另一个。"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:395
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:408
 msgctxt "toast"
 msgid "Invalid interaction settings."
 msgstr "无效的互动选项。"
@@ -8001,7 +8021,7 @@ msgid "It's just you right now! Add more people to your starter pack by searchin
 msgstr "现在只有你一个！通过上面的列表将更多人添加到你的新手包里面。"
 
 #. placeholder {0}: videoState.jobId
-#: src/view/com/composer/Composer.tsx:2762
+#: src/view/com/composer/Composer.tsx:2768
 msgid "Job ID: {0}"
 msgstr "作业 ID：{0}"
 
@@ -8072,8 +8092,8 @@ msgstr ""
 msgid "Label removed"
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:629
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:631
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:794
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:796
 msgid "Label reply for algo"
 msgstr "为算法标记回复"
 
@@ -8120,13 +8140,13 @@ msgstr ""
 msgid "Language"
 msgstr "语言"
 
-#: src/Navigation.tsx:272
+#: src/Navigation.tsx:273
 msgid "Language Settings"
 msgstr "语言设置"
 
 #: src/screens/Settings/LanguageSettings.tsx:99
-#: src/screens/Settings/Settings.tsx:268
-#: src/screens/Settings/Settings.tsx:271
+#: src/screens/Settings/Settings.tsx:277
+#: src/screens/Settings/Settings.tsx:280
 msgid "Languages"
 msgstr "语言"
 
@@ -8355,8 +8375,8 @@ msgstr "喜欢此动态源"
 msgid "Like this labeler"
 msgstr "喜欢此标记者"
 
-#: src/Navigation.tsx:350
-#: src/Navigation.tsx:355
+#: src/Navigation.tsx:351
+#: src/Navigation.tsx:356
 msgid "Liked by"
 msgstr "喜欢的用户"
 
@@ -8461,7 +8481,7 @@ msgstr ""
 msgid "Links to these sites show as a green support button."
 msgstr ""
 
-#: src/Navigation.tsx:305
+#: src/Navigation.tsx:306
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/ListSubjectPreview.tsx:50
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/ListSubjectPreview.tsx:91
 #: src/screens/ModerationInbox/components/util/reportSubjectLabel.ts:50
@@ -8565,7 +8585,7 @@ msgctxt "toast"
 msgid "List unmuted"
 msgstr "已取消隐藏该列表"
 
-#: src/Navigation.tsx:206
+#: src/Navigation.tsx:207
 #: src/view/screens/Lists.tsx:60
 #: src/view/screens/Profile.tsx:268
 #: src/view/screens/Profile.tsx:276
@@ -8737,7 +8757,7 @@ msgstr "锁定此群组对话"
 msgid "Locked"
 msgstr "已锁定"
 
-#: src/Navigation.tsx:380
+#: src/Navigation.tsx:381
 msgid "Log"
 msgstr "日志"
 
@@ -9015,7 +9035,7 @@ msgstr "信息选项"
 
 #. Share target that opens the iPhone’s Messages app
 #: src/components/ShareDialog/SharePlatformIcon.tsx:173
-#: src/Navigation.tsx:944
+#: src/Navigation.tsx:953
 msgid "Messages"
 msgstr "信息"
 
@@ -9036,6 +9056,10 @@ msgstr "午夜"
 msgid "Minor harassment or bullying"
 msgstr "轻度骚扰或霸凌行为"
 
+#: src/view/com/composer/poll/PollComposer.tsx:214
+msgid "Minutes"
+msgstr "分钟"
+
 #: src/components/moderation/ReportDialog/utils/useReportOptions.ts:35
 msgid "Misleading"
 msgstr "误导"
@@ -9048,11 +9072,11 @@ msgstr "缺失媒体文件"
 msgid "Mixed content and sizes"
 msgstr ""
 
-#: src/Navigation.tsx:221
+#: src/Navigation.tsx:222
 msgid "Mod inbox settings"
 msgstr "审核收件箱设置"
 
-#: src/Navigation.tsx:211
+#: src/Navigation.tsx:212
 #: src/screens/Moderation/index.tsx:102
 msgid "Moderation"
 msgstr "内容审核"
@@ -9062,7 +9086,7 @@ msgid "Moderation details"
 msgstr "内容审核详情"
 
 #: src/lib/hooks/useNotificationHandler.ts:240
-#: src/Navigation.tsx:216
+#: src/Navigation.tsx:217
 #: src/screens/Moderation/index.tsx:291
 #: src/screens/ModerationInbox/index.tsx:98
 msgid "Moderation inbox"
@@ -9103,7 +9127,7 @@ msgstr "已更新内容审核列表"
 msgid "Moderation lists"
 msgstr "内容审核列表"
 
-#: src/Navigation.tsx:236
+#: src/Navigation.tsx:237
 #: src/view/screens/ModerationModlists.tsx:60
 msgid "Moderation Lists"
 msgstr "内容审核列表"
@@ -9117,13 +9141,13 @@ msgstr ""
 msgid "moderation settings"
 msgstr "内容审核设置"
 
-#: src/Navigation.tsx:365
+#: src/Navigation.tsx:366
 msgid "Moderation states"
 msgstr "内容审核状态"
 
 #: src/screens/Moderation/index.tsx:308
-#: src/screens/Settings/Settings.tsx:209
-#: src/screens/Settings/Settings.tsx:220
+#: src/screens/Settings/Settings.tsx:210
+#: src/screens/Settings/Settings.tsx:221
 msgid "Moderation tools"
 msgstr "内容审核工具"
 
@@ -9198,8 +9222,8 @@ msgstr "隐藏"
 msgid "Mute {0}"
 msgstr "隐藏 {0}"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:753
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:759
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:938
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:944
 #: src/view/com/profile/ProfileMenu.tsx:486
 #: src/view/com/profile/ProfileMenu.tsx:493
 msgid "Mute account"
@@ -9255,13 +9279,13 @@ msgstr "仅隐藏包含该字词的标签"
 msgid "Mute this word until you unmute it"
 msgstr "将这个字词隐藏，直到你取消为止"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:644
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:647
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:809
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:812
 msgid "Mute thread"
 msgstr "隐藏讨论串"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:657
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:659
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:822
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:824
 msgid "Mute words & tags"
 msgstr "隐藏字词和标签"
 
@@ -9277,7 +9301,7 @@ msgstr "已隐藏"
 msgid "Muted accounts"
 msgstr "已隐藏账户"
 
-#: src/Navigation.tsx:241
+#: src/Navigation.tsx:242
 #: src/view/screens/ModerationMutedAccounts.tsx:107
 msgid "Muted Accounts"
 msgstr "已隐藏账户"
@@ -9764,7 +9788,7 @@ msgstr "仅限发布者可以引用这则帖文。"
 msgid "No one can send messages"
 msgstr "没有人可以发送信息"
 
-#: src/components/Post/Embed/PollEmbed.tsx:278
+#: src/components/Post/Embed/PollEmbed.tsx:533
 msgid "No one will be able to vote after the poll ends. This cannot be undone."
 msgstr "投票结束后将无法再投票，且无法撤销。"
 
@@ -9937,7 +9961,7 @@ msgstr "此功能无法在这个平台上使用。"
 msgid "Not followed by anyone you’re following"
 msgstr "没有被任何你认识的人关注"
 
-#: src/Navigation.tsx:191
+#: src/Navigation.tsx:192
 #: src/view/screens/Profile.tsx:154
 msgid "Not Found"
 msgstr "找不到"
@@ -9962,14 +9986,14 @@ msgstr "注：这则帖文仅对已登录用户可见。"
 msgid "Nothing saved yet"
 msgstr "目前没有收藏内容"
 
-#: src/Navigation.tsx:231
+#: src/Navigation.tsx:232
 #: src/screens/ModerationInbox/Notice.tsx:131
 msgid "Notice"
 msgstr "通知"
 
 #: src/components/dialogs/NotificationSettingsDialog.tsx:72
-#: src/Navigation.tsx:504
-#: src/Navigation.tsx:591
+#: src/Navigation.tsx:505
+#: src/Navigation.tsx:600
 #: src/screens/Notifications/index.tsx:662
 msgid "Notification settings"
 msgstr "通知设置"
@@ -9983,14 +10007,14 @@ msgstr ""
 msgid "Notification sounds"
 msgstr "通知提示音"
 
-#: src/Navigation.tsx:586
-#: src/Navigation.tsx:939
+#: src/Navigation.tsx:595
+#: src/Navigation.tsx:948
 #: src/screens/Messages/Settings.tsx:255
 #: src/screens/Notifications/ActivityList.tsx:29
 #: src/screens/Notifications/index.tsx:656
 #: src/screens/Settings/NotificationSettings/ActivityNotificationSettings.tsx:93
-#: src/screens/Settings/Settings.tsx:226
-#: src/screens/Settings/Settings.tsx:229
+#: src/screens/Settings/Settings.tsx:227
+#: src/screens/Settings/Settings.tsx:230
 #: src/view/shell/bottom-bar/BottomBar.tsx:283
 #: src/view/shell/desktop/LeftNav.tsx:752
 #: src/view/shell/Drawer.tsx:633
@@ -10064,7 +10088,7 @@ msgstr ""
 msgid "on<0><1/><2><3/></2></0>"
 msgstr "于<0><1/><2><3/></2></0>"
 
-#: src/screens/Settings/Settings.tsx:424
+#: src/screens/Settings/Settings.tsx:433
 msgid "Onboarding reset"
 msgstr "重新开始入门引导"
 
@@ -10291,7 +10315,7 @@ msgid "Open drawer menu"
 msgstr "开启抽屉菜单"
 
 #: src/screens/Messages/components/MessageComposer.tsx:268
-#: src/view/com/composer/Composer.tsx:2388
+#: src/view/com/composer/Composer.tsx:2394
 msgid "Open emoji picker"
 msgstr "开启表情符号选择器"
 
@@ -10326,8 +10350,8 @@ msgstr "开启群组对话"
 msgid "Open group chat settings"
 msgstr "开启群组对话设置"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:561
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:567
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:726
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:732
 msgid "Open in Google Translate"
 msgstr "在 Google 翻译中开启"
 
@@ -10364,7 +10388,7 @@ msgstr ""
 msgid "Open message options"
 msgstr "开启信息选项"
 
-#: src/screens/Settings/Settings.tsx:497
+#: src/screens/Settings/Settings.tsx:506
 msgid "Open moderation debug page"
 msgstr "开启内容审核调试页面"
 
@@ -10376,8 +10400,8 @@ msgstr "开启隐藏字词和标签设置"
 msgid "Open pack"
 msgstr "开启新手包"
 
-#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:169
-#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:173
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:271
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:275
 #: src/screens/ModerationInbox/components/SubjectPreview.tsx:51
 msgid "Open post"
 msgstr "开启帖文"
@@ -10412,15 +10436,15 @@ msgstr ""
 msgid "Open Starter Pack menu"
 msgstr "开启新手包菜单"
 
-#: src/screens/Settings/Settings.tsx:490
+#: src/screens/Settings/Settings.tsx:499
 msgid "Open storybook page"
 msgstr "开启 Storybook 页面"
 
-#: src/screens/Settings/Settings.tsx:475
+#: src/screens/Settings/Settings.tsx:484
 msgid "Open system log"
 msgstr "开启系统日志"
 
-#: src/components/Post/Embed/PollEmbed.tsx:248
+#: src/components/Post/Embed/PollEmbed.tsx:187
 msgid "Open the original post to vote"
 msgstr "打开原帖投票"
 
@@ -10525,6 +10549,14 @@ msgstr "开启链接 {0}"
 msgid "Opens live status dialog"
 msgstr "打开直播状态对话框"
 
+#: src/view/com/composer/poll/PollComposer.tsx:320
+msgid "Opens photo library to add an image to this option"
+msgstr "打开照片库为此选项添加图片"
+
+#: src/view/com/composer/poll/PollComposer.tsx:319
+msgid "Opens photo library to replace this option image"
+msgstr "打开照片库替换此选项的图片"
+
 #: src/view/com/composer/select-language/PostLanguageSelect.tsx:198
 msgid "Opens post language settings"
 msgstr "开启帖文语言设置"
@@ -10601,7 +10633,7 @@ msgid "Opted out of this Starter Pack"
 msgstr "已选择退出此新手包"
 
 #. placeholder {0}: index + 1
-#: src/view/com/composer/poll/PollComposer.tsx:92
+#: src/view/com/composer/poll/PollComposer.tsx:276
 msgid "Option {0}"
 msgstr "选项 {0}"
 
@@ -10767,12 +10799,12 @@ msgid "People {ownerName} follows can request to join"
 msgstr "{ownerName} 的关注者可以申请加入"
 
 #. placeholder {0}: route.params.name
-#: src/Navigation.tsx:292
+#: src/Navigation.tsx:293
 msgid "People followed by @{0}"
 msgstr "被 @{0} 关注的用户"
 
 #. placeholder {0}: route.params.name
-#: src/Navigation.tsx:285
+#: src/Navigation.tsx:286
 msgid "People following @{0}"
 msgstr "关注 @{0} 的用户"
 
@@ -10890,8 +10922,8 @@ msgstr "固定到主页"
 msgid "Pin to Home"
 msgstr "固定到主页"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:520
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:525
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:685
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:690
 msgid "Pin to your profile"
 msgstr "固定到你的个人资料"
 
@@ -11110,20 +11142,16 @@ msgstr "请在以下栏位填写你的信息："
 msgid "Politics"
 msgstr "政治"
 
-#: src/view/com/composer/poll/PollComposer.tsx:73
-msgid "Poll"
-msgstr "投票"
-
-#: src/view/com/composer/poll/PollComposer.tsx:130
-msgid "Poll duration"
+#: src/view/com/composer/poll/PollComposer.tsx:198
+msgid "Poll length"
 msgstr "投票时长"
 
 #. placeholder {0}: index + 1
-#: src/view/com/composer/poll/PollComposer.tsx:91
+#: src/view/com/composer/poll/PollComposer.tsx:275
 msgid "Poll option {0}"
 msgstr "投票选项 {0}"
 
-#: src/components/Post/Embed/PollEmbed.tsx:151
+#: src/components/Post/Embed/PollEmbed.tsx:383
 msgid "Poll result"
 msgstr "投票结果"
 
@@ -11200,10 +11228,10 @@ msgstr ""
 #. placeholder {0}: author.handle
 #. placeholder {0}: route.params.name
 #: src/lib/hooks/useSetPostTitle.ts:15
-#: src/Navigation.tsx:318
-#: src/Navigation.tsx:325
-#: src/Navigation.tsx:332
-#: src/Navigation.tsx:339
+#: src/Navigation.tsx:319
+#: src/Navigation.tsx:326
+#: src/Navigation.tsx:333
+#: src/Navigation.tsx:340
 msgid "Post by @{0}"
 msgstr "@{0} 的帖文"
 
@@ -11213,12 +11241,12 @@ msgstr "@{0} 的帖文"
 msgid "Post by @{0} on Bluesky"
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:203
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:216
 msgctxt "toast"
 msgid "Post deleted"
 msgstr "已删除帖文"
 
-#: src/lib/api/index.ts:195
+#: src/lib/api/index.ts:198
 msgid "Post failed to upload. Please check your Internet connection and try again."
 msgstr "帖文发布失败。请检查网络连接并重试。"
 
@@ -11243,7 +11271,7 @@ msgstr "你已隐藏这则帖文"
 msgid "Post interaction settings"
 msgstr "帖文互动选项"
 
-#: src/Navigation.tsx:252
+#: src/Navigation.tsx:253
 #: src/screens/ModerationInteractionSettings/index.tsx:36
 msgid "Post Interaction Settings"
 msgstr "帖文互动选项"
@@ -11281,7 +11309,7 @@ msgstr ""
 msgid "Post type"
 msgstr "帖文类型"
 
-#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:182
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:284
 msgid "Post unavailable"
 msgstr ""
 
@@ -11302,8 +11330,8 @@ msgstr ""
 
 #. placeholder {0}: i18n.date(POSTED_AT, { month: 'short', day: 'numeric', year: 'numeric', })
 #. placeholder {0}: i18n.date(new Date(record.createdAt), {dateStyle: 'medium'})
-#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:156
-#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:186
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:258
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:288
 #: src/screens/ModerationInbox/components/SubjectPreview.tsx:35
 msgid "Posted {0}"
 msgstr "发布于 {0}"
@@ -11406,13 +11434,13 @@ msgstr "首选语言"
 msgid "Privacy"
 msgstr "隐私"
 
-#: src/screens/Settings/Settings.tsx:201
-#: src/screens/Settings/Settings.tsx:204
+#: src/screens/Settings/Settings.tsx:202
+#: src/screens/Settings/Settings.tsx:205
 msgid "Privacy and security"
 msgstr "隐私与安全"
 
-#: src/Navigation.tsx:481
-#: src/Navigation.tsx:489
+#: src/Navigation.tsx:482
+#: src/Navigation.tsx:490
 #: src/screens/Settings/ActivityPrivacySettings.tsx:41
 #: src/screens/Settings/PrivacyAndSecuritySettings.tsx:47
 msgid "Privacy and Security"
@@ -11425,7 +11453,7 @@ msgstr "隐私与安全设置"
 
 #: src/components/PolicyUpdateOverlay/updates/202508/index.tsx:41
 #: src/components/PolicyUpdateOverlay/updates/202508/index.tsx:116
-#: src/Navigation.tsx:390
+#: src/Navigation.tsx:391
 #: src/screens/Settings/AboutSettings.tsx:103
 #: src/screens/Settings/AboutSettings.tsx:106
 #: src/screens/Signup/StepInfo/Policies.tsx:42
@@ -11440,15 +11468,15 @@ msgstr "隐私政策"
 msgid "Privacy violation of a minor"
 msgstr "侵犯未成年隐私"
 
-#: src/view/com/composer/Composer.tsx:2815
+#: src/view/com/composer/Composer.tsx:2821
 msgid "Processing GIF..."
 msgstr "正在处理 GIF……"
 
-#: src/view/com/composer/Composer.tsx:2817
+#: src/view/com/composer/Composer.tsx:2823
 msgid "Processing video..."
 msgstr "正在处理视频……"
 
-#: src/lib/api/index.ts:66
+#: src/lib/api/index.ts:69
 msgid "Processing..."
 msgstr "处理中……"
 
@@ -11574,11 +11602,11 @@ msgstr "已保存二维码至照片图库！"
 msgid "Quote post"
 msgstr "引用帖文"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:345
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:358
 msgid "Quote post was re-attached"
 msgstr "已重新关联引用帖文"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:344
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:357
 msgid "Quote post was successfully detached"
 msgstr "已成功分离引用帖文"
 
@@ -11609,8 +11637,8 @@ msgstr "超过速率限制——你在短时间内尝试修改账户代码的次
 msgid "Rate limit exceeded. Please try again later."
 msgstr "超出频率限制，请稍后再试。"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:713
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:723
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:898
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:908
 msgid "Re-attach quote"
 msgstr "重新关联引用帖文"
 
@@ -11799,7 +11827,7 @@ msgstr ""
 #: src/screens/Messages/ConversationSettings/Member.tsx:162
 #: src/screens/Messages/ConversationSettings/prompts.tsx:170
 #: src/screens/Moderation/index.tsx:536
-#: src/screens/Settings/Settings.tsx:710
+#: src/screens/Settings/Settings.tsx:719
 #: src/view/com/posts/PostFeedErrorMessage.tsx:219
 msgid "Remove"
 msgstr "移除"
@@ -11825,8 +11853,8 @@ msgstr "移除 {displayName}？"
 msgid "Remove {q}"
 msgstr "移除 {q}"
 
-#: src/screens/Settings/Settings.tsx:691
-#: src/screens/Settings/Settings.tsx:694
+#: src/screens/Settings/Settings.tsx:700
+#: src/screens/Settings/Settings.tsx:703
 msgid "Remove account"
 msgstr "移除账户"
 
@@ -11895,7 +11923,7 @@ msgstr "从对话中移除"
 msgid "Remove from my feeds"
 msgstr "从我的动态源中删除"
 
-#: src/screens/Settings/Settings.tsx:704
+#: src/screens/Settings/Settings.tsx:713
 msgid "Remove from quick access?"
 msgstr "要从快速访问中移除吗？"
 
@@ -11918,6 +11946,11 @@ msgstr "要从你的动态源中删除吗？"
 #: src/view/com/composer/photos/Gallery.tsx:229
 msgid "Remove image"
 msgstr "删除图片"
+
+#. placeholder {0}: index + 1
+#: src/view/com/composer/poll/PollComposer.tsx:351
+msgid "Remove image from option {0}"
+msgstr "移除选项 {0} 的图片"
 
 #: src/components/Gallery/Storybook.tsx:607
 msgid "Remove last"
@@ -11947,11 +11980,12 @@ msgid "Remove mute word from your list"
 msgstr "从你的隐藏字词列表中删除"
 
 #. placeholder {0}: index + 1
-#: src/view/com/composer/poll/PollComposer.tsx:101
+#: src/view/com/composer/poll/PollComposer.tsx:409
 msgid "Remove option {0}"
 msgstr "移除选项 {0}"
 
-#: src/view/com/composer/poll/PollComposer.tsx:76
+#: src/view/com/composer/poll/PollComposer.tsx:224
+#: src/view/com/composer/poll/PollComposer.tsx:234
 msgid "Remove poll"
 msgstr "移除投票"
 
@@ -12005,11 +12039,11 @@ msgstr "撤回认证"
 msgid "Remove your verification for this account?"
 msgstr "要撤回你对这个账户的认证吗？"
 
-#: src/components/Post/Embed/index.tsx:298
+#: src/components/Post/Embed/index.tsx:304
 msgid "Removed by author"
 msgstr "已被发布者删除"
 
-#: src/components/Post/Embed/index.tsx:296
+#: src/components/Post/Embed/index.tsx:302
 msgid "Removed by you"
 msgstr "你已删除"
 
@@ -12049,6 +12083,14 @@ msgstr "已删除不可用的服务"
 #: src/components/verification/VerificationRemovePrompt.tsx:32
 msgid "Removed verification"
 msgstr "已撤回认证"
+
+#: src/view/com/composer/poll/PollComposer.tsx:352
+msgid "Removes the image from this option"
+msgstr "移除此选项的图片"
+
+#: src/view/com/composer/poll/PollComposer.tsx:225
+msgid "Removes the poll from this post"
+msgstr "从这则帖文中移除投票"
 
 #: src/components/dialogs/MutedWords.tsx:543
 msgid "Renew"
@@ -12148,7 +12190,7 @@ msgstr "这则帖文的回复已被停用。"
 
 #: src/components/dms/MessageContextMenu.tsx:181
 #: src/components/dms/MessageContextMenu.tsx:184
-#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:99
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:174
 msgid "Reply"
 msgstr "回复"
 
@@ -12185,16 +12227,16 @@ msgstr "回复排序"
 msgid "Reply to {handle}"
 msgstr "回复 {handle}"
 
-#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:98
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:173
 msgid "Reply to {parentName}"
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:383
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:396
 msgctxt "toast"
 msgid "Reply visibility updated"
 msgstr "已更新回复可见性"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:382
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:395
 msgid "Reply was successfully hidden"
 msgstr "已成功隐藏回复"
 
@@ -12263,8 +12305,8 @@ msgstr "举报信息"
 msgid "Report photo"
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:779
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:781
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:964
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:966
 msgid "Report post"
 msgstr "举报帖文"
 
@@ -12465,7 +12507,7 @@ msgstr "已发送申请"
 msgid "Requests"
 msgstr "邀请"
 
-#: src/Navigation.tsx:570
+#: src/Navigation.tsx:579
 #: src/screens/Messages/JoinRequests.tsx:57
 #: src/screens/Messages/JoinRequests.tsx:429
 msgid "Requests to join"
@@ -12525,8 +12567,8 @@ msgstr "重新发送电子邮件"
 msgid "Resend Verification Email"
 msgstr "重新发送验证码电子邮件"
 
-#: src/screens/Settings/Settings.tsx:526
-#: src/screens/Settings/Settings.tsx:528
+#: src/screens/Settings/Settings.tsx:535
+#: src/screens/Settings/Settings.tsx:537
 msgid "Reset activity subscription nudge"
 msgstr "重置动态提醒功能提示"
 
@@ -12534,8 +12576,8 @@ msgstr "重置动态提醒功能提示"
 msgid "Reset code"
 msgstr "重置码"
 
-#: src/screens/Settings/Settings.tsx:511
-#: src/screens/Settings/Settings.tsx:513
+#: src/screens/Settings/Settings.tsx:520
+#: src/screens/Settings/Settings.tsx:522
 msgid "Reset onboarding state"
 msgstr "重置入门引导状态"
 
@@ -12782,7 +12824,7 @@ msgid "Saved Feeds"
 msgstr "已保存动态源"
 
 #: src/components/dialogs/nuxs/BookmarksAnnouncement.tsx:145
-#: src/Navigation.tsx:630
+#: src/Navigation.tsx:639
 #: src/screens/Bookmarks.tsx:61
 msgid "Saved Posts"
 msgstr "帖文收藏"
@@ -12817,7 +12859,7 @@ msgstr "扫描"
 
 #: src/features/inviteFriends/InviteScannerScreen.tsx:86
 #: src/features/inviteFriends/InviteScannerScreen.web.tsx:23
-#: src/Navigation.tsx:370
+#: src/Navigation.tsx:371
 msgid "Scan QR code"
 msgstr "扫描二维码"
 
@@ -12863,7 +12905,7 @@ msgstr "搜索"
 
 #. placeholder {0}: profile.handle
 #. placeholder {0}: route.params.name
-#: src/Navigation.tsx:311
+#: src/Navigation.tsx:312
 #: src/screens/Profile/ProfileSearch.tsx:37
 msgid "Search @{0}'s posts"
 msgstr "搜索 @{0} 的帖文"
@@ -13076,6 +13118,11 @@ msgstr ""
 #: src/screens/Onboarding/StepProfile/AvatarCreatorItems.tsx:67
 msgid "Select a color"
 msgstr "选择一个颜色"
+
+#: src/view/com/composer/poll/PollComposer.tsx:477
+#: src/view/com/composer/poll/PollComposer.tsx:502
+msgid "Select a poll length"
+msgstr "选择投票时长"
 
 #: src/components/moderation/ReportDialog/index.tsx:466
 msgid "Select a reason"
@@ -13360,8 +13407,8 @@ msgstr "手动设置托管服务提供商"
 msgid "Sets email for password reset"
 msgstr "设置用于重置密码的电子邮箱"
 
-#: src/Navigation.tsx:267
-#: src/screens/Settings/Settings.tsx:112
+#: src/Navigation.tsx:268
+#: src/screens/Settings/Settings.tsx:113
 #: src/view/shell/desktop/LeftNav.tsx:820
 #: src/view/shell/Drawer.tsx:780
 msgid "Settings"
@@ -13563,7 +13610,7 @@ msgstr "分享你的联系人来寻找朋友"
 msgid "Share your thoughts…"
 msgstr "分享你的想法……"
 
-#: src/Navigation.tsx:375
+#: src/Navigation.tsx:376
 msgid "Shared Preferences Tester"
 msgstr "共享偏好测试器"
 
@@ -13639,8 +13686,8 @@ msgstr "显示群组聊天更新"
 msgid "Show item {0} of {count}"
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:607
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:609
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:772
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:774
 #: src/screens/Atmosphere/components/AtmosphereCardMenu.tsx:295
 #: src/screens/Atmosphere/components/AtmosphereCardMenu.tsx:305
 msgid "Show less like this"
@@ -13664,8 +13711,8 @@ msgstr "显示可供选择的用户列表"
 msgid "Show more"
 msgstr "显示更多"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:599
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:601
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:764
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:766
 #: src/screens/Atmosphere/components/AtmosphereCardMenu.tsx:280
 #: src/screens/Atmosphere/components/AtmosphereCardMenu.tsx:290
 msgid "Show more like this"
@@ -13702,8 +13749,8 @@ msgstr "显示回复"
 msgid "Show replies as"
 msgstr "将回复显示为"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:687
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:697
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:872
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:882
 msgid "Show reply for everyone"
 msgstr "公开显示回复"
 
@@ -13753,7 +13800,7 @@ msgstr ""
 msgid "Shows information about when this post was created"
 msgstr "显示这则帖文的创建时间"
 
-#: src/screens/Settings/Settings.tsx:137
+#: src/screens/Settings/Settings.tsx:138
 msgid "Shows other accounts you can switch to"
 msgstr "显示可供你切换的其他账户"
 
@@ -13823,15 +13870,15 @@ msgstr "登录 Bluesky 或创建新账户"
 msgid "Sign in to request access to this group chat."
 msgstr "登录以申请加入此群组对话。"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:585
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:587
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:750
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:752
 msgid "Sign in to view post"
 msgstr "登录以查看帖文"
 
 #: src/ageAssurance/components/DataUnavailableScreen.tsx:22
-#: src/screens/Settings/Settings.tsx:299
-#: src/screens/Settings/Settings.tsx:301
-#: src/screens/Settings/Settings.tsx:333
+#: src/screens/Settings/Settings.tsx:308
+#: src/screens/Settings/Settings.tsx:310
+#: src/screens/Settings/Settings.tsx:342
 #: src/screens/SignupQueued.tsx:99
 #: src/screens/SignupQueued.tsx:102
 #: src/screens/Takendown.tsx:89
@@ -13845,7 +13892,7 @@ msgstr "登出"
 msgid "Sign Out"
 msgstr "登出"
 
-#: src/screens/Settings/Settings.tsx:330
+#: src/screens/Settings/Settings.tsx:339
 #: src/view/shell/desktop/LeftNav.tsx:263
 msgid "Sign out?"
 msgstr "确定要登出吗？"
@@ -14150,8 +14197,8 @@ msgstr "开始对话"
 msgid "Start chat with {displayName}"
 msgstr "与 {displayName} 开始对话"
 
-#: src/Navigation.tsx:601
-#: src/Navigation.tsx:606
+#: src/Navigation.tsx:610
+#: src/Navigation.tsx:615
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/StarterPackSubjectPreview.tsx:64
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/StarterPackSubjectPreview.tsx:122
 #: src/screens/ModerationInbox/components/util/reportSubjectLabel.ts:56
@@ -14240,7 +14287,7 @@ msgstr ""
 msgid "Step {0} of {1}"
 msgstr "第 {0} 步（共 {1} 步）"
 
-#: src/screens/Settings/Settings.tsx:429
+#: src/screens/Settings/Settings.tsx:438
 msgid "Storage cleared, you need to restart the app now."
 msgstr "已清除数据，请立即重新启动应用。"
 
@@ -14248,8 +14295,8 @@ msgstr "已清除数据，请立即重新启动应用。"
 msgid "Stored as part of a secure code for matching with others"
 msgstr "存储为安全代码的一部分，以匹配其他人"
 
-#: src/Navigation.tsx:360
-#: src/screens/Settings/Settings.tsx:492
+#: src/Navigation.tsx:361
+#: src/screens/Settings/Settings.tsx:501
 msgid "Storybook"
 msgstr "Storybook"
 
@@ -14389,7 +14436,7 @@ msgid "Sunset"
 msgstr "日落"
 
 #: src/components/PolicyUpdateOverlay/updates/202508/index.tsx:64
-#: src/Navigation.tsx:385
+#: src/Navigation.tsx:386
 #: src/view/com/auth/SplashScreen.web.tsx:170
 #: src/view/screens/Support.tsx:30
 #: src/view/screens/Support.tsx:36
@@ -14428,9 +14475,9 @@ msgstr "已冻结的用户无法参与聊天。"
 
 #: src/components/dialogs/SwitchAccount.tsx:47
 #: src/components/dialogs/SwitchAccount.tsx:50
-#: src/screens/Settings/Settings.tsx:136
-#: src/screens/Settings/Settings.tsx:148
-#: src/screens/Settings/Settings.tsx:651
+#: src/screens/Settings/Settings.tsx:137
+#: src/screens/Settings/Settings.tsx:149
+#: src/screens/Settings/Settings.tsx:660
 #: src/view/shell/desktop/LeftNav.tsx:351
 msgid "Switch account"
 msgstr "切换账户"
@@ -14464,7 +14511,7 @@ msgstr "系统"
 #: src/screens/Log.tsx:49
 #: src/screens/Settings/AboutSettings.tsx:118
 #: src/screens/Settings/AboutSettings.tsx:121
-#: src/screens/Settings/Settings.tsx:477
+#: src/screens/Settings/Settings.tsx:486
 msgid "System log"
 msgstr "系统日志"
 
@@ -14620,7 +14667,7 @@ msgstr "条款"
 #: src/components/PolicyUpdateOverlay/updates/202508/index.tsx:34
 #: src/components/PolicyUpdateOverlay/updates/202508/index.tsx:56
 #: src/components/PolicyUpdateOverlay/updates/202508/index.tsx:111
-#: src/Navigation.tsx:395
+#: src/Navigation.tsx:396
 #: src/screens/ModerationInbox/components/ReportActionSummary.tsx:47
 #: src/screens/ModerationInbox/Notice.tsx:244
 #: src/screens/Settings/AboutSettings.tsx:95
@@ -14978,9 +15025,9 @@ msgid "There was an issue updating your feeds, please check your internet connec
 msgstr "更新动态源时出现问题。请检查网络连接并重试。"
 
 #. placeholder {0}: e.toString()
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:427
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:450
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:470
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:440
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:463
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:483
 #: src/screens/Messages/ConversationSettings/Member.tsx:71
 #: src/screens/Messages/ConversationSettings/MemberMenu.tsx:114
 #: src/screens/Messages/ConversationSettings/MemberMenu.tsx:127
@@ -15364,7 +15411,7 @@ msgstr "这则帖文仅对已登录用户可见。"
 msgid "This post was deleted by its author"
 msgstr "这则帖文已被发布者删除"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:832
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:1017
 msgid "This post will be hidden from feeds and threads. This cannot be undone."
 msgstr "这则帖文将从动态源和讨论串中隐藏。注意：此操作无法撤消。"
 
@@ -15381,7 +15428,7 @@ msgstr ""
 msgid "This profile is only visible to logged-in users. It won't be visible to people who aren't signed in."
 msgstr "此个人资料只对已登录用户可见，未登录的用户将无法看到。"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:868
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:1053
 msgid "This reply will be sorted into a hidden section at the bottom of your thread and will mute notifications for subsequent replies - both for yourself and others."
 msgstr "这则回复将被折叠到你讨论串底部的隐藏部分，并且会对你自己和其他人隐藏后续回复的通知。"
 
@@ -15489,11 +15536,11 @@ msgid "This will irreversibly delete your Open Campus account <0>{currentHandle}
 msgstr ""
 
 #. placeholder {0}: account.handle
-#: src/screens/Settings/Settings.tsx:705
+#: src/screens/Settings/Settings.tsx:714
 msgid "This will remove @{0} from the quick access list."
 msgstr "这将从你的快速访问中移除 @{0}。"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:861
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:1046
 msgid "This will remove your post from this quote post for all users, and replace it with a placeholder."
 msgstr "你的帖文将从这则引用中删除，并替换为一个占位符。"
 
@@ -15516,7 +15563,7 @@ msgstr "讨论串偏好设置"
 msgid "Threaded"
 msgstr "树形视图"
 
-#: src/Navigation.tsx:428
+#: src/Navigation.tsx:429
 msgid "Threads Preferences"
 msgstr "讨论串偏好设置"
 
@@ -15625,7 +15672,7 @@ msgstr "热门"
 msgid "Top replies first"
 msgstr "热门回复优先"
 
-#: src/Navigation.tsx:554
+#: src/Navigation.tsx:563
 msgid "Topic"
 msgstr "话题"
 
@@ -15633,8 +15680,8 @@ msgstr "话题"
 #: src/components/dms/MessageContextMenu.tsx:193
 #: src/components/Post/Translated/index.tsx:147
 #: src/components/Post/Translated/index.tsx:154
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:562
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:568
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:727
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:733
 msgid "Translate"
 msgstr "翻译"
 
@@ -15646,8 +15693,8 @@ msgstr "已翻译"
 msgid "Translating"
 msgstr "正在翻译"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:543
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:545
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:708
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:710
 msgid "Translating…"
 msgstr "正在翻译……"
 
@@ -15807,11 +15854,11 @@ msgstr "无法加载你的账户"
 msgid "Unable to resolve handle"
 msgstr "无法解析账户代码"
 
-#: src/screens/Settings/Settings.tsx:551
+#: src/screens/Settings/Settings.tsx:560
 msgid "Unapply Pull Request"
 msgstr "回滚提交变更"
 
-#: src/screens/Settings/Settings.tsx:553
+#: src/screens/Settings/Settings.tsx:562
 msgid "Unapply Pull Request {currentChannel}"
 msgstr "回滚提交变更 {currentChannel}"
 
@@ -15994,8 +16041,8 @@ msgstr "取消隐藏"
 msgid "Unmute {0}"
 msgstr "取消隐藏 {0}"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:752
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:758
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:937
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:943
 #: src/view/com/profile/ProfileMenu.tsx:485
 #: src/view/com/profile/ProfileMenu.tsx:491
 msgid "Unmute account"
@@ -16014,8 +16061,8 @@ msgstr "取消隐藏列表"
 msgid "Unmute this group chat"
 msgstr "取消隐藏此群组对话"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:644
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:647
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:809
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:812
 msgid "Unmute thread"
 msgstr "取消隐藏讨论串"
 
@@ -16040,8 +16087,8 @@ msgstr "取消固定动态源"
 msgid "Unpin from home"
 msgstr "从主页取消固定"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:520
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:525
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:685
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:690
 msgid "Unpin from profile"
 msgstr "从个人资料取消固定"
 
@@ -16068,8 +16115,8 @@ msgctxt "moderation-report-filter"
 msgid "Unread"
 msgstr "未读"
 
-#: src/screens/Settings/Settings.tsx:518
-#: src/screens/Settings/Settings.tsx:520
+#: src/screens/Settings/Settings.tsx:527
+#: src/screens/Settings/Settings.tsx:529
 msgid "Unsnooze email reminder"
 msgstr "取消暂停邮件提醒"
 
@@ -16102,6 +16149,10 @@ msgstr "不支持的视频类型：{mimeType}"
 #: src/screens/Search/components/AdvancedSearchDialog/index.tsx:326
 msgid "Until"
 msgstr "至"
+
+#: src/view/com/composer/poll/PollComposer.tsx:393
+msgid "Up to 25 characters"
+msgstr "最多 25 个字符"
 
 #: src/components/dialogs/nuxs/GroupChatsAnnouncement.tsx:192
 msgid "Up to 50 people"
@@ -16154,12 +16205,12 @@ msgstr "更新你的位置信息"
 msgid "Updated"
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:350
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:363
 msgctxt "toast"
 msgid "Updating quote attachment failed"
 msgstr "更新引用关联状态失败"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:399
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:412
 msgctxt "toast"
 msgid "Updating reply visibility failed"
 msgstr "更新回复可见性失败"
@@ -16191,21 +16242,25 @@ msgstr "从文件上传"
 msgid "Upload from Library"
 msgstr "从照片图库上传"
 
-#: src/view/com/composer/Composer.tsx:2808
+#: src/view/com/composer/Composer.tsx:2814
 msgid "Uploading GIF..."
 msgstr "正在上传 GIF……"
 
-#: src/lib/api/index.ts:347
-#: src/lib/api/index.ts:374
+#: src/lib/api/index.ts:378
+#: src/lib/api/index.ts:405
 msgid "Uploading images..."
 msgstr "正在上传图片……"
 
-#: src/lib/api/index.ts:447
-#: src/lib/api/index.ts:471
+#: src/lib/api/index.ts:478
+#: src/lib/api/index.ts:502
 msgid "Uploading link thumbnail..."
 msgstr "正在上传链接缩略图……"
 
-#: src/view/com/composer/Composer.tsx:2810
+#: src/lib/api/index.ts:268
+msgid "Uploading poll images…"
+msgstr "正在上传投票图片……"
+
+#: src/view/com/composer/Composer.tsx:2816
 msgid "Uploading video..."
 msgstr "正在上传视频……"
 
@@ -16354,7 +16409,7 @@ msgstr "无法授予认证，请重试。"
 msgid "Verification settings"
 msgstr "认证设置"
 
-#: src/Navigation.tsx:260
+#: src/Navigation.tsx:261
 #: src/screens/Moderation/VerificationSettings.tsx:34
 msgid "Verification Settings"
 msgstr "认证设置"
@@ -16468,7 +16523,7 @@ msgstr "视频"
 msgid "Video failed to process"
 msgstr "视频处理失败"
 
-#: src/Navigation.tsx:622
+#: src/Navigation.tsx:631
 msgid "Video Feed"
 msgstr "视频动态源"
 
@@ -16503,7 +16558,7 @@ msgstr "无法找到视频。"
 msgid "Video settings"
 msgstr "视频设置"
 
-#: src/view/com/composer/Composer.tsx:2828
+#: src/view/com/composer/Composer.tsx:2834
 msgid "Video uploaded"
 msgstr "已上传视频"
 
@@ -16644,7 +16699,7 @@ msgstr ""
 msgid "View full thread"
 msgstr "查看完整讨论串"
 
-#: src/screens/Settings/Settings.tsx:482
+#: src/screens/Settings/Settings.tsx:491
 msgid "View GrowthBook information"
 msgstr "查看 GrowthBook 信息"
 
@@ -16840,15 +16895,17 @@ msgid "Volume"
 msgstr "音量"
 
 #. placeholder {0}: option.text
-#: src/components/Post/Embed/PollEmbed.tsx:203
+#: src/components/Post/Embed/PollEmbed.tsx:240
+#: src/components/Post/Embed/PollEmbed.tsx:472
 msgid "Vote for {0}"
 msgstr "为“{0}”投票"
 
-#: src/components/Post/Embed/PollEmbed.tsx:250
+#: src/components/Post/Embed/PollEmbed.tsx:197
 msgid "Vote to see results"
 msgstr "投票后查看结果"
 
-#: src/components/Post/Embed/PollEmbed.tsx:205
+#: src/components/Post/Embed/PollEmbed.tsx:242
+#: src/components/Post/Embed/PollEmbed.tsx:474
 msgid "Votes cannot be changed after they are submitted"
 msgstr "提交后不能更改选票"
 
@@ -17364,11 +17421,11 @@ msgstr "是，删除我的账户"
 msgid "Yes, delete this Starter Pack"
 msgstr "确定删除此新手包"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:863
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:1048
 msgid "Yes, detach"
 msgstr "确定分离"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:870
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:1055
 msgid "Yes, hide"
 msgstr "确定隐藏"
 
@@ -17764,7 +17821,7 @@ msgstr "你是此对话的所有者"
 msgid "You previously deactivated @{0}."
 msgstr "你之前停用了 @{0}。"
 
-#: src/screens/Settings/Settings.tsx:440
+#: src/screens/Settings/Settings.tsx:449
 msgid "You probably want to restart the app now."
 msgstr "你可能需要重启应用程序。"
 
@@ -17805,7 +17862,7 @@ msgstr "你已申请加入"
 msgid "You will be eligible to appear in this Starter Pack again."
 msgstr "你将能够再次出现在此新手包中。"
 
-#: src/screens/Settings/Settings.tsx:331
+#: src/screens/Settings/Settings.tsx:340
 #: src/view/shell/desktop/LeftNav.tsx:264
 msgid "You will be signed out of all your accounts."
 msgstr "你将登出所有账户。"
@@ -17820,11 +17877,11 @@ msgstr "你将不再出现在此新手包中，创建者将能够看到你已选
 msgid "You will no longer receive notifications for {0}"
 msgstr "你将不再收到 {0} 的动态提醒"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:249
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:262
 msgid "You will no longer receive notifications for this thread"
 msgstr "你将不再收到这条讨论串的通知"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:240
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:253
 msgid "You will now receive notifications for this thread"
 msgstr "你将收到这条讨论串的通知"
 
@@ -18151,7 +18208,7 @@ msgstr "你的托管服务提供商不支持这么大的视频，请尝试使用
 msgid "Your hosting provider is detected automatically from the username you enter."
 msgstr "你的托管服务提供商将根据你输入的用户名自动检测。"
 
-#: src/Navigation.tsx:526
+#: src/Navigation.tsx:535
 #: src/screens/Search/modules/ExploreInterestsCard.tsx:62
 #: src/screens/Settings/ContentAndMediaSettings.tsx:85
 #: src/screens/Settings/ContentAndMediaSettings.tsx:88
@@ -18234,7 +18291,7 @@ msgstr ""
 msgid "Your reply was sent"
 msgstr "已发布你的回复"
 
-#: src/Navigation.tsx:226
+#: src/Navigation.tsx:227
 #: src/screens/ModerationInbox/Report.tsx:113
 msgid "Your report"
 msgstr "你的举报"
@@ -18273,6 +18330,101 @@ msgstr "你的用户名和密码共享给 <0>{host}</0> 。如果你不认识此
 msgid "Your verifications"
 msgstr "你的认证"
 
-#: src/Navigation.tsx:458
+#: src/screens/Settings/ContentFilters.tsx:95
+msgid "保存设置失败，请重试"
+msgstr "保存设置失败，请重试"
+
+#: src/Navigation.tsx:527
+#: src/screens/Settings/ContentFilters.tsx:145
+#: src/screens/Settings/Settings.tsx:243
+#: src/screens/Settings/Settings.tsx:246
+msgid "信息屏蔽"
+msgstr "信息屏蔽"
+
+#: src/Navigation.tsx:459
 msgid "关联账号"
 msgstr ""
+
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:833
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:835
+msgid "取消关注并静音该账号"
+msgstr "取消关注并静音该账号"
+
+#: src/screens/Settings/ContentFilters.tsx:169
+msgid "只隐藏未关注账号的同步内容；已关注的搬运号仍会显示。"
+msgstr "只隐藏未关注账号的同步内容；已关注的搬运号仍会显示。"
+
+#: src/screens/Settings/ContentFilters.tsx:179
+#: src/screens/Settings/ContentFilters.tsx:183
+msgid "屏蔽词与标签"
+msgstr "屏蔽词与标签"
+
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:560
+msgid "已取消关注，但静音该账号失败"
+msgstr "已取消关注，但静音该账号失败"
+
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:592
+msgid "已取消关注并静音该账号"
+msgstr "已取消关注并静音该账号"
+
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:594
+msgid "已取消关注该账号"
+msgstr "已取消关注该账号"
+
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:616
+msgid "已隐藏未关注的同步内容"
+msgstr "已隐藏未关注的同步内容"
+
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:596
+msgid "已静音该账号"
+msgstr "已静音该账号"
+
+#: src/screens/Settings/ContentFilters.tsx:198
+msgid "推荐屏蔽词"
+msgstr "推荐屏蔽词"
+
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:563
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:565
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:600
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:602
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:619
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:635
+msgid "撤销"
+msgstr "撤销"
+
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:520
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:629
+msgid "撤销失败，请重试"
+msgstr "撤销失败，请重试"
+
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:536
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:571
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:643
+msgid "操作失败，请重试"
+msgstr "操作失败，请重试"
+
+#: src/screens/Settings/ContentFilters.tsx:132
+msgid "更新屏蔽词失败，请重试"
+msgstr "更新屏蔽词失败，请重试"
+
+#: src/screens/Settings/ContentFilters.tsx:231
+msgid "添加屏蔽词 {preset}"
+msgstr "添加屏蔽词 {preset}"
+
+#: src/screens/Settings/ContentFilters.tsx:230
+msgid "移除屏蔽词 {preset}"
+msgstr "移除屏蔽词 {preset}"
+
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:841
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:843
+msgid "隐藏未关注的同步内容"
+msgstr "隐藏未关注的同步内容"
+
+#: src/screens/Settings/ContentFilters.tsx:155
+#: src/screens/Settings/ContentFilters.tsx:162
+msgid "隐藏未关注账号的同步内容"
+msgstr "隐藏未关注账号的同步内容"
+
+#: src/screens/Settings/ContentFilters.tsx:206
+msgid "默认不启用，点选后加入屏蔽词。"
+msgstr "默认不启用，点选后加入屏蔽词。"

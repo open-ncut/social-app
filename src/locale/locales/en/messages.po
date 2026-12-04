@@ -18,7 +18,7 @@ msgid "Your account may already be suspended or at risk of suspension. See your 
 msgstr "Your account may already be suspended or at risk of suspension. See your notices for details."
 
 #. placeholder {0}: record.text
-#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:104
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:179
 msgid "“{0}”"
 msgstr "“{0}”"
 
@@ -452,10 +452,9 @@ msgid "{0}, a list by {1}"
 msgstr ""
 
 #. placeholder {0}: option.text
-#. placeholder {1}: Math.round(percent)
-#: src/components/Post/Embed/PollEmbed.tsx:146
-msgid "{0}: {1} percent, {votes, plural, one {# vote} other {# votes}}"
-msgstr "{0}: {1} percent, {votes, plural, one {# vote} other {# votes}}"
+#: src/components/Post/Embed/PollEmbed.tsx:378
+msgid "{0}: {percent}, {votes, plural, one {# vote} other {# votes}}"
+msgstr "{0}: {percent}, {votes, plural, one {# vote} other {# votes}}"
 
 #. placeholder {0}: sanitizeDisplayName( profile.displayName || sanitizeHandle(profile.handle), )
 #. placeholder {0}: sanitizeDisplayName( profile.displayName || sanitizeHandle(profile.handle), )
@@ -797,7 +796,7 @@ msgstr "{MAX_DESCRIPTION, plural, other {Bio is too long. The maximum number of 
 msgid "{MAX_DISPLAY_NAME, plural, other {Name is too long. The maximum number of characters is #.}}"
 msgstr "{MAX_DISPLAY_NAME, plural, other {Name is too long. The maximum number of characters is #.}}"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:389
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:402
 msgid "{MAX_HIDDEN_REPLIES, plural, other {You can hide a maximum of # replies.}}"
 msgstr ""
 
@@ -1030,12 +1029,11 @@ msgstr "{title}. {description}"
 msgid "{total, plural, one {# photo} other {# photos}}"
 msgstr "{total, plural, one {# photo} other {# photos}}"
 
-#: src/components/Post/Embed/PollEmbed.tsx:244
-#: src/components/Post/Embed/PollEmbed.tsx:246
+#: src/components/Post/Embed/PollEmbed.tsx:167
 msgid "{totalVotes, plural, one {# vote} other {# votes}}"
 msgstr "{totalVotes, plural, one {# vote} other {# votes}}"
 
-#: src/screens/Settings/Settings.tsx:212
+#: src/screens/Settings/Settings.tsx:213
 #: src/view/shell/Drawer.tsx:784
 msgid "{unreadCount, plural, one {# unread update} other {# unread updates}}"
 msgstr "{unreadCount, plural, one {# unread update} other {# unread updates}}"
@@ -1283,14 +1281,6 @@ msgstr "<0>You</0> and<1> </1><2>{0} </2>are included in your Starter Pack"
 msgid "⚠Invalid Handle"
 msgstr ""
 
-#: src/view/com/composer/poll/PollComposer.tsx:165
-msgid "1 day"
-msgstr "1 day"
-
-#: src/view/com/composer/poll/PollComposer.tsx:163
-msgid "1 hour"
-msgstr "1 hour"
-
 #: src/components/dialogs/MutedWords.tsx:204
 #: src/components/dialogs/MutedWords.tsx:553
 #: src/components/dialogs/MutedWords.tsx:556
@@ -1301,10 +1291,6 @@ msgstr ""
 msgid "2FA Confirmation"
 msgstr ""
 
-#: src/view/com/composer/poll/PollComposer.tsx:167
-msgid "3 days"
-msgstr "3 days"
-
 #: src/components/dialogs/MutedWords.tsx:243
 #: src/components/dialogs/MutedWords.tsx:567
 #: src/components/dialogs/MutedWords.tsx:570
@@ -1314,7 +1300,6 @@ msgstr ""
 #: src/components/dialogs/MutedWords.tsx:228
 #: src/components/dialogs/MutedWords.tsx:560
 #: src/components/dialogs/MutedWords.tsx:563
-#: src/view/com/composer/poll/PollComposer.tsx:169
 msgid "7 days"
 msgstr ""
 
@@ -1432,10 +1417,10 @@ msgstr "A selected recipient is not followed by the sender."
 msgid "A small kawaii scene with no ratio on record"
 msgstr "A small kawaii scene with no ratio on record"
 
-#: src/Navigation.tsx:534
+#: src/Navigation.tsx:543
 #: src/screens/Settings/AboutSettings.tsx:86
-#: src/screens/Settings/Settings.tsx:289
-#: src/screens/Settings/Settings.tsx:292
+#: src/screens/Settings/Settings.tsx:298
+#: src/screens/Settings/Settings.tsx:301
 msgid "About"
 msgstr ""
 
@@ -1476,22 +1461,22 @@ msgid "Access requested! The group owner will review your request."
 msgstr "Access requested! The group owner will review your request."
 
 #: src/screens/Settings/AccessibilitySettings.tsx:45
-#: src/screens/Settings/Settings.tsx:262
-#: src/screens/Settings/Settings.tsx:265
+#: src/screens/Settings/Settings.tsx:271
+#: src/screens/Settings/Settings.tsx:274
 msgid "Accessibility"
 msgstr ""
 
-#: src/Navigation.tsx:434
+#: src/Navigation.tsx:435
 msgid "Accessibility Settings"
 msgstr ""
 
-#: src/Navigation.tsx:450
+#: src/Navigation.tsx:451
 #: src/screens/ModerationInbox/components/hooks/useSubjectPreviewProfile.ts:22
 #: src/screens/ModerationInbox/components/hooks/useSubjectPreviewProfile.ts:23
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/AccountSubjectPreview.tsx:74
 #: src/screens/Settings/AccountSettings.tsx:55
-#: src/screens/Settings/Settings.tsx:187
-#: src/screens/Settings/Settings.tsx:190
+#: src/screens/Settings/Settings.tsx:188
+#: src/screens/Settings/Settings.tsx:191
 msgid "Account"
 msgstr ""
 
@@ -1499,7 +1484,7 @@ msgstr ""
 msgid "Account {authorName}"
 msgstr "Account {authorName}"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:422
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:435
 #: src/screens/Messages/components/RequestButtons.tsx:104
 #: src/screens/Messages/ConversationSettings/MemberMenu.tsx:122
 #: src/view/com/profile/ProfileMenu.tsx:223
@@ -1533,7 +1518,7 @@ msgctxt "moderation-inbox-setting"
 msgid "Account labeling notifications"
 msgstr "Account labeling notifications"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:465
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:478
 #: src/view/com/profile/ProfileMenu.tsx:159
 msgctxt "toast"
 msgid "Account muted"
@@ -1548,11 +1533,11 @@ msgstr ""
 msgid "Account Muted by List"
 msgstr ""
 
-#: src/screens/Settings/Settings.tsx:673
+#: src/screens/Settings/Settings.tsx:682
 msgid "Account options"
 msgstr ""
 
-#: src/screens/Settings/Settings.tsx:708
+#: src/screens/Settings/Settings.tsx:717
 msgid "Account removed from quick access"
 msgstr ""
 
@@ -1601,7 +1586,7 @@ msgstr ""
 msgid "Account unknown"
 msgstr "Account unknown"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:445
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:458
 #: src/view/com/profile/ProfileMenu.tsx:146
 msgctxt "toast"
 msgid "Account unmuted"
@@ -1627,7 +1612,7 @@ msgstr "Action taken"
 msgid "Active index {0} (from {1}), {2} user navigation events"
 msgstr "Active index {0} (from {1}), {2} user navigation events"
 
-#: src/Navigation.tsx:201
+#: src/Navigation.tsx:202
 #: src/screens/Atmosphere/ActivityList/index.tsx:55
 msgid "Activity"
 msgstr "Activity"
@@ -1638,7 +1623,7 @@ msgstr "Activity"
 msgid "Activity from others"
 msgstr ""
 
-#: src/Navigation.tsx:510
+#: src/Navigation.tsx:511
 msgid "Activity notifications"
 msgstr "Activity notifications"
 
@@ -1657,7 +1642,7 @@ msgstr ""
 msgid "Add {displayName} to Starter Pack"
 msgstr "Add {displayName} to Starter Pack"
 
-#: src/view/com/composer/poll/PollComposer.tsx:153
+#: src/view/com/composer/poll/PollComposer.tsx:241
 msgid "Add 2–4 unique options, each up to 25 characters."
 msgstr "Add 2–4 unique options, each up to 25 characters."
 
@@ -1700,8 +1685,8 @@ msgstr ""
 msgid "Add alt text (optional)"
 msgstr ""
 
-#: src/screens/Settings/Settings.tsx:611
-#: src/screens/Settings/Settings.tsx:614
+#: src/screens/Settings/Settings.tsx:620
+#: src/screens/Settings/Settings.tsx:623
 #: src/view/shell/desktop/LeftNav.tsx:388
 #: src/view/shell/desktop/LeftNav.tsx:391
 msgid "Add another account"
@@ -1711,7 +1696,7 @@ msgstr ""
 msgid "Add another post"
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:2411
+#: src/view/com/composer/Composer.tsx:2417
 msgid "Add another post to thread"
 msgstr ""
 
@@ -1753,6 +1738,11 @@ msgstr "Add group chat members"
 msgid "Add image"
 msgstr ""
 
+#. placeholder {0}: index + 1
+#: src/view/com/composer/poll/PollComposer.tsx:315
+msgid "Add image to option {0}"
+msgstr "Add image to option {0}"
+
 #: src/features/profileLinks/components/LinkFormDialog.tsx:404
 #: src/features/profileLinks/components/LinkFormDialog.tsx:423
 #: src/features/profileLinks/components/ProfileLinksEditor.tsx:155
@@ -1788,8 +1778,7 @@ msgstr ""
 msgid "Add muted words and tags"
 msgstr ""
 
-#: src/view/com/composer/poll/PollComposer.tsx:115
-#: src/view/com/composer/poll/PollComposer.tsx:123
+#: src/view/com/composer/poll/PollComposer.tsx:423
 msgid "Add option"
 msgstr "Add option"
 
@@ -1808,7 +1797,7 @@ msgstr ""
 msgid "Add people with a link"
 msgstr "Add people with a link"
 
-#: src/view/com/composer/Composer.tsx:2370
+#: src/view/com/composer/Composer.tsx:2372
 msgid "Add poll"
 msgstr "Add poll"
 
@@ -1902,6 +1891,10 @@ msgstr ""
 #: src/components/moderation/ReportDialog/index.tsx:641
 msgid "Additional details (limit 300 characters)"
 msgstr ""
+
+#: src/view/com/composer/poll/PollComposer.tsx:424
+msgid "Adds another poll option"
+msgstr "Adds another poll option"
 
 #: src/screens/Messages/ConversationSettings/Member.tsx:94
 #: src/screens/Messages/ConversationSettings/MemberMenu.tsx:155
@@ -2155,7 +2148,7 @@ msgstr ""
 msgid "An error occurred while fetching suggested accounts."
 msgstr ""
 
-#: src/state/queries/explore-feed-previews.tsx:201
+#: src/state/queries/explore-feed-previews.tsx:207
 msgid "An error occurred while fetching the feed."
 msgstr ""
 
@@ -2329,7 +2322,7 @@ msgstr ""
 msgid "Anyone who has it will no longer be able to join or request to join. You can always create a new one."
 msgstr "Anyone who has it will no longer be able to join or request to join. You can always create a new one."
 
-#: src/Navigation.tsx:542
+#: src/Navigation.tsx:551
 #: src/screens/Settings/AppIconSettings/index.tsx:65
 #: src/screens/Settings/AppIconSettings/SettingsListItem.tsx:19
 #: src/screens/Settings/AppIconSettings/SettingsListItem.tsx:24
@@ -2367,7 +2360,7 @@ msgstr ""
 msgid "App passwords"
 msgstr ""
 
-#: src/Navigation.tsx:410
+#: src/Navigation.tsx:411
 #: src/screens/Settings/AppPasswords.tsx:52
 msgid "App Passwords"
 msgstr ""
@@ -2448,10 +2441,10 @@ msgstr "Appeal this label"
 msgid "Appeal under review"
 msgstr "Appeal under review"
 
-#: src/Navigation.tsx:442
+#: src/Navigation.tsx:443
 #: src/screens/Settings/AppearanceSettings.tsx:71
-#: src/screens/Settings/Settings.tsx:254
-#: src/screens/Settings/Settings.tsx:257
+#: src/screens/Settings/Settings.tsx:263
+#: src/screens/Settings/Settings.tsx:266
 msgid "Appearance"
 msgstr ""
 
@@ -2464,8 +2457,8 @@ msgstr "Apply"
 msgid "Apply default recommended feeds"
 msgstr ""
 
-#: src/screens/Settings/Settings.tsx:542
-#: src/screens/Settings/Settings.tsx:544
+#: src/screens/Settings/Settings.tsx:551
+#: src/screens/Settings/Settings.tsx:553
 msgid "Apply Pull Request"
 msgstr ""
 
@@ -2595,8 +2588,8 @@ msgstr "Ask apps and sites not to show my account to logged-out users"
 msgid "Ask apps to hide my posts from algorithmic recommendations"
 msgstr "Ask apps to hide my posts from algorithmic recommendations"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:621
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:623
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:786
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:788
 msgid "Assign topic for algo"
 msgstr ""
 
@@ -2608,7 +2601,7 @@ msgstr ""
 msgid "AT Protocol FAQ"
 msgstr "AT Protocol FAQ"
 
-#: src/Navigation.tsx:196
+#: src/Navigation.tsx:197
 #: src/screens/Atmosphere/index.tsx:78
 #: src/view/shell/desktop/LeftNav.tsx:774
 #: src/view/shell/Drawer.tsx:662
@@ -2644,7 +2637,7 @@ msgstr "Automatic"
 msgid "Automation label"
 msgstr "Automation label"
 
-#: src/Navigation.tsx:473
+#: src/Navigation.tsx:474
 #: src/screens/Settings/AutomationLabelSettings.tsx:104
 msgid "Automation Label"
 msgstr "Automation Label"
@@ -2785,10 +2778,10 @@ msgstr "Beta"
 msgid "Beta Feature"
 msgstr ""
 
-#: src/Navigation.tsx:465
+#: src/Navigation.tsx:466
 #: src/screens/Settings/BetaFeaturesSettings.tsx:118
-#: src/screens/Settings/Settings.tsx:276
-#: src/screens/Settings/Settings.tsx:279
+#: src/screens/Settings/Settings.tsx:285
+#: src/screens/Settings/Settings.tsx:288
 msgid "Beta features"
 msgstr "Beta features"
 
@@ -2835,8 +2828,8 @@ msgstr "Block {displayName}"
 
 #: src/components/dms/ConvoMenu.tsx:284
 #: src/components/dms/ConvoMenu.tsx:288
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:770
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:772
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:955
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:957
 #: src/screens/Messages/components/RequestButtons.tsx:154
 #: src/screens/Messages/components/RequestButtons.tsx:156
 #: src/view/com/profile/ProfileMenu.tsx:510
@@ -2897,7 +2890,7 @@ msgstr ""
 msgid "Block user and/or leave this conversation"
 msgstr "Block user and/or leave this conversation"
 
-#: src/components/Post/Embed/index.tsx:270
+#: src/components/Post/Embed/index.tsx:276
 msgid "Blocked"
 msgstr ""
 
@@ -2905,7 +2898,7 @@ msgstr ""
 msgid "Blocked accounts"
 msgstr ""
 
-#: src/Navigation.tsx:246
+#: src/Navigation.tsx:247
 #: src/view/screens/ModerationBlockedAccounts.tsx:94
 msgid "Blocked Accounts"
 msgstr ""
@@ -3232,7 +3225,7 @@ msgstr "Camera access needed"
 #: src/screens/Settings/components/ChangeHandleDialog.tsx:88
 #: src/screens/Settings/components/ChangePasswordDialog.tsx:242
 #: src/screens/Settings/components/ChangePasswordDialog.tsx:248
-#: src/screens/Settings/Settings.tsx:334
+#: src/screens/Settings/Settings.tsx:343
 #: src/screens/Takendown.tsx:103
 #: src/screens/Takendown.tsx:106
 #: src/view/com/composer/Composer.tsx:1924
@@ -3361,6 +3354,11 @@ msgstr ""
 msgid "Change hosting provider"
 msgstr "Change hosting provider"
 
+#. placeholder {0}: index + 1
+#: src/view/com/composer/poll/PollComposer.tsx:314
+msgid "Change image for option {0}"
+msgstr "Change image for option {0}"
+
 #: src/components/moderation/ReportDialog/index.tsx:540
 msgid "Change moderation service"
 msgstr ""
@@ -3425,7 +3423,7 @@ msgid "Channel"
 msgstr "Channel"
 
 #: src/lib/hooks/useNotificationHandler.ts:152
-#: src/Navigation.tsx:560
+#: src/Navigation.tsx:569
 #: src/view/shell/bottom-bar/BottomBar.tsx:246
 #: src/view/shell/desktop/LeftNav.tsx:761
 #: src/view/shell/Drawer.tsx:606
@@ -3485,7 +3483,7 @@ msgstr "Chat owners cannot leave a group chat."
 msgid "Chat recipient is not followed by the sender."
 msgstr "Chat recipient is not followed by the sender."
 
-#: src/Navigation.tsx:580
+#: src/Navigation.tsx:589
 msgid "Chat request inbox"
 msgstr ""
 
@@ -3495,7 +3493,7 @@ msgid "Chat requests"
 msgstr ""
 
 #: src/components/dms/ConvoMenu.tsx:88
-#: src/Navigation.tsx:575
+#: src/Navigation.tsx:584
 #: src/screens/Messages/ChatList.tsx:97
 #: src/screens/Messages/ChatList.tsx:101
 #: src/screens/Messages/ChatList.tsx:671
@@ -3663,11 +3661,11 @@ msgstr "Clear all recent searches"
 msgid "Clear all recent searches?"
 msgstr "Clear all recent searches?"
 
-#: src/screens/Settings/Settings.tsx:534
+#: src/screens/Settings/Settings.tsx:543
 msgid "Clear all storage data"
 msgstr ""
 
-#: src/screens/Settings/Settings.tsx:536
+#: src/screens/Settings/Settings.tsx:545
 msgid "Clear all storage data (restart after this)"
 msgstr ""
 
@@ -3879,6 +3877,10 @@ msgstr ""
 msgid "Closes post composer and discards post draft"
 msgstr ""
 
+#: src/components/Post/Embed/PollEmbed.tsx:518
+msgid "Closes the poll for everyone"
+msgstr "Closes the poll for everyone"
+
 #: src/screens/Notifications/components/NotificationItem/Item/group.tsx:286
 #: src/screens/Notifications/components/NotificationItem/Item/group.tsx:493
 msgid "Collapse list of users"
@@ -3914,7 +3916,7 @@ msgid "Communication sent"
 msgstr "Communication sent"
 
 #: src/components/PolicyUpdateOverlay/updates/202508/index.tsx:57
-#: src/Navigation.tsx:400
+#: src/Navigation.tsx:401
 #: src/screens/ModerationInbox/components/ReportActionSummary.tsx:48
 #: src/screens/ModerationInbox/Notice.tsx:245
 #: src/view/screens/CommunityGuidelines.tsx:30
@@ -3944,11 +3946,11 @@ msgstr ""
 msgid "Compose reply"
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:2801
+#: src/view/com/composer/Composer.tsx:2807
 msgid "Compressing GIF..."
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:2803
+#: src/view/com/composer/Composer.tsx:2809
 #: src/view/com/composer/videos/VideoTranscodeProgress.tsx:52
 msgid "Compressing video..."
 msgstr ""
@@ -4043,12 +4045,12 @@ msgstr "Content"
 msgid "Content & Media"
 msgstr ""
 
-#: src/screens/Settings/Settings.tsx:234
-#: src/screens/Settings/Settings.tsx:237
+#: src/screens/Settings/Settings.tsx:235
+#: src/screens/Settings/Settings.tsx:238
 msgid "Content and media"
 msgstr ""
 
-#: src/Navigation.tsx:518
+#: src/Navigation.tsx:519
 msgid "Content and Media"
 msgstr ""
 
@@ -4196,7 +4198,7 @@ msgstr "Copied link to clipboard"
 #: src/components/dms/ChatInvite/Root.tsx:101
 #: src/components/dms/MessageContextMenu.tsx:96
 #: src/components/PostControls/DiscoverDebug.tsx:36
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:276
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:289
 #: src/components/PostControls/ShareMenu/ShareMenuItems.tsx:104
 #: src/components/ShareDialog/ShareSheet.tsx:127
 #: src/lib/sharing.ts:42
@@ -4315,8 +4317,8 @@ msgstr ""
 msgid "Copy post at:// URI"
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:576
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:578
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:741
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:743
 msgid "Copy post text"
 msgstr ""
 
@@ -4334,10 +4336,14 @@ msgstr ""
 
 #: src/components/PolicyUpdateOverlay/updates/202508/index.tsx:48
 #: src/components/PolicyUpdateOverlay/updates/202508/index.tsx:121
-#: src/Navigation.tsx:405
+#: src/Navigation.tsx:406
 #: src/view/screens/CopyrightPolicy.tsx:27
 msgid "Copyright Policy"
 msgstr ""
+
+#: src/view/com/composer/poll/PollComposer.tsx:123
+msgid "Could not add image. Please try again."
+msgstr "Could not add image. Please try again."
 
 #: src/features/inviteFriends/InviteFriendsDialogInner.tsx:80
 msgid "Could not capture QR code"
@@ -4359,7 +4365,7 @@ msgstr "Could not copy – please try again"
 msgid "Could not download – please try again"
 msgstr "Could not download – please try again"
 
-#: src/components/Post/Embed/PollEmbed.tsx:117
+#: src/components/Post/Embed/PollEmbed.tsx:158
 msgid "Could not end the poll. Please try again."
 msgstr "Could not end the poll. Please try again."
 
@@ -4465,7 +4471,7 @@ msgstr ""
 msgid "Could not upload contacts. You need to re-verify your phone number to proceed"
 msgstr ""
 
-#: src/components/Post/Embed/PollEmbed.tsx:96
+#: src/components/Post/Embed/PollEmbed.tsx:137
 msgid "Could not vote. Please try again."
 msgstr "Could not vote. Please try again."
 
@@ -4532,7 +4538,7 @@ msgstr "Create a QR code for a Starter Pack"
 
 #: src/components/StarterPack/ProfileStarterPacks.tsx:206
 #: src/components/StarterPack/ProfileStarterPacks.tsx:315
-#: src/Navigation.tsx:611
+#: src/Navigation.tsx:620
 #: src/view/screens/Profile.tsx:629
 #: src/view/screens/Profile.tsx:630
 msgid "Create a Starter Pack"
@@ -4672,7 +4678,7 @@ msgstr "Current chat"
 msgid "Current status:"
 msgstr "Current status:"
 
-#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:152
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:254
 msgid "Current version of post"
 msgstr "Current version of post"
 
@@ -4725,13 +4731,17 @@ msgstr "Dawn"
 msgid "Day"
 msgstr "Day"
 
+#: src/view/com/composer/poll/PollComposer.tsx:202
+msgid "Days"
+msgstr "Days"
+
 #: src/screens/Settings/AccountSettings.tsx:184
 #: src/screens/Settings/AccountSettings.tsx:189
 #: src/screens/Settings/components/DeactivateAccountDialog.tsx:73
 msgid "Deactivate account"
 msgstr ""
 
-#: src/screens/Settings/Settings.tsx:499
+#: src/screens/Settings/Settings.tsx:508
 msgid "Debug Moderation"
 msgstr ""
 
@@ -4752,7 +4762,7 @@ msgid "Default icons"
 msgstr ""
 
 #: src/components/dms/MessageOverlays.tsx:184
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:826
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:1011
 #: src/screens/ProfileList/components/MoreOptionsMenu.tsx:335
 #: src/screens/Settings/AppPasswords.tsx:214
 #: src/screens/StarterPack/StarterPackScreen.tsx:637
@@ -4784,8 +4794,8 @@ msgstr ""
 msgid "Delete chat"
 msgstr ""
 
-#: src/screens/Settings/Settings.tsx:504
-#: src/screens/Settings/Settings.tsx:506
+#: src/screens/Settings/Settings.tsx:513
+#: src/screens/Settings/Settings.tsx:515
 msgid "Delete chat declaration record"
 msgstr ""
 
@@ -4822,8 +4832,8 @@ msgstr ""
 msgid "Delete my account"
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:810
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:812
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:995
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:997
 #: src/view/com/composer/Composer.tsx:1820
 msgid "Delete post"
 msgstr ""
@@ -4841,11 +4851,11 @@ msgstr "Delete Starter Pack?"
 msgid "Delete this list?"
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:823
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:1008
 msgid "Delete this post?"
 msgstr ""
 
-#: src/components/Post/Embed/index.tsx:263
+#: src/components/Post/Embed/index.tsx:269
 msgid "Deleted"
 msgstr ""
 
@@ -4892,12 +4902,12 @@ msgstr "Description: “{description}”"
 msgid "Descriptive alt text"
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:714
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:724
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:899
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:909
 msgid "Detach quote"
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:860
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:1045
 msgid "Detach quote post?"
 msgstr ""
 
@@ -4915,8 +4925,8 @@ msgctxt "toast"
 msgid "Developer mode enabled"
 msgstr ""
 
-#: src/screens/Settings/Settings.tsx:316
-#: src/screens/Settings/Settings.tsx:319
+#: src/screens/Settings/Settings.tsx:325
+#: src/screens/Settings/Settings.tsx:328
 msgid "Developer options"
 msgstr ""
 
@@ -5063,7 +5073,7 @@ msgstr ""
 msgid "Dismiss banner"
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:2743
+#: src/view/com/composer/Composer.tsx:2749
 msgid "Dismiss error"
 msgstr ""
 
@@ -5342,8 +5352,8 @@ msgstr "Edit group name"
 msgid "Edit image"
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:791
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:804
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:976
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:989
 msgid "Edit interaction settings"
 msgstr ""
 
@@ -5384,7 +5394,7 @@ msgstr ""
 msgid "Edit moderation list"
 msgstr ""
 
-#: src/Navigation.tsx:415
+#: src/Navigation.tsx:416
 #: src/view/screens/Feeds.tsx:514
 msgid "Edit My Feeds"
 msgstr ""
@@ -5445,7 +5455,7 @@ msgstr ""
 msgid "Edit who can reply"
 msgstr ""
 
-#: src/Navigation.tsx:616
+#: src/Navigation.tsx:625
 msgid "Edit your Starter Pack"
 msgstr "Edit your Starter Pack"
 
@@ -5587,13 +5597,13 @@ msgstr "End card"
 msgid "End of feed"
 msgstr ""
 
-#: src/components/Post/Embed/PollEmbed.tsx:261
-#: src/components/Post/Embed/PollEmbed.tsx:267
-#: src/components/Post/Embed/PollEmbed.tsx:281
+#: src/components/Post/Embed/PollEmbed.tsx:517
+#: src/components/Post/Embed/PollEmbed.tsx:523
+#: src/components/Post/Embed/PollEmbed.tsx:536
 msgid "End poll"
 msgstr "End poll"
 
-#: src/components/Post/Embed/PollEmbed.tsx:276
+#: src/components/Post/Embed/PollEmbed.tsx:531
 msgid "End this poll?"
 msgstr "End this poll?"
 
@@ -5602,7 +5612,9 @@ msgstr "End this poll?"
 msgid "ENDED"
 msgstr "ENDED"
 
-#: src/components/Post/Embed/PollEmbed.tsx:256
+#: src/components/Post/Embed/PollEmbed.tsx:181
+#: src/components/Post/Embed/PollEmbed.tsx:191
+#: src/components/Post/Embed/PollEmbed.tsx:201
 msgid "Ends in {distance}"
 msgstr "Ends in {distance}"
 
@@ -5687,7 +5699,7 @@ msgstr ""
 msgid "Equal-height cards"
 msgstr "Equal-height cards"
 
-#: src/view/com/composer/Composer.tsx:2821
+#: src/view/com/composer/Composer.tsx:2827
 #: src/view/com/util/error/ErrorScreen.tsx:40
 msgid "Error"
 msgstr ""
@@ -5805,7 +5817,7 @@ msgstr "Expands list of users"
 msgid "Expands or collapses post text"
 msgstr ""
 
-#: src/lib/api/index.ts:514
+#: src/lib/api/index.ts:545
 msgid "Expected uri to resolve to a record"
 msgstr ""
 
@@ -5844,7 +5856,7 @@ msgstr ""
 msgid "Explicit sexual images."
 msgstr ""
 
-#: src/Navigation.tsx:934
+#: src/Navigation.tsx:943
 #: src/screens/Atmosphere/index.tsx:50
 #: src/screens/Search/Shell.tsx:573
 #: src/view/shell/desktop/LeftNav.tsx:741
@@ -5941,7 +5953,7 @@ msgstr ""
 msgid "Failed to delete message"
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:223
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:236
 msgid "Failed to delete post, please try again"
 msgstr ""
 
@@ -6167,7 +6179,7 @@ msgstr ""
 msgid "Failed to submit appeal. Please try again."
 msgstr "Failed to submit appeal. Please try again."
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:255
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:268
 msgid "Failed to toggle thread mute, please try again"
 msgstr ""
 
@@ -6249,7 +6261,7 @@ msgstr "Featured photos"
 msgid "Featured publications"
 msgstr "Featured publications"
 
-#: src/Navigation.tsx:345
+#: src/Navigation.tsx:346
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/FeedSubjectPreview.tsx:51
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/FeedSubjectPreview.tsx:86
 #: src/screens/ModerationInbox/components/util/reportSubjectLabel.ts:52
@@ -6312,15 +6324,15 @@ msgstr ""
 msgid "Feedback"
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:307
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:325
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:320
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:338
 #: src/screens/Atmosphere/components/AtmosphereCardMenu.tsx:284
 #: src/screens/Atmosphere/components/AtmosphereCardMenu.tsx:299
 msgctxt "toast"
 msgid "Feedback sent to feed operator"
 msgstr ""
 
-#: src/Navigation.tsx:596
+#: src/Navigation.tsx:605
 #: src/screens/Atmosphere/components/appCategories.ts:13
 #: src/screens/SavedFeeds.tsx:116
 #: src/screens/SavedFeeds.tsx:314
@@ -6402,6 +6414,10 @@ msgctxt "search"
 msgid "Filters"
 msgstr "Filters"
 
+#: src/components/Post/Embed/PollEmbed.tsx:173
+msgid "Final results"
+msgstr "Final results"
+
 #: src/screens/Onboarding/StepFinished/index.tsx:340
 msgid "Finalizing"
 msgstr ""
@@ -6429,13 +6445,13 @@ msgstr ""
 
 #: src/features/inviteFriends/components/FollowersPromoBanner.tsx:52
 #: src/screens/Settings/FindContactsSettings.tsx:87
-#: src/screens/Settings/Settings.tsx:245
-#: src/screens/Settings/Settings.tsx:248
+#: src/screens/Settings/Settings.tsx:254
+#: src/screens/Settings/Settings.tsx:257
 msgid "Find and invite friends"
 msgstr "Find and invite friends"
 
-#: src/Navigation.tsx:497
-#: src/Navigation.tsx:638
+#: src/Navigation.tsx:498
+#: src/Navigation.tsx:647
 msgid "Find Contacts"
 msgstr ""
 
@@ -6635,7 +6651,7 @@ msgid "Followers can join"
 msgstr "Followers can join"
 
 #. placeholder {0}: route.params.name
-#: src/Navigation.tsx:299
+#: src/Navigation.tsx:300
 msgid "Followers of @{0} that you know"
 msgstr ""
 
@@ -6688,7 +6704,7 @@ msgstr "Following {name}"
 msgid "Following feed preferences"
 msgstr ""
 
-#: src/Navigation.tsx:421
+#: src/Navigation.tsx:422
 #: src/screens/Settings/FollowingFeedPreferences.tsx:57
 msgid "Following Feed Preferences"
 msgstr ""
@@ -6959,7 +6975,7 @@ msgstr ""
 msgid "GIF"
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:2826
+#: src/view/com/composer/Composer.tsx:2832
 msgid "GIF uploaded"
 msgstr ""
 
@@ -7144,7 +7160,7 @@ msgctxt "toast"
 msgid "Group chat name updated"
 msgstr "Group chat name updated"
 
-#: src/Navigation.tsx:565
+#: src/Navigation.tsx:574
 #: src/screens/Messages/ConversationSettings/index.tsx:111
 msgid "Group chat settings"
 msgstr "Group chat settings"
@@ -7189,7 +7205,7 @@ msgstr "Group name"
 msgid "Group name is too long. {MAX_GROUP_NAME_GRAPHEME_LENGTH, plural, other {The maximum number of characters is #.}}"
 msgstr "Group name is too long. {MAX_GROUP_NAME_GRAPHEME_LENGTH, plural, other {The maximum number of characters is #.}}"
 
-#: src/screens/Settings/Settings.tsx:484
+#: src/screens/Settings/Settings.tsx:493
 msgid "GrowthBook"
 msgstr "GrowthBook"
 
@@ -7246,7 +7262,7 @@ msgstr ""
 msgid "Harming or endangering minors"
 msgstr ""
 
-#: src/Navigation.tsx:549
+#: src/Navigation.tsx:558
 msgid "Hashtag"
 msgstr ""
 
@@ -7280,8 +7296,8 @@ msgstr "he/him"
 msgid "Held by Bluesky for 7 days to prevent abuse, then deleted"
 msgstr ""
 
-#: src/screens/Settings/Settings.tsx:282
-#: src/screens/Settings/Settings.tsx:285
+#: src/screens/Settings/Settings.tsx:291
+#: src/screens/Settings/Settings.tsx:294
 #: src/view/shell/desktop/RightNav.tsx:127
 #: src/view/shell/desktop/RightNav.tsx:130
 #: src/view/shell/Drawer.tsx:520
@@ -7331,7 +7347,7 @@ msgstr "Hidden post"
 #: src/components/moderation/ContentHider.tsx:208
 #: src/components/moderation/LabelPreference.tsx:141
 #: src/components/moderation/PostHider.tsx:137
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:834
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:1019
 #: src/lib/moderation/useLabelBehaviorDescription.ts:18
 #: src/lib/moderation/useLabelBehaviorDescription.ts:23
 #: src/lib/moderation/useLabelBehaviorDescription.ts:28
@@ -7355,18 +7371,18 @@ msgstr ""
 msgid "Hide password"
 msgstr "Hide password"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:674
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:677
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:859
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:862
 msgid "Hide post for me"
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:688
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:698
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:873
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:883
 msgid "Hide reply for everyone"
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:674
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:677
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:859
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:862
 msgid "Hide reply for me"
 msgstr ""
 
@@ -7379,19 +7395,19 @@ msgstr "Hide reposts in feeds"
 msgid "Hide this card"
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:831
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:1016
 msgid "Hide this post?"
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:831
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:867
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:1016
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:1052
 msgid "Hide this reply?"
 msgstr ""
 
 #: src/components/Post/Translated/index.tsx:213
 #: src/components/Post/Translated/index.tsx:347
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:551
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:553
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:716
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:718
 msgid "Hide translation"
 msgstr "Hide translation"
 
@@ -7465,8 +7481,8 @@ msgstr ""
 msgid "Hold up! We’re gradually giving access to video, and you’re still waiting in line. Check back soon!"
 msgstr ""
 
-#: src/Navigation.tsx:929
-#: src/Navigation.tsx:950
+#: src/Navigation.tsx:938
+#: src/Navigation.tsx:959
 #: src/view/shell/bottom-bar/BottomBar.tsx:200
 #: src/view/shell/desktop/LeftNav.tsx:729
 #: src/view/shell/Drawer.tsx:580
@@ -7492,6 +7508,10 @@ msgstr "Hosting provider: {0}"
 #: src/screens/Login/LoginForm.tsx:612
 msgid "Hosting provider: Bluesky"
 msgstr "Hosting provider: Bluesky"
+
+#: src/view/com/composer/poll/PollComposer.tsx:208
+msgid "Hours"
+msgstr "Hours"
 
 #: src/components/contacts/components/InviteInfo.tsx:54
 msgid "How it works:"
@@ -7575,7 +7595,7 @@ msgstr ""
 msgid "If you need to update your email, <0>click here</0>."
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:824
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:1009
 msgid "If you remove this post, you won't be able to recover it."
 msgstr ""
 
@@ -7863,7 +7883,7 @@ msgstr "Invalid group chat code."
 msgid "Invalid handle. Please try a different one."
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:395
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:408
 msgctxt "toast"
 msgid "Invalid interaction settings."
 msgstr ""
@@ -7996,7 +8016,7 @@ msgid "It's just you right now! Add more people to your starter pack by searchin
 msgstr ""
 
 #. placeholder {0}: videoState.jobId
-#: src/view/com/composer/Composer.tsx:2762
+#: src/view/com/composer/Composer.tsx:2768
 msgid "Job ID: {0}"
 msgstr ""
 
@@ -8067,8 +8087,8 @@ msgstr "Label applied"
 msgid "Label removed"
 msgstr "Label removed"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:629
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:631
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:794
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:796
 msgid "Label reply for algo"
 msgstr "Label reply for algo"
 
@@ -8115,13 +8135,13 @@ msgstr "Landscape frame"
 msgid "Language"
 msgstr "Language"
 
-#: src/Navigation.tsx:272
+#: src/Navigation.tsx:273
 msgid "Language Settings"
 msgstr ""
 
 #: src/screens/Settings/LanguageSettings.tsx:99
-#: src/screens/Settings/Settings.tsx:268
-#: src/screens/Settings/Settings.tsx:271
+#: src/screens/Settings/Settings.tsx:277
+#: src/screens/Settings/Settings.tsx:280
 msgid "Languages"
 msgstr ""
 
@@ -8350,8 +8370,8 @@ msgstr ""
 msgid "Like this labeler"
 msgstr ""
 
-#: src/Navigation.tsx:350
-#: src/Navigation.tsx:355
+#: src/Navigation.tsx:351
+#: src/Navigation.tsx:356
 msgid "Liked by"
 msgstr ""
 
@@ -8456,7 +8476,7 @@ msgstr "Links show as buttons under your bio. Links to support sites like Ko-fi 
 msgid "Links to these sites show as a green support button."
 msgstr "Links to these sites show as a green support button."
 
-#: src/Navigation.tsx:305
+#: src/Navigation.tsx:306
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/ListSubjectPreview.tsx:50
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/ListSubjectPreview.tsx:91
 #: src/screens/ModerationInbox/components/util/reportSubjectLabel.ts:50
@@ -8560,7 +8580,7 @@ msgctxt "toast"
 msgid "List unmuted"
 msgstr ""
 
-#: src/Navigation.tsx:206
+#: src/Navigation.tsx:207
 #: src/view/screens/Lists.tsx:60
 #: src/view/screens/Profile.tsx:268
 #: src/view/screens/Profile.tsx:276
@@ -8732,7 +8752,7 @@ msgstr "Lock this group chat"
 msgid "Locked"
 msgstr "Locked"
 
-#: src/Navigation.tsx:380
+#: src/Navigation.tsx:381
 msgid "Log"
 msgstr ""
 
@@ -9010,7 +9030,7 @@ msgstr ""
 
 #. Share target that opens the iPhone’s Messages app
 #: src/components/ShareDialog/SharePlatformIcon.tsx:173
-#: src/Navigation.tsx:944
+#: src/Navigation.tsx:953
 msgid "Messages"
 msgstr ""
 
@@ -9031,6 +9051,10 @@ msgstr ""
 msgid "Minor harassment or bullying"
 msgstr ""
 
+#: src/view/com/composer/poll/PollComposer.tsx:214
+msgid "Minutes"
+msgstr "Minutes"
+
 #: src/components/moderation/ReportDialog/utils/useReportOptions.ts:35
 msgid "Misleading"
 msgstr ""
@@ -9043,11 +9067,11 @@ msgstr ""
 msgid "Mixed content and sizes"
 msgstr "Mixed content and sizes"
 
-#: src/Navigation.tsx:221
+#: src/Navigation.tsx:222
 msgid "Mod inbox settings"
 msgstr "Mod inbox settings"
 
-#: src/Navigation.tsx:211
+#: src/Navigation.tsx:212
 #: src/screens/Moderation/index.tsx:102
 msgid "Moderation"
 msgstr ""
@@ -9057,7 +9081,7 @@ msgid "Moderation details"
 msgstr ""
 
 #: src/lib/hooks/useNotificationHandler.ts:240
-#: src/Navigation.tsx:216
+#: src/Navigation.tsx:217
 #: src/screens/Moderation/index.tsx:291
 #: src/screens/ModerationInbox/index.tsx:98
 msgid "Moderation inbox"
@@ -9098,7 +9122,7 @@ msgstr ""
 msgid "Moderation lists"
 msgstr ""
 
-#: src/Navigation.tsx:236
+#: src/Navigation.tsx:237
 #: src/view/screens/ModerationModlists.tsx:60
 msgid "Moderation Lists"
 msgstr ""
@@ -9112,13 +9136,13 @@ msgstr "Moderation notice"
 msgid "moderation settings"
 msgstr ""
 
-#: src/Navigation.tsx:365
+#: src/Navigation.tsx:366
 msgid "Moderation states"
 msgstr ""
 
 #: src/screens/Moderation/index.tsx:308
-#: src/screens/Settings/Settings.tsx:209
-#: src/screens/Settings/Settings.tsx:220
+#: src/screens/Settings/Settings.tsx:210
+#: src/screens/Settings/Settings.tsx:221
 msgid "Moderation tools"
 msgstr ""
 
@@ -9193,8 +9217,8 @@ msgstr ""
 msgid "Mute {0}"
 msgstr "Mute {0}"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:753
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:759
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:938
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:944
 #: src/view/com/profile/ProfileMenu.tsx:486
 #: src/view/com/profile/ProfileMenu.tsx:493
 msgid "Mute account"
@@ -9250,13 +9274,13 @@ msgstr ""
 msgid "Mute this word until you unmute it"
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:644
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:647
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:809
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:812
 msgid "Mute thread"
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:657
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:659
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:822
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:824
 msgid "Mute words & tags"
 msgstr ""
 
@@ -9272,7 +9296,7 @@ msgstr "Muted"
 msgid "Muted accounts"
 msgstr ""
 
-#: src/Navigation.tsx:241
+#: src/Navigation.tsx:242
 #: src/view/screens/ModerationMutedAccounts.tsx:107
 msgid "Muted Accounts"
 msgstr ""
@@ -9759,7 +9783,7 @@ msgstr ""
 msgid "No one can send messages"
 msgstr "No one can send messages"
 
-#: src/components/Post/Embed/PollEmbed.tsx:278
+#: src/components/Post/Embed/PollEmbed.tsx:533
 msgid "No one will be able to vote after the poll ends. This cannot be undone."
 msgstr "No one will be able to vote after the poll ends. This cannot be undone."
 
@@ -9932,7 +9956,7 @@ msgstr ""
 msgid "Not followed by anyone you’re following"
 msgstr "Not followed by anyone you’re following"
 
-#: src/Navigation.tsx:191
+#: src/Navigation.tsx:192
 #: src/view/screens/Profile.tsx:154
 msgid "Not Found"
 msgstr ""
@@ -9957,14 +9981,14 @@ msgstr ""
 msgid "Nothing saved yet"
 msgstr ""
 
-#: src/Navigation.tsx:231
+#: src/Navigation.tsx:232
 #: src/screens/ModerationInbox/Notice.tsx:131
 msgid "Notice"
 msgstr "Notice"
 
 #: src/components/dialogs/NotificationSettingsDialog.tsx:72
-#: src/Navigation.tsx:504
-#: src/Navigation.tsx:591
+#: src/Navigation.tsx:505
+#: src/Navigation.tsx:600
 #: src/screens/Notifications/index.tsx:662
 msgid "Notification settings"
 msgstr ""
@@ -9978,14 +10002,14 @@ msgstr "Notification Settings"
 msgid "Notification sounds"
 msgstr ""
 
-#: src/Navigation.tsx:586
-#: src/Navigation.tsx:939
+#: src/Navigation.tsx:595
+#: src/Navigation.tsx:948
 #: src/screens/Messages/Settings.tsx:255
 #: src/screens/Notifications/ActivityList.tsx:29
 #: src/screens/Notifications/index.tsx:656
 #: src/screens/Settings/NotificationSettings/ActivityNotificationSettings.tsx:93
-#: src/screens/Settings/Settings.tsx:226
-#: src/screens/Settings/Settings.tsx:229
+#: src/screens/Settings/Settings.tsx:227
+#: src/screens/Settings/Settings.tsx:230
 #: src/view/shell/bottom-bar/BottomBar.tsx:283
 #: src/view/shell/desktop/LeftNav.tsx:752
 #: src/view/shell/Drawer.tsx:633
@@ -10059,7 +10083,7 @@ msgstr "On this screen, you can discover apps, explore what people are making, a
 msgid "on<0><1/><2><3/></2></0>"
 msgstr ""
 
-#: src/screens/Settings/Settings.tsx:424
+#: src/screens/Settings/Settings.tsx:433
 msgid "Onboarding reset"
 msgstr ""
 
@@ -10286,7 +10310,7 @@ msgid "Open drawer menu"
 msgstr ""
 
 #: src/screens/Messages/components/MessageComposer.tsx:268
-#: src/view/com/composer/Composer.tsx:2388
+#: src/view/com/composer/Composer.tsx:2394
 msgid "Open emoji picker"
 msgstr ""
 
@@ -10321,8 +10345,8 @@ msgstr "Open group chat"
 msgid "Open group chat settings"
 msgstr "Open group chat settings"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:561
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:567
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:726
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:732
 msgid "Open in Google Translate"
 msgstr "Open in Google Translate"
 
@@ -10359,7 +10383,7 @@ msgstr "Open livestream: {title}, live"
 msgid "Open message options"
 msgstr ""
 
-#: src/screens/Settings/Settings.tsx:497
+#: src/screens/Settings/Settings.tsx:506
 msgid "Open moderation debug page"
 msgstr ""
 
@@ -10371,8 +10395,8 @@ msgstr ""
 msgid "Open pack"
 msgstr ""
 
-#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:169
-#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:173
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:271
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:275
 #: src/screens/ModerationInbox/components/SubjectPreview.tsx:51
 msgid "Open post"
 msgstr "Open post"
@@ -10407,15 +10431,15 @@ msgstr "Open starter pack"
 msgid "Open Starter Pack menu"
 msgstr "Open Starter Pack menu"
 
-#: src/screens/Settings/Settings.tsx:490
+#: src/screens/Settings/Settings.tsx:499
 msgid "Open storybook page"
 msgstr ""
 
-#: src/screens/Settings/Settings.tsx:475
+#: src/screens/Settings/Settings.tsx:484
 msgid "Open system log"
 msgstr ""
 
-#: src/components/Post/Embed/PollEmbed.tsx:248
+#: src/components/Post/Embed/PollEmbed.tsx:187
 msgid "Open the original post to vote"
 msgstr "Open the original post to vote"
 
@@ -10520,6 +10544,14 @@ msgstr ""
 msgid "Opens live status dialog"
 msgstr ""
 
+#: src/view/com/composer/poll/PollComposer.tsx:320
+msgid "Opens photo library to add an image to this option"
+msgstr "Opens photo library to add an image to this option"
+
+#: src/view/com/composer/poll/PollComposer.tsx:319
+msgid "Opens photo library to replace this option image"
+msgstr "Opens photo library to replace this option image"
+
 #: src/view/com/composer/select-language/PostLanguageSelect.tsx:198
 msgid "Opens post language settings"
 msgstr ""
@@ -10596,7 +10628,7 @@ msgid "Opted out of this Starter Pack"
 msgstr "Opted out of this Starter Pack"
 
 #. placeholder {0}: index + 1
-#: src/view/com/composer/poll/PollComposer.tsx:92
+#: src/view/com/composer/poll/PollComposer.tsx:276
 msgid "Option {0}"
 msgstr "Option {0}"
 
@@ -10762,12 +10794,12 @@ msgid "People {ownerName} follows can request to join"
 msgstr "People {ownerName} follows can request to join"
 
 #. placeholder {0}: route.params.name
-#: src/Navigation.tsx:292
+#: src/Navigation.tsx:293
 msgid "People followed by @{0}"
 msgstr ""
 
 #. placeholder {0}: route.params.name
-#: src/Navigation.tsx:285
+#: src/Navigation.tsx:286
 msgid "People following @{0}"
 msgstr ""
 
@@ -10885,8 +10917,8 @@ msgstr ""
 msgid "Pin to Home"
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:520
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:525
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:685
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:690
 msgid "Pin to your profile"
 msgstr ""
 
@@ -11105,20 +11137,16 @@ msgstr ""
 msgid "Politics"
 msgstr ""
 
-#: src/view/com/composer/poll/PollComposer.tsx:73
-msgid "Poll"
-msgstr "Poll"
-
-#: src/view/com/composer/poll/PollComposer.tsx:130
-msgid "Poll duration"
-msgstr "Poll duration"
+#: src/view/com/composer/poll/PollComposer.tsx:198
+msgid "Poll length"
+msgstr "Poll length"
 
 #. placeholder {0}: index + 1
-#: src/view/com/composer/poll/PollComposer.tsx:91
+#: src/view/com/composer/poll/PollComposer.tsx:275
 msgid "Poll option {0}"
 msgstr "Poll option {0}"
 
-#: src/components/Post/Embed/PollEmbed.tsx:151
+#: src/components/Post/Embed/PollEmbed.tsx:383
 msgid "Poll result"
 msgstr "Poll result"
 
@@ -11195,10 +11223,10 @@ msgstr "Post by {authorName}"
 #. placeholder {0}: author.handle
 #. placeholder {0}: route.params.name
 #: src/lib/hooks/useSetPostTitle.ts:15
-#: src/Navigation.tsx:318
-#: src/Navigation.tsx:325
-#: src/Navigation.tsx:332
-#: src/Navigation.tsx:339
+#: src/Navigation.tsx:319
+#: src/Navigation.tsx:326
+#: src/Navigation.tsx:333
+#: src/Navigation.tsx:340
 msgid "Post by @{0}"
 msgstr ""
 
@@ -11208,12 +11236,12 @@ msgstr ""
 msgid "Post by @{0} on Bluesky"
 msgstr "Post by @{0} on Bluesky"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:203
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:216
 msgctxt "toast"
 msgid "Post deleted"
 msgstr ""
 
-#: src/lib/api/index.ts:195
+#: src/lib/api/index.ts:198
 msgid "Post failed to upload. Please check your Internet connection and try again."
 msgstr ""
 
@@ -11238,7 +11266,7 @@ msgstr ""
 msgid "Post interaction settings"
 msgstr ""
 
-#: src/Navigation.tsx:252
+#: src/Navigation.tsx:253
 #: src/screens/ModerationInteractionSettings/index.tsx:36
 msgid "Post Interaction Settings"
 msgstr ""
@@ -11276,7 +11304,7 @@ msgstr "Post to Bluesky"
 msgid "Post type"
 msgstr "Post type"
 
-#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:182
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:284
 msgid "Post unavailable"
 msgstr "Post unavailable"
 
@@ -11297,8 +11325,8 @@ msgstr "Post with media"
 
 #. placeholder {0}: i18n.date(POSTED_AT, { month: 'short', day: 'numeric', year: 'numeric', })
 #. placeholder {0}: i18n.date(new Date(record.createdAt), {dateStyle: 'medium'})
-#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:156
-#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:186
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:258
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:288
 #: src/screens/ModerationInbox/components/SubjectPreview.tsx:35
 msgid "Posted {0}"
 msgstr "Posted {0}"
@@ -11401,13 +11429,13 @@ msgstr ""
 msgid "Privacy"
 msgstr ""
 
-#: src/screens/Settings/Settings.tsx:201
-#: src/screens/Settings/Settings.tsx:204
+#: src/screens/Settings/Settings.tsx:202
+#: src/screens/Settings/Settings.tsx:205
 msgid "Privacy and security"
 msgstr ""
 
-#: src/Navigation.tsx:481
-#: src/Navigation.tsx:489
+#: src/Navigation.tsx:482
+#: src/Navigation.tsx:490
 #: src/screens/Settings/ActivityPrivacySettings.tsx:41
 #: src/screens/Settings/PrivacyAndSecuritySettings.tsx:47
 msgid "Privacy and Security"
@@ -11420,7 +11448,7 @@ msgstr ""
 
 #: src/components/PolicyUpdateOverlay/updates/202508/index.tsx:41
 #: src/components/PolicyUpdateOverlay/updates/202508/index.tsx:116
-#: src/Navigation.tsx:390
+#: src/Navigation.tsx:391
 #: src/screens/Settings/AboutSettings.tsx:103
 #: src/screens/Settings/AboutSettings.tsx:106
 #: src/screens/Signup/StepInfo/Policies.tsx:42
@@ -11435,15 +11463,15 @@ msgstr ""
 msgid "Privacy violation of a minor"
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:2815
+#: src/view/com/composer/Composer.tsx:2821
 msgid "Processing GIF..."
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:2817
+#: src/view/com/composer/Composer.tsx:2823
 msgid "Processing video..."
 msgstr ""
 
-#: src/lib/api/index.ts:66
+#: src/lib/api/index.ts:69
 msgid "Processing..."
 msgstr ""
 
@@ -11569,11 +11597,11 @@ msgstr ""
 msgid "Quote post"
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:345
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:358
 msgid "Quote post was re-attached"
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:344
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:357
 msgid "Quote post was successfully detached"
 msgstr ""
 
@@ -11604,8 +11632,8 @@ msgstr ""
 msgid "Rate limit exceeded. Please try again later."
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:713
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:723
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:898
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:908
 msgid "Re-attach quote"
 msgstr ""
 
@@ -11794,7 +11822,7 @@ msgstr "Reload notice"
 #: src/screens/Messages/ConversationSettings/Member.tsx:162
 #: src/screens/Messages/ConversationSettings/prompts.tsx:170
 #: src/screens/Moderation/index.tsx:536
-#: src/screens/Settings/Settings.tsx:710
+#: src/screens/Settings/Settings.tsx:719
 #: src/view/com/posts/PostFeedErrorMessage.tsx:219
 msgid "Remove"
 msgstr ""
@@ -11820,8 +11848,8 @@ msgstr "Remove {displayName}?"
 msgid "Remove {q}"
 msgstr "Remove {q}"
 
-#: src/screens/Settings/Settings.tsx:691
-#: src/screens/Settings/Settings.tsx:694
+#: src/screens/Settings/Settings.tsx:700
+#: src/screens/Settings/Settings.tsx:703
 msgid "Remove account"
 msgstr ""
 
@@ -11890,7 +11918,7 @@ msgstr "Remove from chat"
 msgid "Remove from my feeds"
 msgstr ""
 
-#: src/screens/Settings/Settings.tsx:704
+#: src/screens/Settings/Settings.tsx:713
 msgid "Remove from quick access?"
 msgstr ""
 
@@ -11913,6 +11941,11 @@ msgstr ""
 #: src/view/com/composer/photos/Gallery.tsx:229
 msgid "Remove image"
 msgstr ""
+
+#. placeholder {0}: index + 1
+#: src/view/com/composer/poll/PollComposer.tsx:351
+msgid "Remove image from option {0}"
+msgstr "Remove image from option {0}"
 
 #: src/components/Gallery/Storybook.tsx:607
 msgid "Remove last"
@@ -11942,11 +11975,12 @@ msgid "Remove mute word from your list"
 msgstr ""
 
 #. placeholder {0}: index + 1
-#: src/view/com/composer/poll/PollComposer.tsx:101
+#: src/view/com/composer/poll/PollComposer.tsx:409
 msgid "Remove option {0}"
 msgstr "Remove option {0}"
 
-#: src/view/com/composer/poll/PollComposer.tsx:76
+#: src/view/com/composer/poll/PollComposer.tsx:224
+#: src/view/com/composer/poll/PollComposer.tsx:234
 msgid "Remove poll"
 msgstr "Remove poll"
 
@@ -12000,11 +12034,11 @@ msgstr ""
 msgid "Remove your verification for this account?"
 msgstr ""
 
-#: src/components/Post/Embed/index.tsx:298
+#: src/components/Post/Embed/index.tsx:304
 msgid "Removed by author"
 msgstr ""
 
-#: src/components/Post/Embed/index.tsx:296
+#: src/components/Post/Embed/index.tsx:302
 msgid "Removed by you"
 msgstr ""
 
@@ -12044,6 +12078,14 @@ msgstr ""
 #: src/components/verification/VerificationRemovePrompt.tsx:32
 msgid "Removed verification"
 msgstr ""
+
+#: src/view/com/composer/poll/PollComposer.tsx:352
+msgid "Removes the image from this option"
+msgstr "Removes the image from this option"
+
+#: src/view/com/composer/poll/PollComposer.tsx:225
+msgid "Removes the poll from this post"
+msgstr "Removes the poll from this post"
 
 #: src/components/dialogs/MutedWords.tsx:543
 msgid "Renew"
@@ -12143,7 +12185,7 @@ msgstr ""
 
 #: src/components/dms/MessageContextMenu.tsx:181
 #: src/components/dms/MessageContextMenu.tsx:184
-#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:99
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:174
 msgid "Reply"
 msgstr "Reply"
 
@@ -12180,16 +12222,16 @@ msgstr ""
 msgid "Reply to {handle}"
 msgstr "Reply to {handle}"
 
-#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:98
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:173
 msgid "Reply to {parentName}"
 msgstr "Reply to {parentName}"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:383
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:396
 msgctxt "toast"
 msgid "Reply visibility updated"
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:382
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:395
 msgid "Reply was successfully hidden"
 msgstr ""
 
@@ -12258,8 +12300,8 @@ msgstr ""
 msgid "Report photo"
 msgstr "Report photo"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:779
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:781
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:964
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:966
 msgid "Report post"
 msgstr ""
 
@@ -12460,7 +12502,7 @@ msgstr "Requested"
 msgid "Requests"
 msgstr "Requests"
 
-#: src/Navigation.tsx:570
+#: src/Navigation.tsx:579
 #: src/screens/Messages/JoinRequests.tsx:57
 #: src/screens/Messages/JoinRequests.tsx:429
 msgid "Requests to join"
@@ -12520,8 +12562,8 @@ msgstr ""
 msgid "Resend Verification Email"
 msgstr ""
 
-#: src/screens/Settings/Settings.tsx:526
-#: src/screens/Settings/Settings.tsx:528
+#: src/screens/Settings/Settings.tsx:535
+#: src/screens/Settings/Settings.tsx:537
 msgid "Reset activity subscription nudge"
 msgstr ""
 
@@ -12529,8 +12571,8 @@ msgstr ""
 msgid "Reset code"
 msgstr ""
 
-#: src/screens/Settings/Settings.tsx:511
-#: src/screens/Settings/Settings.tsx:513
+#: src/screens/Settings/Settings.tsx:520
+#: src/screens/Settings/Settings.tsx:522
 msgid "Reset onboarding state"
 msgstr ""
 
@@ -12777,7 +12819,7 @@ msgid "Saved Feeds"
 msgstr ""
 
 #: src/components/dialogs/nuxs/BookmarksAnnouncement.tsx:145
-#: src/Navigation.tsx:630
+#: src/Navigation.tsx:639
 #: src/screens/Bookmarks.tsx:61
 msgid "Saved Posts"
 msgstr ""
@@ -12812,7 +12854,7 @@ msgstr "Scan"
 
 #: src/features/inviteFriends/InviteScannerScreen.tsx:86
 #: src/features/inviteFriends/InviteScannerScreen.web.tsx:23
-#: src/Navigation.tsx:370
+#: src/Navigation.tsx:371
 msgid "Scan QR code"
 msgstr "Scan QR code"
 
@@ -12858,7 +12900,7 @@ msgstr ""
 
 #. placeholder {0}: profile.handle
 #. placeholder {0}: route.params.name
-#: src/Navigation.tsx:311
+#: src/Navigation.tsx:312
 #: src/screens/Profile/ProfileSearch.tsx:37
 msgid "Search @{0}'s posts"
 msgstr ""
@@ -13071,6 +13113,11 @@ msgstr "Select a beta feature"
 #: src/screens/Onboarding/StepProfile/AvatarCreatorItems.tsx:67
 msgid "Select a color"
 msgstr ""
+
+#: src/view/com/composer/poll/PollComposer.tsx:477
+#: src/view/com/composer/poll/PollComposer.tsx:502
+msgid "Select a poll length"
+msgstr "Select a poll length"
 
 #: src/components/moderation/ReportDialog/index.tsx:466
 msgid "Select a reason"
@@ -13355,8 +13402,8 @@ msgstr "Set your hosting provider manually"
 msgid "Sets email for password reset"
 msgstr ""
 
-#: src/Navigation.tsx:267
-#: src/screens/Settings/Settings.tsx:112
+#: src/Navigation.tsx:268
+#: src/screens/Settings/Settings.tsx:113
 #: src/view/shell/desktop/LeftNav.tsx:820
 #: src/view/shell/Drawer.tsx:780
 msgid "Settings"
@@ -13558,7 +13605,7 @@ msgstr ""
 msgid "Share your thoughts…"
 msgstr "Share your thoughts…"
 
-#: src/Navigation.tsx:375
+#: src/Navigation.tsx:376
 msgid "Shared Preferences Tester"
 msgstr ""
 
@@ -13634,8 +13681,8 @@ msgstr "Show group chat updates"
 msgid "Show item {0} of {count}"
 msgstr "Show item {0} of {count}"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:607
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:609
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:772
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:774
 #: src/screens/Atmosphere/components/AtmosphereCardMenu.tsx:295
 #: src/screens/Atmosphere/components/AtmosphereCardMenu.tsx:305
 msgid "Show less like this"
@@ -13659,8 +13706,8 @@ msgstr ""
 msgid "Show more"
 msgstr "Show more"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:599
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:601
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:764
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:766
 #: src/screens/Atmosphere/components/AtmosphereCardMenu.tsx:280
 #: src/screens/Atmosphere/components/AtmosphereCardMenu.tsx:290
 msgid "Show more like this"
@@ -13697,8 +13744,8 @@ msgstr ""
 msgid "Show replies as"
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:687
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:697
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:872
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:882
 msgid "Show reply for everyone"
 msgstr ""
 
@@ -13748,7 +13795,7 @@ msgstr "Shows how view counts work"
 msgid "Shows information about when this post was created"
 msgstr ""
 
-#: src/screens/Settings/Settings.tsx:137
+#: src/screens/Settings/Settings.tsx:138
 msgid "Shows other accounts you can switch to"
 msgstr ""
 
@@ -13818,15 +13865,15 @@ msgstr ""
 msgid "Sign in to request access to this group chat."
 msgstr "Sign in to request access to this group chat."
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:585
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:587
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:750
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:752
 msgid "Sign in to view post"
 msgstr ""
 
 #: src/ageAssurance/components/DataUnavailableScreen.tsx:22
-#: src/screens/Settings/Settings.tsx:299
-#: src/screens/Settings/Settings.tsx:301
-#: src/screens/Settings/Settings.tsx:333
+#: src/screens/Settings/Settings.tsx:308
+#: src/screens/Settings/Settings.tsx:310
+#: src/screens/Settings/Settings.tsx:342
 #: src/screens/SignupQueued.tsx:99
 #: src/screens/SignupQueued.tsx:102
 #: src/screens/Takendown.tsx:89
@@ -13840,7 +13887,7 @@ msgstr ""
 msgid "Sign Out"
 msgstr ""
 
-#: src/screens/Settings/Settings.tsx:330
+#: src/screens/Settings/Settings.tsx:339
 #: src/view/shell/desktop/LeftNav.tsx:263
 msgid "Sign out?"
 msgstr ""
@@ -14145,8 +14192,8 @@ msgstr "Start chat"
 msgid "Start chat with {displayName}"
 msgstr ""
 
-#: src/Navigation.tsx:601
-#: src/Navigation.tsx:606
+#: src/Navigation.tsx:610
+#: src/Navigation.tsx:615
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/StarterPackSubjectPreview.tsx:64
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/StarterPackSubjectPreview.tsx:122
 #: src/screens/ModerationInbox/components/util/reportSubjectLabel.ts:56
@@ -14235,7 +14282,7 @@ msgstr "Status unavailable"
 msgid "Step {0} of {1}"
 msgstr ""
 
-#: src/screens/Settings/Settings.tsx:429
+#: src/screens/Settings/Settings.tsx:438
 msgid "Storage cleared, you need to restart the app now."
 msgstr ""
 
@@ -14243,8 +14290,8 @@ msgstr ""
 msgid "Stored as part of a secure code for matching with others"
 msgstr ""
 
-#: src/Navigation.tsx:360
-#: src/screens/Settings/Settings.tsx:492
+#: src/Navigation.tsx:361
+#: src/screens/Settings/Settings.tsx:501
 msgid "Storybook"
 msgstr ""
 
@@ -14384,7 +14431,7 @@ msgid "Sunset"
 msgstr ""
 
 #: src/components/PolicyUpdateOverlay/updates/202508/index.tsx:64
-#: src/Navigation.tsx:385
+#: src/Navigation.tsx:386
 #: src/view/com/auth/SplashScreen.web.tsx:170
 #: src/view/screens/Support.tsx:30
 #: src/view/screens/Support.tsx:36
@@ -14423,9 +14470,9 @@ msgstr "Suspended accounts cannot participate in chat."
 
 #: src/components/dialogs/SwitchAccount.tsx:47
 #: src/components/dialogs/SwitchAccount.tsx:50
-#: src/screens/Settings/Settings.tsx:136
-#: src/screens/Settings/Settings.tsx:148
-#: src/screens/Settings/Settings.tsx:651
+#: src/screens/Settings/Settings.tsx:137
+#: src/screens/Settings/Settings.tsx:149
+#: src/screens/Settings/Settings.tsx:660
 #: src/view/shell/desktop/LeftNav.tsx:351
 msgid "Switch account"
 msgstr ""
@@ -14459,7 +14506,7 @@ msgstr ""
 #: src/screens/Log.tsx:49
 #: src/screens/Settings/AboutSettings.tsx:118
 #: src/screens/Settings/AboutSettings.tsx:121
-#: src/screens/Settings/Settings.tsx:477
+#: src/screens/Settings/Settings.tsx:486
 msgid "System log"
 msgstr ""
 
@@ -14615,7 +14662,7 @@ msgstr ""
 #: src/components/PolicyUpdateOverlay/updates/202508/index.tsx:34
 #: src/components/PolicyUpdateOverlay/updates/202508/index.tsx:56
 #: src/components/PolicyUpdateOverlay/updates/202508/index.tsx:111
-#: src/Navigation.tsx:395
+#: src/Navigation.tsx:396
 #: src/screens/ModerationInbox/components/ReportActionSummary.tsx:47
 #: src/screens/ModerationInbox/Notice.tsx:244
 #: src/screens/Settings/AboutSettings.tsx:95
@@ -14973,9 +15020,9 @@ msgid "There was an issue updating your feeds, please check your internet connec
 msgstr ""
 
 #. placeholder {0}: e.toString()
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:427
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:450
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:470
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:440
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:463
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:483
 #: src/screens/Messages/ConversationSettings/Member.tsx:71
 #: src/screens/Messages/ConversationSettings/MemberMenu.tsx:114
 #: src/screens/Messages/ConversationSettings/MemberMenu.tsx:127
@@ -15359,7 +15406,7 @@ msgstr ""
 msgid "This post was deleted by its author"
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:832
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:1017
 msgid "This post will be hidden from feeds and threads. This cannot be undone."
 msgstr ""
 
@@ -15376,7 +15423,7 @@ msgstr "This profile is only visible to logged-in users."
 msgid "This profile is only visible to logged-in users. It won't be visible to people who aren't signed in."
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:868
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:1053
 msgid "This reply will be sorted into a hidden section at the bottom of your thread and will mute notifications for subsequent replies - both for yourself and others."
 msgstr ""
 
@@ -15484,11 +15531,11 @@ msgid "This will irreversibly delete your Open Campus account <0>{currentHandle}
 msgstr "This will irreversibly delete your Open Campus account <0>{currentHandle}</0> and all associated data. Other services you use with this account may be affected."
 
 #. placeholder {0}: account.handle
-#: src/screens/Settings/Settings.tsx:705
+#: src/screens/Settings/Settings.tsx:714
 msgid "This will remove @{0} from the quick access list."
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:861
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:1046
 msgid "This will remove your post from this quote post for all users, and replace it with a placeholder."
 msgstr ""
 
@@ -15511,7 +15558,7 @@ msgstr ""
 msgid "Threaded"
 msgstr ""
 
-#: src/Navigation.tsx:428
+#: src/Navigation.tsx:429
 msgid "Threads Preferences"
 msgstr ""
 
@@ -15620,7 +15667,7 @@ msgstr ""
 msgid "Top replies first"
 msgstr ""
 
-#: src/Navigation.tsx:554
+#: src/Navigation.tsx:563
 msgid "Topic"
 msgstr ""
 
@@ -15628,8 +15675,8 @@ msgstr ""
 #: src/components/dms/MessageContextMenu.tsx:193
 #: src/components/Post/Translated/index.tsx:147
 #: src/components/Post/Translated/index.tsx:154
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:562
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:568
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:727
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:733
 msgid "Translate"
 msgstr ""
 
@@ -15641,8 +15688,8 @@ msgstr "Translated"
 msgid "Translating"
 msgstr "Translating"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:543
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:545
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:708
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:710
 msgid "Translating…"
 msgstr "Translating…"
 
@@ -15802,11 +15849,11 @@ msgstr "Unable to load your account"
 msgid "Unable to resolve handle"
 msgstr ""
 
-#: src/screens/Settings/Settings.tsx:551
+#: src/screens/Settings/Settings.tsx:560
 msgid "Unapply Pull Request"
 msgstr ""
 
-#: src/screens/Settings/Settings.tsx:553
+#: src/screens/Settings/Settings.tsx:562
 msgid "Unapply Pull Request {currentChannel}"
 msgstr ""
 
@@ -15989,8 +16036,8 @@ msgstr ""
 msgid "Unmute {0}"
 msgstr "Unmute {0}"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:752
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:758
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:937
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:943
 #: src/view/com/profile/ProfileMenu.tsx:485
 #: src/view/com/profile/ProfileMenu.tsx:491
 msgid "Unmute account"
@@ -16009,8 +16056,8 @@ msgstr ""
 msgid "Unmute this group chat"
 msgstr "Unmute this group chat"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:644
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:647
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:809
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:812
 msgid "Unmute thread"
 msgstr ""
 
@@ -16035,8 +16082,8 @@ msgstr ""
 msgid "Unpin from home"
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:520
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:525
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:685
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:690
 msgid "Unpin from profile"
 msgstr ""
 
@@ -16063,8 +16110,8 @@ msgctxt "moderation-report-filter"
 msgid "Unread"
 msgstr "Unread"
 
-#: src/screens/Settings/Settings.tsx:518
-#: src/screens/Settings/Settings.tsx:520
+#: src/screens/Settings/Settings.tsx:527
+#: src/screens/Settings/Settings.tsx:529
 msgid "Unsnooze email reminder"
 msgstr ""
 
@@ -16097,6 +16144,10 @@ msgstr ""
 #: src/screens/Search/components/AdvancedSearchDialog/index.tsx:326
 msgid "Until"
 msgstr "Until"
+
+#: src/view/com/composer/poll/PollComposer.tsx:393
+msgid "Up to 25 characters"
+msgstr "Up to 25 characters"
 
 #: src/components/dialogs/nuxs/GroupChatsAnnouncement.tsx:192
 msgid "Up to 50 people"
@@ -16149,12 +16200,12 @@ msgstr "Update your location"
 msgid "Updated"
 msgstr "Updated"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:350
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:363
 msgctxt "toast"
 msgid "Updating quote attachment failed"
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:399
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:412
 msgctxt "toast"
 msgid "Updating reply visibility failed"
 msgstr ""
@@ -16186,21 +16237,25 @@ msgstr ""
 msgid "Upload from Library"
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:2808
+#: src/view/com/composer/Composer.tsx:2814
 msgid "Uploading GIF..."
 msgstr ""
 
-#: src/lib/api/index.ts:347
-#: src/lib/api/index.ts:374
+#: src/lib/api/index.ts:378
+#: src/lib/api/index.ts:405
 msgid "Uploading images..."
 msgstr ""
 
-#: src/lib/api/index.ts:447
-#: src/lib/api/index.ts:471
+#: src/lib/api/index.ts:478
+#: src/lib/api/index.ts:502
 msgid "Uploading link thumbnail..."
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:2810
+#: src/lib/api/index.ts:268
+msgid "Uploading poll images…"
+msgstr "Uploading poll images…"
+
+#: src/view/com/composer/Composer.tsx:2816
 msgid "Uploading video..."
 msgstr ""
 
@@ -16349,7 +16404,7 @@ msgstr ""
 msgid "Verification settings"
 msgstr ""
 
-#: src/Navigation.tsx:260
+#: src/Navigation.tsx:261
 #: src/screens/Moderation/VerificationSettings.tsx:34
 msgid "Verification Settings"
 msgstr ""
@@ -16463,7 +16518,7 @@ msgstr ""
 msgid "Video failed to process"
 msgstr ""
 
-#: src/Navigation.tsx:622
+#: src/Navigation.tsx:631
 msgid "Video Feed"
 msgstr ""
 
@@ -16498,7 +16553,7 @@ msgstr ""
 msgid "Video settings"
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:2828
+#: src/view/com/composer/Composer.tsx:2834
 msgid "Video uploaded"
 msgstr ""
 
@@ -16639,7 +16694,7 @@ msgstr "View details for {0}"
 msgid "View full thread"
 msgstr ""
 
-#: src/screens/Settings/Settings.tsx:482
+#: src/screens/Settings/Settings.tsx:491
 msgid "View GrowthBook information"
 msgstr "View GrowthBook information"
 
@@ -16835,15 +16890,17 @@ msgid "Volume"
 msgstr ""
 
 #. placeholder {0}: option.text
-#: src/components/Post/Embed/PollEmbed.tsx:203
+#: src/components/Post/Embed/PollEmbed.tsx:240
+#: src/components/Post/Embed/PollEmbed.tsx:472
 msgid "Vote for {0}"
 msgstr "Vote for {0}"
 
-#: src/components/Post/Embed/PollEmbed.tsx:250
+#: src/components/Post/Embed/PollEmbed.tsx:197
 msgid "Vote to see results"
 msgstr "Vote to see results"
 
-#: src/components/Post/Embed/PollEmbed.tsx:205
+#: src/components/Post/Embed/PollEmbed.tsx:242
+#: src/components/Post/Embed/PollEmbed.tsx:474
 msgid "Votes cannot be changed after they are submitted"
 msgstr "Votes cannot be changed after they are submitted"
 
@@ -17359,11 +17416,11 @@ msgstr ""
 msgid "Yes, delete this Starter Pack"
 msgstr "Yes, delete this Starter Pack"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:863
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:1048
 msgid "Yes, detach"
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:870
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:1055
 msgid "Yes, hide"
 msgstr ""
 
@@ -17759,7 +17816,7 @@ msgstr "You own this chat"
 msgid "You previously deactivated @{0}."
 msgstr ""
 
-#: src/screens/Settings/Settings.tsx:440
+#: src/screens/Settings/Settings.tsx:449
 msgid "You probably want to restart the app now."
 msgstr ""
 
@@ -17800,7 +17857,7 @@ msgstr "You requested to join"
 msgid "You will be eligible to appear in this Starter Pack again."
 msgstr "You will be eligible to appear in this Starter Pack again."
 
-#: src/screens/Settings/Settings.tsx:331
+#: src/screens/Settings/Settings.tsx:340
 #: src/view/shell/desktop/LeftNav.tsx:264
 msgid "You will be signed out of all your accounts."
 msgstr ""
@@ -17815,11 +17872,11 @@ msgstr "You will no longer appear in this Starter Pack. The creator will be able
 msgid "You will no longer receive notifications for {0}"
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:249
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:262
 msgid "You will no longer receive notifications for this thread"
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:240
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:253
 msgid "You will now receive notifications for this thread"
 msgstr ""
 
@@ -18146,7 +18203,7 @@ msgstr "Your hosting provider does not support videos this large. Please try aga
 msgid "Your hosting provider is detected automatically from the username you enter."
 msgstr "Your hosting provider is detected automatically from the username you enter."
 
-#: src/Navigation.tsx:526
+#: src/Navigation.tsx:535
 #: src/screens/Search/modules/ExploreInterestsCard.tsx:62
 #: src/screens/Settings/ContentAndMediaSettings.tsx:85
 #: src/screens/Settings/ContentAndMediaSettings.tsx:88
@@ -18229,7 +18286,7 @@ msgstr "Your pronouns show next to your handle on your profile."
 msgid "Your reply was sent"
 msgstr ""
 
-#: src/Navigation.tsx:226
+#: src/Navigation.tsx:227
 #: src/screens/ModerationInbox/Report.tsx:113
 msgid "Your report"
 msgstr "Your report"
@@ -18268,6 +18325,101 @@ msgstr "Your username and password will be shared with <0>{host}</0>. If you don
 msgid "Your verifications"
 msgstr ""
 
-#: src/Navigation.tsx:458
+#: src/screens/Settings/ContentFilters.tsx:95
+msgid "保存设置失败，请重试"
+msgstr "保存设置失败，请重试"
+
+#: src/Navigation.tsx:527
+#: src/screens/Settings/ContentFilters.tsx:145
+#: src/screens/Settings/Settings.tsx:243
+#: src/screens/Settings/Settings.tsx:246
+msgid "信息屏蔽"
+msgstr "信息屏蔽"
+
+#: src/Navigation.tsx:459
 msgid "关联账号"
 msgstr "关联账号"
+
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:833
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:835
+msgid "取消关注并静音该账号"
+msgstr "取消关注并静音该账号"
+
+#: src/screens/Settings/ContentFilters.tsx:169
+msgid "只隐藏未关注账号的同步内容；已关注的搬运号仍会显示。"
+msgstr "只隐藏未关注账号的同步内容；已关注的搬运号仍会显示。"
+
+#: src/screens/Settings/ContentFilters.tsx:179
+#: src/screens/Settings/ContentFilters.tsx:183
+msgid "屏蔽词与标签"
+msgstr "屏蔽词与标签"
+
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:560
+msgid "已取消关注，但静音该账号失败"
+msgstr "已取消关注，但静音该账号失败"
+
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:592
+msgid "已取消关注并静音该账号"
+msgstr "已取消关注并静音该账号"
+
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:594
+msgid "已取消关注该账号"
+msgstr "已取消关注该账号"
+
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:616
+msgid "已隐藏未关注的同步内容"
+msgstr "已隐藏未关注的同步内容"
+
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:596
+msgid "已静音该账号"
+msgstr "已静音该账号"
+
+#: src/screens/Settings/ContentFilters.tsx:198
+msgid "推荐屏蔽词"
+msgstr "推荐屏蔽词"
+
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:563
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:565
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:600
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:602
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:619
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:635
+msgid "撤销"
+msgstr "撤销"
+
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:520
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:629
+msgid "撤销失败，请重试"
+msgstr "撤销失败，请重试"
+
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:536
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:571
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:643
+msgid "操作失败，请重试"
+msgstr "操作失败，请重试"
+
+#: src/screens/Settings/ContentFilters.tsx:132
+msgid "更新屏蔽词失败，请重试"
+msgstr "更新屏蔽词失败，请重试"
+
+#: src/screens/Settings/ContentFilters.tsx:231
+msgid "添加屏蔽词 {preset}"
+msgstr "添加屏蔽词 {preset}"
+
+#: src/screens/Settings/ContentFilters.tsx:230
+msgid "移除屏蔽词 {preset}"
+msgstr "移除屏蔽词 {preset}"
+
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:841
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:843
+msgid "隐藏未关注的同步内容"
+msgstr "隐藏未关注的同步内容"
+
+#: src/screens/Settings/ContentFilters.tsx:155
+#: src/screens/Settings/ContentFilters.tsx:162
+msgid "隐藏未关注账号的同步内容"
+msgstr "隐藏未关注账号的同步内容"
+
+#: src/screens/Settings/ContentFilters.tsx:206
+msgid "默认不启用，点选后加入屏蔽词。"
+msgstr "默认不启用，点选后加入屏蔽词。"
