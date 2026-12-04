@@ -1608,7 +1608,7 @@ msgid "Account unmuted"
 msgstr ""
 
 #: src/components/verification/VerifierDialog.tsx:101
-msgid "Accounts with a scalloped blue check mark <0><1/></0> can verify others. These trusted verifiers are selected by Bluesky."
+msgid "Accounts with a scalloped blue check mark <0><1/></0> can verify others. These trusted verifiers are selected by Open Campus."
 msgstr ""
 
 #: src/screens/ModerationInbox/components/AccountActionTimeline.tsx:107
@@ -2222,7 +2222,7 @@ msgstr "An illustration of the Bluesky app with a paper airplane flying out of i
 
 #: src/components/dialogs/nuxs/InitialVerificationAnnouncement.tsx:87
 #: src/components/verification/VerifierDialog.tsx:89
-msgid "An illustration showing that Bluesky selects trusted verifiers, and trusted verifiers in turn verify individual user accounts."
+msgid "An illustration showing that Open Campus selects trusted verifiers, and trusted verifiers in turn verify individual user accounts."
 msgstr ""
 
 #: src/screens/Messages/components/InviteLinkDialog.tsx:197
@@ -2252,7 +2252,7 @@ msgid "An issue occurred, please try again."
 msgstr ""
 
 #: src/components/dialogs/nuxs/InitialVerificationAnnouncement.tsx:122
-msgid "An mockup of a iPhone showing the Bluesky app open to the profile of a verified user with a blue checkmark next to their display name."
+msgid "An mockup of a iPhone showing the Open Campus app open to the profile of a verified user with a blue checkmark next to their display name."
 msgstr ""
 
 #: src/components/moderation/ModerationDetailsDialog.tsx:154
@@ -2285,7 +2285,7 @@ msgid "Announcement"
 msgstr ""
 
 #: src/components/dialogs/nuxs/InitialVerificationAnnouncement.tsx:39
-msgid "Announcing verification on Bluesky"
+msgid "Announcing verification on Open Campus"
 msgstr ""
 
 #. Placeholder text for a date picker
@@ -3016,10 +3016,6 @@ msgstr ""
 #: src/screens/Settings/components/PwiOptOut.tsx:102
 msgid "Bluesky will not show your account to logged-out users and will ask other apps to do the same. Other apps may not honor this request. It doesn't make your account private."
 msgstr "Bluesky will not show your account to logged-out users and will ask other apps to do the same. Other apps may not honor this request. It doesn't make your account private."
-
-#: src/components/dialogs/nuxs/InitialVerificationAnnouncement.tsx:137
-msgid "Bluesky will proactively verify notable and authentic accounts."
-msgstr ""
 
 #: src/screens/Settings/AppIconSettings/index.tsx:97
 msgid "Bluesky+"
@@ -8219,7 +8215,7 @@ msgstr ""
 #: src/components/verification/VerificationsDialog.tsx:154
 #: src/components/verification/VerifierDialog.tsx:123
 msgctxt "english-only-resource"
-msgid "Learn more about verification on Bluesky"
+msgid "Learn more about verification"
 msgstr ""
 
 #: src/screens/Settings/PrivacyAndSecuritySettings.tsx:130
@@ -10256,6 +10252,10 @@ msgstr "Open Campus Terms of Service"
 #: src/view/screens/PrivacyPolicy.tsx:33
 msgid "Open Campus uses your email address for your account and account recovery. Your profile and public posts can be seen by visitors, including people without an account."
 msgstr "Open Campus uses your email address for your account and account recovery. Your profile and public posts can be seen by visitors, including people without an account."
+
+#: src/components/dialogs/nuxs/InitialVerificationAnnouncement.tsx:137
+msgid "Open Campus will proactively verify notable and authentic accounts."
+msgstr ""
 
 #: src/components/dms/ChatInvite/Root.tsx:106
 #: src/components/intents/GroupChatJoinDialog.tsx:454
@@ -16355,7 +16355,7 @@ msgid "Verification Settings"
 msgstr ""
 
 #: src/screens/Moderation/VerificationSettings.tsx:43
-msgid "Verifications on Bluesky work differently than on other platforms. <0>Learn more here.</0>"
+msgid "Verifications on Open Campus work differently than on other platforms. <0>Learn more here.</0>"
 msgstr ""
 
 #: src/components/verification/VerificationsDialog.tsx:106
@@ -17046,7 +17046,7 @@ msgid "We’re having network issues, try again"
 msgstr "We’re having network issues, try again"
 
 #: src/components/dialogs/nuxs/InitialVerificationAnnouncement.tsx:98
-msgid "We’re introducing a new layer of verification on Bluesky — an easy-to-see checkmark."
+msgid "We’re introducing a new layer of verification on Open Campus — an easy-to-see checkmark."
 msgstr ""
 
 #: src/screens/Signup/index.tsx:140

@@ -1549,8 +1549,8 @@ msgid "Account unmuted"
 msgstr "已唔再靜音帳號"
 
 #: src/components/verification/VerifierDialog.tsx:101
-msgid "Accounts with a scalloped blue check mark <0><1/></0> can verify others. These trusted verifiers are selected by Bluesky."
-msgstr "帶有圓齒藍色剔號徽章嘅帳號<0><1/></0>可以授權驗證其他帳號。呢啲受信任嘅驗證者係由 Bluesky 官方所揀。"
+msgid "Accounts with a scalloped blue check mark <0><1/></0> can verify others. These trusted verifiers are selected by Open Campus."
+msgstr "帶有圓齒藍色剔號徽章嘅帳號<0><1/></0>可以授權驗證其他帳號。呢啲受信任嘅驗證者係由 Open Campus 所揀。"
 
 #: src/screens/ModerationInbox/components/util/reportActionLabel.ts:46
 #: src/screens/ModerationInbox/components/util/reportActionLabel.ts:51
@@ -2132,8 +2132,8 @@ msgstr "一張畫住 Bluesky App 有隻紙飛機飛出嚟嘅插圖，寓意邀�
 
 #: src/components/dialogs/nuxs/InitialVerificationAnnouncement.tsx:87
 #: src/components/verification/VerifierDialog.tsx:89
-msgid "An illustration showing that Bluesky selects trusted verifiers, and trusted verifiers in turn verify individual user accounts."
-msgstr "呢張插圖說明 Bluesky 所揀受信任嘅驗證者，兼由受信任嘅驗證者授權驗證個別嘅帳號。"
+msgid "An illustration showing that Open Campus selects trusted verifiers, and trusted verifiers in turn verify individual user accounts."
+msgstr "呢張插圖說明 Open Campus 所揀受信任嘅驗證者，兼由受信任嘅驗證者授權驗證個別嘅帳號。"
 
 #: src/screens/Messages/components/InviteLinkDialog.tsx:196
 msgid "An invite link lets people join this group chat without being added directly. You control who can join the chat. You can disable the link at any time."
@@ -2168,8 +2168,8 @@ msgid "An issue occurred, please try again."
 msgstr "出咗問題，唔該試多次。"
 
 #: src/components/dialogs/nuxs/InitialVerificationAnnouncement.tsx:122
-msgid "An mockup of a iPhone showing the Bluesky app open to the profile of a verified user with a blue checkmark next to their display name."
-msgstr "一張使用 iPhone 嘅示範圖，顯示住 Bluesky 應用程式開咗喺一個驗證咗用戶嘅個人檔案度，喺佢哋名稱隔籬有個藍色剔號標記。"
+msgid "An mockup of a iPhone showing the Open Campus app open to the profile of a verified user with a blue checkmark next to their display name."
+msgstr "一張使用 iPhone 嘅示範圖，顯示住 Open Campus 應用程式開咗喺一個驗證咗用戶嘅個人檔案度，喺佢哋名稱隔籬有個藍色剔號標記。"
 
 #: src/components/moderation/ModerationDetailsDialog.tsx:154
 #: src/lib/moderation/useModerationCauseDescription.ts:142
@@ -2201,8 +2201,8 @@ msgid "Announcement"
 msgstr "公告"
 
 #: src/components/dialogs/nuxs/InitialVerificationAnnouncement.tsx:39
-msgid "Announcing verification on Bluesky"
-msgstr "同你介紹 Bluesky 上嘅認證機制"
+msgid "Announcing verification on Open Campus"
+msgstr "同你介紹 Open Campus 上嘅認證機制"
 
 #. Placeholder text for a date picker
 #: src/screens/Search/components/AdvancedSearchDialog/ClearableDateField.tsx:43
@@ -2904,10 +2904,6 @@ msgstr "Bluesky 將會喺你社交網絡度揀一啲推薦嘅帳號。"
 #: src/screens/Settings/components/PwiOptOut.tsx:102
 msgid "Bluesky will not show your account to logged-out users and will ask other apps to do the same. Other apps may not honor this request. It doesn't make your account private."
 msgstr "Bluesky 唔會畀未登入嘅用戶顯示你嘅帳號，亦會嗌其他應用程式一齊噉做。之不過其他 應用程式未必會遵從呢個要求。呢個設定唔會令你嘅帳號變成非公開。"
-
-#: src/components/dialogs/nuxs/InitialVerificationAnnouncement.tsx:137
-msgid "Bluesky will proactively verify notable and authentic accounts."
-msgstr "Bluesky 官方會主動幫一啲出名同眞實嘅帳號授權驗證。"
 
 #: src/screens/Settings/AppIconSettings/index.tsx:97
 msgid "Bluesky+"
@@ -7925,8 +7921,8 @@ msgstr "想知多啲呢個警告"
 #: src/components/verification/VerificationsDialog.tsx:154
 #: src/components/verification/VerifierDialog.tsx:123
 msgctxt "english-only-resource"
-msgid "Learn more about verification on Bluesky"
-msgstr "想知多啲 Bluesky 嘅驗證機制"
+msgid "Learn more about verification"
+msgstr "想知多啲驗證機制"
 
 #: src/screens/Settings/PrivacyAndSecuritySettings.tsx:130
 #: src/screens/Settings/PrivacyAndSecuritySettings.tsx:133
@@ -9866,6 +9862,10 @@ msgstr "打開頭像製作器"
 #: src/view/com/feeds/ComposerPrompt.tsx:215
 msgid "Open camera"
 msgstr "打開相機"
+
+#: src/components/dialogs/nuxs/InitialVerificationAnnouncement.tsx:137
+msgid "Open Campus will proactively verify notable and authentic accounts."
+msgstr "Open Campus 會主動幫一啲出名同眞實嘅帳號授權驗證。"
 
 #: src/components/dms/ChatInvite/Root.tsx:105
 #: src/components/intents/GroupChatJoinDialog.tsx:458
@@ -15556,8 +15556,8 @@ msgid "Verification Settings"
 msgstr "驗證設定"
 
 #: src/screens/Moderation/VerificationSettings.tsx:43
-msgid "Verifications on Bluesky work differently than on other platforms. <0>Learn more here.</0>"
-msgstr "Bluesky 嘅驗證機制同其他平臺唔同。 <0>想知多啲去呢度。</0>"
+msgid "Verifications on Open Campus work differently than on other platforms. <0>Learn more here.</0>"
+msgstr "Open Campus 嘅認證機制同其他平臺唔同。 <0>想知多啲去呢度。</0>"
 
 #: src/components/verification/VerificationsDialog.tsx:106
 msgid "Verified by:"
@@ -16174,8 +16174,8 @@ msgid "We’re having network issues, try again"
 msgstr "我哋遇到網絡問題，唔該試多次"
 
 #: src/components/dialogs/nuxs/InitialVerificationAnnouncement.tsx:98
-msgid "We’re introducing a new layer of verification on Bluesky — an easy-to-see checkmark."
-msgstr "同你介紹 Bluesky 嘅全新驗證機制 —— 驗證標記。"
+msgid "We’re introducing a new layer of verification on Open Campus — an easy-to-see checkmark."
+msgstr "同你介紹 Open Campus 嘅全新驗證機制 —— 驗證標記。"
 
 #: src/screens/Signup/index.tsx:140
 msgid "We’re so excited to have you join us!"
