@@ -1,8 +1,12 @@
+import {useState} from 'react'
 import {View} from 'react-native'
+import {Image} from 'expo-image'
+import {getBlobCidString} from '@atproto/lex'
 import {AtUri, isAtUriString} from '@atproto/syntax'
 import {moderatePost, moderateProfile} from '@bsky/sdk/moderation'
 import {Trans, useLingui} from '@lingui/react/macro'
 
+import {resolveLocalAssetUrl} from '#/lib/media/localAsset'
 import {createSanitizedDisplayName} from '#/lib/moderation/create-sanitized-display-name'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {usePostQuery} from '#/state/queries/post'
@@ -15,7 +19,7 @@ import {Loader} from '#/components/Loader'
 import {ContentHider} from '#/components/moderation/ContentHider'
 import {PostAlerts} from '#/components/moderation/PostAlerts'
 import {Text} from '#/components/Typography'
-import {app, type tools} from '#/lexicons'
+import {app, social, type tools} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 import {canShowBskyRecordSnapshot} from './bskyRecordSnapshot'
 import {BskyRecordSnapshotPreview} from './BskyRecordSnapshotPreview'
@@ -25,6 +29,69 @@ type Report = Pick<
   tools.ozone.inbox.getReport.$OutputBody['report'],
   'subject' | 'record'
 >
+
+const POLL_PREVIEW_THUMB_SIZE = 32
+
+function getPollOptionBlobCid(blob: unknown): string | undefined {
+  if (!blob || typeof blob !== 'object') return undefined
+  if ('ref' in blob && blob.ref && typeof blob.ref === 'object') {
+    if ('$link' in blob.ref && typeof blob.ref.$link === 'string') {
+      return blob.ref.$link
+    }
+  }
+  try {
+    return getBlobCidString(blob as never)
+  } catch {
+    return undefined
+  }
+}
+
+function PollOptionPreviewRow({
+  index,
+  text,
+  thumbUri,
+}: {
+  index: number
+  text: string
+  thumbUri?: string
+}) {
+  const t = useTheme()
+  const [failedUri, setFailedUri] = useState<string | undefined>()
+  const showImage = !!thumbUri && failedUri !== thumbUri
+
+  if (!showImage) {
+    return (
+      <Text style={[a.text_sm, t.atoms.text_contrast_medium]}>• {text}</Text>
+    )
+  }
+
+  return (
+    <View style={[a.flex_row, a.align_center, a.gap_sm]}>
+      <Image
+        testID={`moderationInboxPollOptionImage-${index}`}
+        source={{uri: thumbUri}}
+        contentFit="cover"
+        style={[
+          a.rounded_xs,
+          t.atoms.bg_contrast_25,
+          {
+            width: POLL_PREVIEW_THUMB_SIZE,
+            height: POLL_PREVIEW_THUMB_SIZE,
+            flexShrink: 0,
+          },
+        ]}
+        accessible
+        accessibilityLabel={text}
+        accessibilityHint=""
+        accessibilityIgnoresInvertColors
+        onError={() => setFailedUri(thumbUri)}
+      />
+      <Text emoji style={[a.text_sm, t.atoms.text_contrast_medium, a.flex_1]}>
+        {text}
+      </Text>
+    </View>
+  )
+}
 
 export function PostSubjectPreview({
   report,
@@ -71,6 +138,14 @@ export function PostSubjectPreview({
     hasSession &&
     uri.host === currentAccount?.did &&
     bsky.matches(app.bsky.feed.post, report.record)
+  const poll =
+    record && bsky.isType(social.opencampus.embed.poll, record.embed)
+      ? record.embed
+      : undefined
+  const pollView =
+    post && bsky.isType(social.opencampus.embed.poll.view, post.embed)
+      ? post.embed
+      : undefined
   const parentUri =
     record?.reply && isAtUriString(record.reply.parent.uri, {strict: false})
       ? new AtUri(record.reply.parent.uri)
@@ -103,6 +178,29 @@ export function PostSubjectPreview({
     <Text emoji numberOfLines={2} style={[a.text_md]}>
       <Trans>“{record.text}”</Trans>
     </Text>
+  ) : null
+  const pollOptions = poll ? (
+    <View style={[a.gap_xs]}>
+      {poll.options.map((option, index) => {
+        const viewThumb = resolveLocalAssetUrl(
+          pollView?.options[index]?.image?.thumb,
+        )
+        const recordCid = getPollOptionBlobCid(option.image?.image)
+        const recordThumb = recordCid
+          ? resolveLocalAssetUrl(`cid:${recordCid}`)
+          : undefined
+        const thumbUri = viewThumb ?? recordThumb
+
+        return (
+          <PollOptionPreviewRow
+            key={index}
+            index={index}
+            text={option.text}
+            thumbUri={thumbUri}
+          />
+        )
+      })}
+    </View>
   ) : null
 
   if (
@@ -143,9 +241,13 @@ export function PostSubjectPreview({
                 style={[a.pb_xs]}
               />
               {text}
+              {pollOptions}
             </ContentHider>
           ) : (
-            text
+            <>
+              {text}
+              {pollOptions}
+            </>
           )}
           {cidMatch === 'embed' ? (
             <Text style={[a.text_sm, t.atoms.text_contrast_medium]}>

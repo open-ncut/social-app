@@ -1,3 +1,5 @@
+import {createElement as mockCreateElement} from 'react'
+import {StyleSheet, type ViewStyle} from 'react-native'
 import {AtUri} from '@atproto/syntax'
 import {type ModerationOpts, type ModerationUI} from '@bsky/sdk/moderation'
 import {setupI18n} from '@lingui/core'
@@ -62,6 +64,10 @@ jest.mock('#/components/Button', () => ({ButtonText: () => null}))
 jest.mock('#/components/Link', () => ({Link: () => null}))
 jest.mock('#/components/moderation/PostAlerts', () => ({
   PostAlerts: () => null,
+}))
+jest.mock('expo-image', () => ({
+  Image: (props: Record<string, unknown>) =>
+    mockCreateElement('ExpoImage', props),
 }))
 jest.mock('#/components/moderation/ContentHider', () => {
   const {Text, View} =
@@ -244,6 +250,122 @@ describe('PostSubjectPreview', () => {
     mockOpts.prefs.hiddenPosts = [uri.toString()]
     renderPreview(record)
     expect(screen.getByText('Content hidden')).toBeTruthy()
+  })
+
+  it('renders poll option thumbnails preferring post view thumb over record cid', () => {
+    const viewCid =
+      'bafkreibq3lmclwphfiidatqr3jkvwrrxpcj3k27kb2zyx4gd4wngevqmta'
+    const recordCid =
+      'bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku'
+    const viewThumb = `http://localhost:3000/blobs/${viewCid}`
+    const pollRecord = {
+      ...record,
+      embed: {
+        $type: 'social.opencampus.embed.poll',
+        closesAt: '2026-12-05T12:00:00.000Z',
+        options: [
+          {
+            text: 'Option A',
+            image: {
+              image: {
+                $type: 'blob',
+                ref: {$link: recordCid},
+                mimeType: 'image/jpeg',
+                size: 1234,
+              },
+            },
+          },
+          {text: 'Option B'},
+        ],
+      },
+    }
+    mockPostQuery = {
+      data: {
+        uri: uri.toString(),
+        cid: subject.cid,
+        author: {did, handle: 'author.campus.test'},
+        record: pollRecord,
+        embed: {
+          $type: 'social.opencampus.embed.poll#view',
+          closesAt: '2026-12-05T12:00:00.000Z',
+          isClosed: false,
+          showResults: false,
+          options: [
+            {
+              text: 'Option A',
+              image: {thumb: viewThumb, fullsize: viewThumb},
+            },
+            {text: 'Option B'},
+          ],
+        },
+        indexedAt: record.createdAt,
+      },
+      isPending: false,
+      isSuccess: true,
+    }
+
+    renderPreview(pollRecord)
+
+    const thumb = screen.getByTestId('moderationInboxPollOptionImage-0')
+    expect(thumb.props.source).toEqual({uri: viewThumb})
+    expect(thumb.props.contentFit).toBe('cover')
+    const thumbStyle = StyleSheet.flatten(thumb.props.style) as ViewStyle
+    expect(thumbStyle.width).toBe(32)
+    expect(thumbStyle.height).toBe(32)
+    expect(screen.queryByTestId('moderationInboxPollOptionImage-1')).toBeNull()
+    expect(screen.getByText('Option A')).toBeTruthy()
+    expect(screen.getByText('• Option B')).toBeTruthy()
+  })
+
+  it('falls back to record blob cid for poll option thumbnails when post view is missing', () => {
+    const recordCid =
+      'bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku'
+    const ownUri = new AtUri(
+      'at://did:plc:reporter/app.bsky.feed.post/3ownpoll',
+    )
+    const pollRecord = {
+      ...record,
+      embed: {
+        $type: 'social.opencampus.embed.poll',
+        closesAt: '2026-12-05T12:00:00.000Z',
+        options: [
+          {
+            text: 'Option A',
+            image: {
+              image: {
+                $type: 'blob',
+                ref: {$link: recordCid},
+                mimeType: 'image/jpeg',
+                size: 1234,
+              },
+            },
+          },
+          {text: 'Option B'},
+        ],
+      },
+    }
+
+    render(
+      <I18nProvider i18n={i18n}>
+        <PostSubjectPreview
+          report={{
+            subject: {...subject, uri: ownUri.toString()},
+            record: pollRecord,
+          }}
+          uri={ownUri}
+          subjectLabel="Post"
+          allowOwnRecordSnapshot
+        />
+      </I18nProvider>,
+    )
+
+    const thumb = screen.getByTestId('moderationInboxPollOptionImage-0')
+    expect(thumb.props.source).toEqual({
+      uri: `http://localhost:3000/blobs/${recordCid}`,
+    })
+    expect(screen.queryByTestId('moderationInboxPollOptionImage-1')).toBeNull()
+    expect(screen.getByText('Option A')).toBeTruthy()
+    expect(screen.getByText('• Option B')).toBeTruthy()
   })
 })
 
