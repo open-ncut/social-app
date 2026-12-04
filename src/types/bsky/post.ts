@@ -1,6 +1,6 @@
 import {type $Typed} from '@atproto/lex'
 
-import {app} from '#/lexicons'
+import {app, social} from '#/lexicons'
 import {isType} from '#/types/bsky'
 
 export type Embed =
@@ -51,6 +51,10 @@ export type Embed =
   | {
       type: 'video'
       view: $Typed<app.bsky.embed.video.View>
+    }
+  | {
+      type: 'poll'
+      view: $Typed<social.opencampus.embed.poll.View>
     }
   | {
       type: 'post_with_media'
@@ -115,8 +119,17 @@ export function parseEmbedRecordView({
   }
 }
 
-export function parseEmbed(embed: app.bsky.feed.defs.PostView['embed']): Embed {
-  if (isType(app.bsky.embed.images.view, embed)) {
+export function parseEmbed(
+  embed:
+    | app.bsky.feed.defs.PostView['embed']
+    | $Typed<social.opencampus.embed.poll.View>,
+): Embed {
+  if (isType(social.opencampus.embed.poll.view, embed)) {
+    return {
+      type: 'poll',
+      view: embed,
+    }
+  } else if (isType(app.bsky.embed.images.view, embed)) {
     return {
       type: 'images',
       view: embed,

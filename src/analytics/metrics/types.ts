@@ -508,6 +508,7 @@ export type Events = {
     isPartOfThread: boolean
     hasLink: boolean
     hasQuote: boolean
+    hasPoll?: boolean
     langs: string
     logContext: 'Composer'
   }

@@ -49,6 +49,7 @@ import {ExternalEmbed} from './ExternalEmbed'
 import {ModeratedFeedEmbed} from './FeedEmbed'
 import {ImageEmbed} from './ImageEmbed'
 import {ModeratedListEmbed} from './ListEmbed'
+import {PollEmbed} from './PollEmbed'
 import {PostPlaceholder as PostPlaceholderText} from './PostPlaceholder'
 import {type CommonProps, type EmbedProps, PostEmbedViewContext} from './types'
 import {VideoEmbed} from './VideoEmbed'
@@ -64,6 +65,15 @@ export function Embed({embed: rawEmbed, ...rest}: EmbedProps) {
     case 'link':
     case 'video': {
       return <MediaEmbed embed={embed} {...rest} />
+    }
+    case 'poll': {
+      return (
+        <ContentHider
+          modui={rest.moderation?.ui('contentView')}
+          activeStyle={[a.mt_sm]}>
+          <PollEmbed embed={embed} {...rest} />
+        </ContentHider>
+      )
     }
     case 'feed':
     case 'list':

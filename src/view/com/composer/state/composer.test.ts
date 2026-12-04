@@ -1,3 +1,4 @@
+import {type ComposerImage} from '#/state/gallery'
 import {composerReducer, createComposerState} from './composer'
 
 jest.mock('#/state/gallery', () => ({
@@ -89,5 +90,125 @@ describe('createComposerState', () => {
     expect(state.thread.posts[0].embed.quote?.uri).toBe(
       'https://bsky.app/profile/did:plc:alice/post/3kquote',
     )
+  })
+})
+
+describe('poll embeds', () => {
+  const sampleImage: ComposerImage = {
+    alt: '',
+    source: {
+      id: 'img-1',
+      path: 'file:///tmp/option-a.png',
+      width: 1200,
+      height: 900,
+      mime: 'image/png',
+    },
+  }
+
+  it('clears other embeds when a poll is added', () => {
+    let state = createState()
+    const postId = state.thread.posts[0].id
+    state = composerReducer(state, {
+      type: 'update_post',
+      postId,
+      postAction: {
+        type: 'embed_add_uri',
+        uri: 'https://example.com',
+      },
+    })
+
+    state = composerReducer(state, {
+      type: 'update_post',
+      postId,
+      postAction: {
+        type: 'embed_update_poll',
+        poll: {
+          options: [{text: 'A'}, {text: 'B'}],
+          durationSeconds: 86400,
+        },
+      },
+    })
+
+    expect(state.thread.posts[0].embed.poll).toEqual({
+      options: [{text: 'A'}, {text: 'B'}],
+      durationSeconds: 86400,
+    })
+    expect(state.thread.posts[0].embed.link).toBeUndefined()
+    expect(state.thread.posts[0].embed.quote).toBeUndefined()
+    expect(state.thread.posts[0].embed.media).toBeUndefined()
+  })
+
+  it('saves poll option images and still clears other embeds', () => {
+    let state = createState()
+    const postId = state.thread.posts[0].id
+    state = composerReducer(state, {
+      type: 'update_post',
+      postId,
+      postAction: {
+        type: 'embed_add_images',
+        images: [sampleImage],
+      },
+    })
+
+    state = composerReducer(state, {
+      type: 'update_post',
+      postId,
+      postAction: {
+        type: 'embed_update_poll',
+        poll: {
+          options: [{text: 'A', image: sampleImage}, {text: 'B'}],
+          durationSeconds: 86400,
+        },
+      },
+    })
+
+    expect(state.thread.posts[0].embed.poll).toEqual({
+      options: [{text: 'A', image: sampleImage}, {text: 'B'}],
+      durationSeconds: 86400,
+    })
+    expect(state.thread.posts[0].embed.media).toBeUndefined()
+    expect(state.thread.posts[0].embed.link).toBeUndefined()
+    expect(state.thread.posts[0].embed.quote).toBeUndefined()
+  })
+
+  it('keeps a poll when another embed is attempted', () => {
+    let state = createState()
+    const postId = state.thread.posts[0].id
+    state = composerReducer(state, {
+      type: 'update_post',
+      postId,
+      postAction: {
+        type: 'embed_update_poll',
+        poll: {
+          options: [{text: 'A', image: sampleImage}, {text: 'B'}],
+          durationSeconds: 3600,
+        },
+      },
+    })
+
+    state = composerReducer(state, {
+      type: 'update_post',
+      postId,
+      postAction: {
+        type: 'embed_add_uri',
+        uri: 'https://example.com',
+      },
+    })
+
+    state = composerReducer(state, {
+      type: 'update_post',
+      postId,
+      postAction: {
+        type: 'embed_add_images',
+        images: [sampleImage],
+      },
+    })
+
+    expect(state.thread.posts[0].embed.poll).toEqual({
+      options: [{text: 'A', image: sampleImage}, {text: 'B'}],
+      durationSeconds: 3600,
+    })
+    expect(state.thread.posts[0].embed.link).toBeUndefined()
+    expect(state.thread.posts[0].embed.media).toBeUndefined()
   })
 })

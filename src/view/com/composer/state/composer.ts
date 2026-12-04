@@ -64,6 +64,22 @@ type Link = {
   uri: UriString
 }
 
+/**
+ * Poll duration in seconds, constrained by the composer and server to
+ * 1 hour through 7 days.
+ */
+export type PollDuration = number
+
+export type PollOptionDraft = {
+  text: string
+  image?: ComposerImage
+}
+
+export type PollDraft = {
+  options: PollOptionDraft[]
+  durationSeconds: PollDuration
+}
+
 // This structure doesn't exactly correspond to the data model.
 // Instead, it maps to how the UI is organized, and how we present a post.
 export type EmbedDraft = {
@@ -72,6 +88,8 @@ export type EmbedDraft = {
   media: ImagesMedia | GalleryMedia | VideoMedia | GifMedia | undefined
   // This field may end up ignored if we have more important things to display than a link card:
   link: Link | undefined
+  // Polls cannot be combined with media, quotes or link cards.
+  poll: PollDraft | undefined
 }
 
 export type PostDraft = {
@@ -102,6 +120,8 @@ export type PostAction =
   | {type: 'embed_add_gif'; gif: Gif}
   | {type: 'embed_update_gif'; alt: string}
   | {type: 'embed_remove_gif'}
+  | {type: 'embed_update_poll'; poll: PollDraft}
+  | {type: 'embed_remove_poll'}
 
 export type ThreadDraft = {
   posts: PostDraft[]
@@ -248,6 +268,7 @@ export function composerReducer(
           quote: undefined,
           media: undefined,
           link: undefined,
+          poll: undefined,
         },
       })
       return {
@@ -368,7 +389,7 @@ function postReducer(state: PostDraft, action: PostAction): PostDraft {
       }
     }
     case 'embed_add_images': {
-      if (action.images.length === 0) {
+      if (action.images.length === 0 || state.embed.poll) {
         return state
       }
       const prevMedia = state.embed.media
@@ -459,6 +480,9 @@ function postReducer(state: PostDraft, action: PostAction): PostDraft {
       return state
     }
     case 'embed_add_video': {
+      if (state.embed.poll) {
+        return state
+      }
       const prevMedia = state.embed.media
       let nextMedia = prevMedia
       if (!prevMedia) {
@@ -518,6 +542,9 @@ function postReducer(state: PostDraft, action: PostAction): PostDraft {
       }
     }
     case 'embed_add_uri': {
+      if (state.embed.poll) {
+        return state
+      }
       const prevQuote = state.embed.quote
       const prevLink = state.embed.link
       let nextQuote = prevQuote
@@ -570,6 +597,9 @@ function postReducer(state: PostDraft, action: PostAction): PostDraft {
       }
     }
     case 'embed_add_gif': {
+      if (state.embed.poll) {
+        return state
+      }
       const prevMedia = state.embed.media
       let nextMedia = prevMedia
       if (!prevMedia) {
@@ -615,6 +645,26 @@ function postReducer(state: PostDraft, action: PostAction): PostDraft {
         embed: {
           ...state.embed,
           media: nextMedia,
+        },
+      }
+    }
+    case 'embed_update_poll': {
+      return {
+        ...state,
+        embed: {
+          quote: undefined,
+          media: undefined,
+          link: undefined,
+          poll: action.poll,
+        },
+      }
+    }
+    case 'embed_remove_poll': {
+      return {
+        ...state,
+        embed: {
+          ...state.embed,
+          poll: undefined,
         },
       }
     }
@@ -741,6 +791,7 @@ export function createComposerState({
             quote,
             media,
             link,
+            poll: undefined,
           },
         },
       ],

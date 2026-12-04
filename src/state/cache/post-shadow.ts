@@ -11,7 +11,7 @@ import {findAllPostsInQueryData as findAllPostsInFeedQueryData} from '#/state/qu
 import {findAllPostsInQueryData as findAllPostsInQuoteQueryData} from '#/state/queries/post-quotes'
 import {findAllPostsInQueryData as findAllPostsInSearchQueryData} from '#/state/queries/search-posts-v2'
 import {findAllPostsInQueryData as findAllPostsInThreadV2QueryData} from '#/state/queries/usePostThread/queryCache'
-import {app} from '#/lexicons'
+import {app, type social} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 import {castAsShadow, type Shadow} from './types'
 export type {Shadow} from './types'
@@ -26,6 +26,7 @@ export interface PostShadow {
   isDeleted: boolean
   embed:
     app.bsky.embed.record.View | app.bsky.embed.recordWithMedia.View | undefined
+  poll: social.opencampus.embed.poll.View | undefined
   pinned: boolean
   optimisticReplyCount: number | undefined
   bookmarked: boolean | undefined
@@ -141,6 +142,9 @@ function mergeShadow(
       embed = shadow.embed as typeof post.embed
     }
   }
+  if ('poll' in shadow && shadow.poll) {
+    embed = shadow.poll as unknown as typeof post.embed
+  }
 
   return castAsShadow({
     ...post,
@@ -185,6 +189,13 @@ function* findPostsInCache(
   queryClient: QueryClient,
   uri: string,
 ): Generator<app.bsky.feed.defs.PostView, void> {
+  const direct = queryClient.getQueryData<app.bsky.feed.defs.PostView>([
+    'post',
+    uri,
+  ])
+  if (direct) {
+    yield direct
+  }
   for (let post of findAllPostsInFeedQueryData(queryClient, uri)) {
     yield post
   }

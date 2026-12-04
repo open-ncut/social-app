@@ -111,6 +111,8 @@ import {LabelsBtn} from '#/view/com/composer/labels/LabelsBtn'
 import {Gallery} from '#/view/com/composer/photos/Gallery'
 import {OpenCameraBtn} from '#/view/com/composer/photos/OpenCameraBtn'
 import {SelectGifBtn} from '#/view/com/composer/photos/SelectGifBtn'
+import {PollComposer} from '#/view/com/composer/poll/PollComposer'
+import {isPollValid} from '#/view/com/composer/poll/validation'
 import {SuggestedLanguage} from '#/view/com/composer/select-language/SuggestedLanguage'
 // TODO: Prevent naming components that coincide with RN primitives
 // due to linting false positives
@@ -128,6 +130,7 @@ import {CircleCheck_Stroke2_Corner0_Rounded as CircleCheckIcon} from '#/componen
 import {CircleInfo_Stroke2_Corner0_Rounded as CircleInfoIcon} from '#/components/icons/CircleInfo'
 import {EmojiArc_Stroke2_Corner0_Rounded as EmojiSmileIcon} from '#/components/icons/Emoji'
 import {PlusLarge_Stroke2_Corner0_Rounded as PlusIcon} from '#/components/icons/Plus'
+import {Poll_Filled_Corner0_Rounded as PollIcon} from '#/components/icons/Poll'
 import {TimesLarge_Stroke2_Corner0_Rounded as XIcon} from '#/components/icons/Times'
 import {LazyQuoteEmbed} from '#/components/Post/Embed/LazyQuoteEmbed'
 import * as Prompt from '#/components/Prompt'
@@ -811,6 +814,12 @@ export const ComposePost = ({
     if (!validateDraftTextOrError()) {
       return
     }
+    if (composerState.thread.posts.some(post => !!post.embed.poll)) {
+      Toast.show(
+        l`Polls are not saved in drafts. Add the poll again before posting.`,
+        {type: 'warning'},
+      )
+    }
     const isNewDraft = !composerState.draftId
     try {
       const result = await saveDraft({
@@ -850,6 +859,7 @@ export const ComposePost = ({
     ax,
     validateDraftTextOrError,
     getDraftSaveError,
+    l,
   ])
 
   // Save without closing - for use by DraftsButton
@@ -859,6 +869,12 @@ export const ComposePost = ({
     setError('')
     if (!validateDraftTextOrError()) {
       return {success: false}
+    }
+    if (composerState.thread.posts.some(post => !!post.embed.poll)) {
+      Toast.show(
+        l`Polls are not saved in drafts. Add the poll again before posting.`,
+        {type: 'warning'},
+      )
     }
     try {
       const result = await saveDraft({
@@ -877,6 +893,7 @@ export const ComposePost = ({
     composerDispatch,
     validateDraftTextOrError,
     getDraftSaveError,
+    l,
   ])
 
   // Handle discard action - fires metric and closes composer
@@ -886,7 +903,8 @@ export const ComposePost = ({
       post =>
         post.richtext.text.trim().length > 0 ||
         post.embed.media ||
-        post.embed.link,
+        post.embed.link ||
+        post.embed.poll,
     )
     ax.metric('draft:discard', {
       logContext: 'ComposerClose',
@@ -910,6 +928,8 @@ export const ComposePost = ({
     if (firstPost.embed.quote) return false
     // Has link
     if (firstPost.embed.link) return false
+    // Has poll
+    if (firstPost.embed.poll) return false
 
     return true
   }, [thread.posts])
@@ -1039,6 +1059,12 @@ export const ComposePost = ({
       post =>
         isEmptyPost(post) ||
         (post.shortenedGraphemeLength <= MAX_GRAPHEME_LENGTH &&
+          (!post.embed.poll ||
+            (isPollValid(post.embed.poll) &&
+              post.richtext.text.trim().length > 0 &&
+              !post.embed.media &&
+              !post.embed.link &&
+              !post.embed.quote)) &&
           !(
             post.embed.media?.type === 'video' &&
             post.embed.media.video.status === 'error'
@@ -1213,6 +1239,7 @@ export const ComposePost = ({
             isPartOfThread: filteredThread.posts.length > 1,
             hasLink: !!post.embed.link,
             hasQuote: !!post.embed.quote,
+            hasPoll: !!post.embed.poll,
             langs: fromPostLanguages(currentLanguages),
             logContext: 'Composer',
           })
@@ -2006,6 +2033,14 @@ function ComposerEmbeds({
   const video = embed.media?.type === 'video' ? embed.media.video : null
   return (
     <>
+      {embed.poll ? (
+        <PollComposer
+          poll={embed.poll}
+          onChange={poll => dispatch({type: 'embed_update_poll', poll})}
+          onRemove={() => dispatch({type: 'embed_remove_poll'})}
+        />
+      ) : null}
+
       {(embed.media?.type === 'images' || embed.media?.type === 'gallery') && (
         <Gallery images={embed.media.images} dispatch={dispatch} />
       )}
@@ -2216,6 +2251,7 @@ function ComposerFooter({
   >(undefined)
 
   const media = post.embed.media
+  const hasPoll = !!post.embed.poll
   const images =
     media?.type === 'images' || media?.type === 'gallery' ? media.images : []
   const video = media?.type === 'video' ? media.video : null
@@ -2236,6 +2272,8 @@ function ComposerFooter({
   }
 
   const onImageAdd = useAddImagesWithCap(images.length, dispatch)
+  const pollDisabled =
+    hasPoll || !!media || !!post.embed.link || !!post.embed.quote
 
   const onSelectGif = useCallback(
     (gif: Gif) => {
@@ -2311,7 +2349,7 @@ function ComposerFooter({
           ) : (
             <ToolbarWrapper style={[a.flex_row, a.align_center, a.gap_xs]}>
               <SelectMediaButton
-                disabled={isMediaSelectionDisabled}
+                disabled={isMediaSelectionDisabled || hasPoll}
                 allowedAssetTypes={selectedAssetsType}
                 selectedAssetsCount={selectedAssetsCount}
                 onSelectAssets={onSelectAssets}
@@ -2319,13 +2357,38 @@ function ComposerFooter({
               />
               <OpenCameraBtn
                 disabled={
-                  media?.type === 'images' || media?.type === 'gallery'
+                  hasPoll ||
+                  (media?.type === 'images' || media?.type === 'gallery'
                     ? isMaxImages
-                    : !!media
+                    : !!media)
                 }
                 onAdd={onImageAdd}
               />
-              <SelectGifBtn onSelectGif={onSelectGif} disabled={!!media} />
+              <SelectGifBtn
+                onSelectGif={onSelectGif}
+                disabled={!!media || hasPoll}
+              />
+              <Button
+                label={l`Add poll`}
+                disabled={pollDisabled}
+                onPress={() =>
+                  dispatch({
+                    type: 'embed_update_poll',
+                    poll: {
+                      options: [{text: ''}, {text: ''}],
+                      durationSeconds: 86400,
+                    },
+                  })
+                }
+                style={a.p_sm}
+                variant="ghost"
+                shape="round"
+                color="primary">
+                <PollIcon
+                  size="lg"
+                  style={pollDisabled && t.atoms.text_contrast_low}
+                />
+              </Button>
               {IS_WEB && gtPhone ? (
                 <EmojiPicker.Root nextFocusRef={textInputRef}>
                   <EmojiPicker.Trigger label={l`Open emoji picker`}>
@@ -2565,7 +2628,8 @@ function isEmptyPost(post: PostDraft) {
     post.richtext.text.trim().length === 0 &&
     !post.embed.media &&
     !post.embed.link &&
-    !post.embed.quote
+    !post.embed.quote &&
+    !post.embed.poll
   )
 }
 

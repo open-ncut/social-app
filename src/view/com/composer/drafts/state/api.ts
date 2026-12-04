@@ -512,6 +512,7 @@ export async function draftToComposerPosts(
         quote: undefined,
         link: undefined,
         media: undefined,
+        poll: undefined,
       }
 
       // Restore images / gallery. Pick the variant from the restored count so

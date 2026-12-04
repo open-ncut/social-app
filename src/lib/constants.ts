@@ -145,6 +145,11 @@ export const IMAGE_SIZE_CONFIG_2K_1MB = {
   maxSize: 1000000,
 }
 
+export const IMAGE_SIZE_CONFIG_POLL_OPTIONS = {
+  maxDimension: 1600,
+  maxSize: 1000000,
+}
+
 /*
  * Link metadata and favicon fetching used to go through cardyb. Closed mode
  * removes those proxies entirely: link cards render from text already in the

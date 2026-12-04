@@ -11,7 +11,10 @@ import {type QueryClient} from '@tanstack/react-query'
 
 import {type LinkResolvers} from '#/lib/api/resolve'
 import {withCreator} from '#/lib/at-card'
-import {IMAGE_SIZE_CONFIG_POSTS} from '#/lib/constants'
+import {
+  IMAGE_SIZE_CONFIG_POLL_OPTIONS,
+  IMAGE_SIZE_CONFIG_POSTS,
+} from '#/lib/constants'
 import {isNetworkError} from '#/lib/strings/errors'
 import {shortenLinks, stripInvalidMentions} from '#/lib/strings/rich-text-manip'
 import {logger} from '#/logger'
@@ -29,7 +32,7 @@ import {
   type PostDraft,
   type ThreadDraft,
 } from '#/view/com/composer/state/composer'
-import {app, chat, com} from '#/lexicons'
+import {app, chat, com, type social} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 import {createGIFDescription} from '../gif-alt-text'
 import {computeCid} from './computeCid'
@@ -257,6 +260,44 @@ async function resolveEmbed(
   draft: PostDraft,
   onStateChange: ((state: string) => void) | undefined,
 ): Promise<app.bsky.feed.post.Main['embed']> {
+  if (draft.embed.poll) {
+    const pollDraft = draft.embed.poll
+    const imageCount = pollDraft.options.filter(option => option.image).length
+    if (imageCount > 0) {
+      logger.debug(`Uploading poll images`, {count: imageCount})
+      onStateChange?.(t`Uploading poll images…`)
+    }
+    const options: social.opencampus.embed.poll.Option[] = await Promise.all(
+      pollDraft.options.map(async (option, i) => {
+        const text = option.text.trim()
+        if (!option.image) {
+          return {text}
+        }
+        logger.debug(`Compressing poll option image #${i}`)
+        const {path, width, height, mime} = await compressImage(
+          option.image,
+          IMAGE_SIZE_CONFIG_POLL_OPTIONS,
+        )
+        logger.debug(`Uploading poll option image #${i}`)
+        const res = await uploadBlob(pdsClient, path, mime)
+        return {
+          text,
+          image: {
+            image: res.blob,
+            aspectRatio: {width, height},
+          },
+        }
+      }),
+    )
+    const poll: social.opencampus.embed.poll.Main = {
+      $type: 'social.opencampus.embed.poll',
+      options,
+      closesAt: toDatetimeString(
+        new Date(Date.now() + pollDraft.durationSeconds * 1000),
+      ),
+    }
+    return poll as unknown as app.bsky.feed.post.Main['embed']
+  }
   if (draft.embed.quote) {
     const [resolvedMedia, resolvedQuote] = await Promise.all([
       resolveMedia(
