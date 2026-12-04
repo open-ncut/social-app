@@ -1,4 +1,5 @@
 import {type PropsWithChildren} from 'react'
+import {toDatetimeString} from '@atproto/syntax'
 import {
   type InfiniteData,
   notifyManager,
@@ -214,7 +215,7 @@ describe('useSavedFeedSamples', () => {
     mockClient.call.mockImplementation(
       (_method: unknown, params: {feed: string; cursor?: string}) => {
         const page = params.cursor ? Number(params.cursor) + 1 : 1
-        const indexedAt = new Date().toISOString()
+        const indexedAt = toDatetimeString(new Date())
         const synced = feedItem(`${nameOf(params.feed)}-${page}-0`, indexedAt)
         synced.post.labels = [
           {
