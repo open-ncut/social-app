@@ -393,7 +393,14 @@ export function createBskyAppAbsoluteUrl(path: string): string {
   return `${BSKY_APP_HOST.replace(/\/$/, '')}/${sanitizedPath}`
 }
 
+/**
+ * Wraps an external URL in the go.bsky.app redirect, which applies Bluesky's
+ * link moderation. Closed mode skips it: the redirect service is a third-party
+ * request, and in a network that can't reach it every link tap would hang.
+ */
 export function createProxiedUrl(url: string): string {
+  if (OPEN_CAMPUS_CLOSED) return url
+
   let u
   try {
     u = new URL(url)
