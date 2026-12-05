@@ -1417,7 +1417,7 @@ msgstr "A selected recipient is not followed by the sender."
 msgid "A small kawaii scene with no ratio on record"
 msgstr "A small kawaii scene with no ratio on record"
 
-#: src/Navigation.tsx:543
+#: src/Navigation.tsx:549
 #: src/screens/Settings/AboutSettings.tsx:86
 #: src/screens/Settings/Settings.tsx:298
 #: src/screens/Settings/Settings.tsx:301
@@ -1466,11 +1466,11 @@ msgstr "Access requested! The group owner will review your request."
 msgid "Accessibility"
 msgstr ""
 
-#: src/Navigation.tsx:435
+#: src/Navigation.tsx:441
 msgid "Accessibility Settings"
 msgstr ""
 
-#: src/Navigation.tsx:451
+#: src/Navigation.tsx:457
 #: src/screens/ModerationInbox/components/hooks/useSubjectPreviewProfile.ts:22
 #: src/screens/ModerationInbox/components/hooks/useSubjectPreviewProfile.ts:23
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/AccountSubjectPreview.tsx:74
@@ -1612,7 +1612,7 @@ msgstr "Action taken"
 msgid "Active index {0} (from {1}), {2} user navigation events"
 msgstr "Active index {0} (from {1}), {2} user navigation events"
 
-#: src/Navigation.tsx:202
+#: src/Navigation.tsx:203
 #: src/screens/Atmosphere/ActivityList/index.tsx:55
 msgid "Activity"
 msgstr "Activity"
@@ -1623,7 +1623,7 @@ msgstr "Activity"
 msgid "Activity from others"
 msgstr ""
 
-#: src/Navigation.tsx:511
+#: src/Navigation.tsx:517
 msgid "Activity notifications"
 msgstr "Activity notifications"
 
@@ -2161,11 +2161,11 @@ msgstr "An error occurred while generating your Starter Pack. Want to try again?
 msgid "An error occurred while hiding suggestion. {0}"
 msgstr ""
 
-#: src/components/Post/Embed/VideoEmbed/index.tsx:268
+#: src/components/Post/Embed/VideoEmbed/index.tsx:282
 msgid "An error occurred while loading the video. Please try again later."
 msgstr ""
 
-#: src/components/Post/Embed/VideoEmbed/index.web.tsx:447
+#: src/components/Post/Embed/VideoEmbed/index.web.tsx:458
 msgid "An error occurred while loading the video. Please try again."
 msgstr ""
 
@@ -2322,7 +2322,7 @@ msgstr ""
 msgid "Anyone who has it will no longer be able to join or request to join. You can always create a new one."
 msgstr "Anyone who has it will no longer be able to join or request to join. You can always create a new one."
 
-#: src/Navigation.tsx:551
+#: src/Navigation.tsx:557
 #: src/screens/Settings/AppIconSettings/index.tsx:65
 #: src/screens/Settings/AppIconSettings/SettingsListItem.tsx:19
 #: src/screens/Settings/AppIconSettings/SettingsListItem.tsx:24
@@ -2360,7 +2360,7 @@ msgstr ""
 msgid "App passwords"
 msgstr ""
 
-#: src/Navigation.tsx:411
+#: src/Navigation.tsx:417
 #: src/screens/Settings/AppPasswords.tsx:52
 msgid "App Passwords"
 msgstr ""
@@ -2441,7 +2441,7 @@ msgstr "Appeal this label"
 msgid "Appeal under review"
 msgstr "Appeal under review"
 
-#: src/Navigation.tsx:443
+#: src/Navigation.tsx:449
 #: src/screens/Settings/AppearanceSettings.tsx:71
 #: src/screens/Settings/Settings.tsx:263
 #: src/screens/Settings/Settings.tsx:266
@@ -2601,7 +2601,7 @@ msgstr ""
 msgid "AT Protocol FAQ"
 msgstr "AT Protocol FAQ"
 
-#: src/Navigation.tsx:197
+#: src/Navigation.tsx:198
 #: src/screens/Atmosphere/index.tsx:78
 #: src/view/shell/desktop/LeftNav.tsx:774
 #: src/view/shell/Drawer.tsx:662
@@ -2637,7 +2637,7 @@ msgstr "Automatic"
 msgid "Automation label"
 msgstr "Automation label"
 
-#: src/Navigation.tsx:474
+#: src/Navigation.tsx:480
 #: src/screens/Settings/AutomationLabelSettings.tsx:104
 msgid "Automation Label"
 msgstr "Automation Label"
@@ -2778,7 +2778,7 @@ msgstr "Beta"
 msgid "Beta Feature"
 msgstr ""
 
-#: src/Navigation.tsx:466
+#: src/Navigation.tsx:472
 #: src/screens/Settings/BetaFeaturesSettings.tsx:118
 #: src/screens/Settings/Settings.tsx:285
 #: src/screens/Settings/Settings.tsx:288
@@ -2890,7 +2890,7 @@ msgstr ""
 msgid "Block user and/or leave this conversation"
 msgstr "Block user and/or leave this conversation"
 
-#: src/components/Post/Embed/index.tsx:276
+#: src/components/Post/Embed/index.tsx:289
 msgid "Blocked"
 msgstr ""
 
@@ -2898,7 +2898,7 @@ msgstr ""
 msgid "Blocked accounts"
 msgstr ""
 
-#: src/Navigation.tsx:247
+#: src/Navigation.tsx:248
 #: src/view/screens/ModerationBlockedAccounts.tsx:94
 msgid "Blocked Accounts"
 msgstr ""
@@ -3423,7 +3423,7 @@ msgid "Channel"
 msgstr "Channel"
 
 #: src/lib/hooks/useNotificationHandler.ts:152
-#: src/Navigation.tsx:569
+#: src/Navigation.tsx:575
 #: src/view/shell/bottom-bar/BottomBar.tsx:246
 #: src/view/shell/desktop/LeftNav.tsx:761
 #: src/view/shell/Drawer.tsx:606
@@ -3483,7 +3483,7 @@ msgstr "Chat owners cannot leave a group chat."
 msgid "Chat recipient is not followed by the sender."
 msgstr "Chat recipient is not followed by the sender."
 
-#: src/Navigation.tsx:589
+#: src/Navigation.tsx:595
 msgid "Chat request inbox"
 msgstr ""
 
@@ -3493,7 +3493,7 @@ msgid "Chat requests"
 msgstr ""
 
 #: src/components/dms/ConvoMenu.tsx:88
-#: src/Navigation.tsx:584
+#: src/Navigation.tsx:590
 #: src/screens/Messages/ChatList.tsx:97
 #: src/screens/Messages/ChatList.tsx:101
 #: src/screens/Messages/ChatList.tsx:671
@@ -3916,7 +3916,7 @@ msgid "Communication sent"
 msgstr "Communication sent"
 
 #: src/components/PolicyUpdateOverlay/updates/202508/index.tsx:57
-#: src/Navigation.tsx:401
+#: src/Navigation.tsx:407
 #: src/screens/ModerationInbox/components/ReportActionSummary.tsx:48
 #: src/screens/ModerationInbox/Notice.tsx:245
 #: src/view/screens/CommunityGuidelines.tsx:30
@@ -4050,7 +4050,7 @@ msgstr ""
 msgid "Content and media"
 msgstr ""
 
-#: src/Navigation.tsx:519
+#: src/Navigation.tsx:525
 msgid "Content and Media"
 msgstr ""
 
@@ -4336,7 +4336,7 @@ msgstr ""
 
 #: src/components/PolicyUpdateOverlay/updates/202508/index.tsx:48
 #: src/components/PolicyUpdateOverlay/updates/202508/index.tsx:121
-#: src/Navigation.tsx:406
+#: src/Navigation.tsx:412
 #: src/view/screens/CopyrightPolicy.tsx:27
 msgid "Copyright Policy"
 msgstr ""
@@ -4538,7 +4538,7 @@ msgstr "Create a QR code for a Starter Pack"
 
 #: src/components/StarterPack/ProfileStarterPacks.tsx:206
 #: src/components/StarterPack/ProfileStarterPacks.tsx:315
-#: src/Navigation.tsx:620
+#: src/Navigation.tsx:626
 #: src/view/screens/Profile.tsx:629
 #: src/view/screens/Profile.tsx:630
 msgid "Create a Starter Pack"
@@ -4855,7 +4855,7 @@ msgstr ""
 msgid "Delete this post?"
 msgstr ""
 
-#: src/components/Post/Embed/index.tsx:269
+#: src/components/Post/Embed/index.tsx:282
 msgid "Deleted"
 msgstr ""
 
@@ -5394,7 +5394,7 @@ msgstr ""
 msgid "Edit moderation list"
 msgstr ""
 
-#: src/Navigation.tsx:416
+#: src/Navigation.tsx:422
 #: src/view/screens/Feeds.tsx:514
 msgid "Edit My Feeds"
 msgstr ""
@@ -5455,7 +5455,7 @@ msgstr ""
 msgid "Edit who can reply"
 msgstr ""
 
-#: src/Navigation.tsx:625
+#: src/Navigation.tsx:631
 msgid "Edit your Starter Pack"
 msgstr "Edit your Starter Pack"
 
@@ -5856,7 +5856,7 @@ msgstr ""
 msgid "Explicit sexual images."
 msgstr ""
 
-#: src/Navigation.tsx:943
+#: src/Navigation.tsx:949
 #: src/screens/Atmosphere/index.tsx:50
 #: src/screens/Search/Shell.tsx:573
 #: src/view/shell/desktop/LeftNav.tsx:741
@@ -6261,7 +6261,7 @@ msgstr "Featured photos"
 msgid "Featured publications"
 msgstr "Featured publications"
 
-#: src/Navigation.tsx:346
+#: src/Navigation.tsx:352
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/FeedSubjectPreview.tsx:51
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/FeedSubjectPreview.tsx:86
 #: src/screens/ModerationInbox/components/util/reportSubjectLabel.ts:52
@@ -6332,7 +6332,7 @@ msgctxt "toast"
 msgid "Feedback sent to feed operator"
 msgstr ""
 
-#: src/Navigation.tsx:605
+#: src/Navigation.tsx:611
 #: src/screens/Atmosphere/components/appCategories.ts:13
 #: src/screens/SavedFeeds.tsx:116
 #: src/screens/SavedFeeds.tsx:314
@@ -6450,8 +6450,8 @@ msgstr ""
 msgid "Find and invite friends"
 msgstr "Find and invite friends"
 
-#: src/Navigation.tsx:498
-#: src/Navigation.tsx:647
+#: src/Navigation.tsx:504
+#: src/Navigation.tsx:653
 msgid "Find Contacts"
 msgstr ""
 
@@ -6651,7 +6651,7 @@ msgid "Followers can join"
 msgstr "Followers can join"
 
 #. placeholder {0}: route.params.name
-#: src/Navigation.tsx:300
+#: src/Navigation.tsx:301
 msgid "Followers of @{0} that you know"
 msgstr ""
 
@@ -6704,7 +6704,7 @@ msgstr "Following {name}"
 msgid "Following feed preferences"
 msgstr ""
 
-#: src/Navigation.tsx:422
+#: src/Navigation.tsx:428
 #: src/screens/Settings/FollowingFeedPreferences.tsx:57
 msgid "Following Feed Preferences"
 msgstr ""
@@ -7160,7 +7160,7 @@ msgctxt "toast"
 msgid "Group chat name updated"
 msgstr "Group chat name updated"
 
-#: src/Navigation.tsx:574
+#: src/Navigation.tsx:580
 #: src/screens/Messages/ConversationSettings/index.tsx:111
 msgid "Group chat settings"
 msgstr "Group chat settings"
@@ -7262,7 +7262,7 @@ msgstr ""
 msgid "Harming or endangering minors"
 msgstr ""
 
-#: src/Navigation.tsx:558
+#: src/Navigation.tsx:564
 msgid "Hashtag"
 msgstr ""
 
@@ -7481,8 +7481,8 @@ msgstr ""
 msgid "Hold up! We’re gradually giving access to video, and you’re still waiting in line. Check back soon!"
 msgstr ""
 
-#: src/Navigation.tsx:938
-#: src/Navigation.tsx:959
+#: src/Navigation.tsx:944
+#: src/Navigation.tsx:965
 #: src/view/shell/bottom-bar/BottomBar.tsx:200
 #: src/view/shell/desktop/LeftNav.tsx:729
 #: src/view/shell/Drawer.tsx:580
@@ -8135,7 +8135,7 @@ msgstr "Landscape frame"
 msgid "Language"
 msgstr "Language"
 
-#: src/Navigation.tsx:273
+#: src/Navigation.tsx:274
 msgid "Language Settings"
 msgstr ""
 
@@ -8370,8 +8370,8 @@ msgstr ""
 msgid "Like this labeler"
 msgstr ""
 
-#: src/Navigation.tsx:351
-#: src/Navigation.tsx:356
+#: src/Navigation.tsx:357
+#: src/Navigation.tsx:362
 msgid "Liked by"
 msgstr ""
 
@@ -8476,7 +8476,7 @@ msgstr "Links show as buttons under your bio. Links to support sites like Ko-fi 
 msgid "Links to these sites show as a green support button."
 msgstr "Links to these sites show as a green support button."
 
-#: src/Navigation.tsx:306
+#: src/Navigation.tsx:307
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/ListSubjectPreview.tsx:50
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/ListSubjectPreview.tsx:91
 #: src/screens/ModerationInbox/components/util/reportSubjectLabel.ts:50
@@ -8580,7 +8580,7 @@ msgctxt "toast"
 msgid "List unmuted"
 msgstr ""
 
-#: src/Navigation.tsx:207
+#: src/Navigation.tsx:208
 #: src/view/screens/Lists.tsx:60
 #: src/view/screens/Profile.tsx:268
 #: src/view/screens/Profile.tsx:276
@@ -8752,7 +8752,7 @@ msgstr "Lock this group chat"
 msgid "Locked"
 msgstr "Locked"
 
-#: src/Navigation.tsx:381
+#: src/Navigation.tsx:387
 msgid "Log"
 msgstr ""
 
@@ -9030,7 +9030,7 @@ msgstr ""
 
 #. Share target that opens the iPhone’s Messages app
 #: src/components/ShareDialog/SharePlatformIcon.tsx:173
-#: src/Navigation.tsx:953
+#: src/Navigation.tsx:959
 msgid "Messages"
 msgstr ""
 
@@ -9067,11 +9067,11 @@ msgstr ""
 msgid "Mixed content and sizes"
 msgstr "Mixed content and sizes"
 
-#: src/Navigation.tsx:222
+#: src/Navigation.tsx:223
 msgid "Mod inbox settings"
 msgstr "Mod inbox settings"
 
-#: src/Navigation.tsx:212
+#: src/Navigation.tsx:213
 #: src/screens/Moderation/index.tsx:102
 msgid "Moderation"
 msgstr ""
@@ -9081,7 +9081,7 @@ msgid "Moderation details"
 msgstr ""
 
 #: src/lib/hooks/useNotificationHandler.ts:240
-#: src/Navigation.tsx:217
+#: src/Navigation.tsx:218
 #: src/screens/Moderation/index.tsx:291
 #: src/screens/ModerationInbox/index.tsx:98
 msgid "Moderation inbox"
@@ -9122,7 +9122,7 @@ msgstr ""
 msgid "Moderation lists"
 msgstr ""
 
-#: src/Navigation.tsx:237
+#: src/Navigation.tsx:238
 #: src/view/screens/ModerationModlists.tsx:60
 msgid "Moderation Lists"
 msgstr ""
@@ -9136,7 +9136,7 @@ msgstr "Moderation notice"
 msgid "moderation settings"
 msgstr ""
 
-#: src/Navigation.tsx:366
+#: src/Navigation.tsx:372
 msgid "Moderation states"
 msgstr ""
 
@@ -9296,7 +9296,7 @@ msgstr "Muted"
 msgid "Muted accounts"
 msgstr ""
 
-#: src/Navigation.tsx:242
+#: src/Navigation.tsx:243
 #: src/view/screens/ModerationMutedAccounts.tsx:107
 msgid "Muted Accounts"
 msgstr ""
@@ -9956,7 +9956,7 @@ msgstr ""
 msgid "Not followed by anyone you’re following"
 msgstr "Not followed by anyone you’re following"
 
-#: src/Navigation.tsx:192
+#: src/Navigation.tsx:193
 #: src/view/screens/Profile.tsx:154
 msgid "Not Found"
 msgstr ""
@@ -9981,14 +9981,14 @@ msgstr ""
 msgid "Nothing saved yet"
 msgstr ""
 
-#: src/Navigation.tsx:232
+#: src/Navigation.tsx:233
 #: src/screens/ModerationInbox/Notice.tsx:131
 msgid "Notice"
 msgstr "Notice"
 
 #: src/components/dialogs/NotificationSettingsDialog.tsx:72
-#: src/Navigation.tsx:505
-#: src/Navigation.tsx:600
+#: src/Navigation.tsx:511
+#: src/Navigation.tsx:606
 #: src/screens/Notifications/index.tsx:662
 msgid "Notification settings"
 msgstr ""
@@ -10002,8 +10002,8 @@ msgstr "Notification Settings"
 msgid "Notification sounds"
 msgstr ""
 
-#: src/Navigation.tsx:595
-#: src/Navigation.tsx:948
+#: src/Navigation.tsx:601
+#: src/Navigation.tsx:954
 #: src/screens/Messages/Settings.tsx:255
 #: src/screens/Notifications/ActivityList.tsx:29
 #: src/screens/Notifications/index.tsx:656
@@ -10794,12 +10794,12 @@ msgid "People {ownerName} follows can request to join"
 msgstr "People {ownerName} follows can request to join"
 
 #. placeholder {0}: route.params.name
-#: src/Navigation.tsx:293
+#: src/Navigation.tsx:294
 msgid "People followed by @{0}"
 msgstr ""
 
 #. placeholder {0}: route.params.name
-#: src/Navigation.tsx:286
+#: src/Navigation.tsx:287
 msgid "People following @{0}"
 msgstr ""
 
@@ -10950,7 +10950,7 @@ msgstr ""
 msgid "Play GIF"
 msgstr ""
 
-#: src/components/Post/Embed/VideoEmbed/index.tsx:249
+#: src/components/Post/Embed/VideoEmbed/index.tsx:263
 #: src/components/Post/Embed/VideoEmbed/VideoEmbedInner/web-controls/VideoControls.tsx:338
 msgid "Play video"
 msgstr ""
@@ -11167,6 +11167,7 @@ msgstr "Portrait frame"
 msgid "Portrait, square, and landscape frames as plain children. The frames, not the gallery, decide the sizes."
 msgstr "Portrait, square, and landscape frames as plain children. The frames, not the gallery, decide the sizes."
 
+#: src/Navigation.tsx:326
 #: src/screens/ModerationInbox/components/util/reportSubjectLabel.ts:36
 msgid "Post"
 msgstr "Post"
@@ -11223,10 +11224,10 @@ msgstr "Post by {authorName}"
 #. placeholder {0}: author.handle
 #. placeholder {0}: route.params.name
 #: src/lib/hooks/useSetPostTitle.ts:15
-#: src/Navigation.tsx:319
-#: src/Navigation.tsx:326
-#: src/Navigation.tsx:333
-#: src/Navigation.tsx:340
+#: src/Navigation.tsx:320
+#: src/Navigation.tsx:332
+#: src/Navigation.tsx:339
+#: src/Navigation.tsx:346
 msgid "Post by @{0}"
 msgstr ""
 
@@ -11266,7 +11267,7 @@ msgstr ""
 msgid "Post interaction settings"
 msgstr ""
 
-#: src/Navigation.tsx:253
+#: src/Navigation.tsx:254
 #: src/screens/ModerationInteractionSettings/index.tsx:36
 msgid "Post Interaction Settings"
 msgstr ""
@@ -11434,8 +11435,8 @@ msgstr ""
 msgid "Privacy and security"
 msgstr ""
 
-#: src/Navigation.tsx:482
-#: src/Navigation.tsx:490
+#: src/Navigation.tsx:488
+#: src/Navigation.tsx:496
 #: src/screens/Settings/ActivityPrivacySettings.tsx:41
 #: src/screens/Settings/PrivacyAndSecuritySettings.tsx:47
 msgid "Privacy and Security"
@@ -11448,7 +11449,7 @@ msgstr ""
 
 #: src/components/PolicyUpdateOverlay/updates/202508/index.tsx:41
 #: src/components/PolicyUpdateOverlay/updates/202508/index.tsx:116
-#: src/Navigation.tsx:391
+#: src/Navigation.tsx:397
 #: src/screens/Settings/AboutSettings.tsx:103
 #: src/screens/Settings/AboutSettings.tsx:106
 #: src/screens/Signup/StepInfo/Policies.tsx:42
@@ -12034,11 +12035,11 @@ msgstr ""
 msgid "Remove your verification for this account?"
 msgstr ""
 
-#: src/components/Post/Embed/index.tsx:304
+#: src/components/Post/Embed/index.tsx:317
 msgid "Removed by author"
 msgstr ""
 
-#: src/components/Post/Embed/index.tsx:302
+#: src/components/Post/Embed/index.tsx:315
 msgid "Removed by you"
 msgstr ""
 
@@ -12502,7 +12503,7 @@ msgstr "Requested"
 msgid "Requests"
 msgstr "Requests"
 
-#: src/Navigation.tsx:579
+#: src/Navigation.tsx:585
 #: src/screens/Messages/JoinRequests.tsx:57
 #: src/screens/Messages/JoinRequests.tsx:429
 msgid "Requests to join"
@@ -12819,7 +12820,7 @@ msgid "Saved Feeds"
 msgstr ""
 
 #: src/components/dialogs/nuxs/BookmarksAnnouncement.tsx:145
-#: src/Navigation.tsx:639
+#: src/Navigation.tsx:645
 #: src/screens/Bookmarks.tsx:61
 msgid "Saved Posts"
 msgstr ""
@@ -12854,7 +12855,7 @@ msgstr "Scan"
 
 #: src/features/inviteFriends/InviteScannerScreen.tsx:86
 #: src/features/inviteFriends/InviteScannerScreen.web.tsx:23
-#: src/Navigation.tsx:371
+#: src/Navigation.tsx:377
 msgid "Scan QR code"
 msgstr "Scan QR code"
 
@@ -12900,7 +12901,7 @@ msgstr ""
 
 #. placeholder {0}: profile.handle
 #. placeholder {0}: route.params.name
-#: src/Navigation.tsx:312
+#: src/Navigation.tsx:313
 #: src/screens/Profile/ProfileSearch.tsx:37
 msgid "Search @{0}'s posts"
 msgstr ""
@@ -13402,7 +13403,7 @@ msgstr "Set your hosting provider manually"
 msgid "Sets email for password reset"
 msgstr ""
 
-#: src/Navigation.tsx:268
+#: src/Navigation.tsx:269
 #: src/screens/Settings/Settings.tsx:113
 #: src/view/shell/desktop/LeftNav.tsx:820
 #: src/view/shell/Drawer.tsx:780
@@ -13605,7 +13606,7 @@ msgstr ""
 msgid "Share your thoughts…"
 msgstr "Share your thoughts…"
 
-#: src/Navigation.tsx:376
+#: src/Navigation.tsx:382
 msgid "Shared Preferences Tester"
 msgstr ""
 
@@ -14192,8 +14193,8 @@ msgstr "Start chat"
 msgid "Start chat with {displayName}"
 msgstr ""
 
-#: src/Navigation.tsx:610
-#: src/Navigation.tsx:615
+#: src/Navigation.tsx:616
+#: src/Navigation.tsx:621
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/StarterPackSubjectPreview.tsx:64
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/StarterPackSubjectPreview.tsx:122
 #: src/screens/ModerationInbox/components/util/reportSubjectLabel.ts:56
@@ -14290,7 +14291,7 @@ msgstr ""
 msgid "Stored as part of a secure code for matching with others"
 msgstr ""
 
-#: src/Navigation.tsx:361
+#: src/Navigation.tsx:367
 #: src/screens/Settings/Settings.tsx:501
 msgid "Storybook"
 msgstr ""
@@ -14431,7 +14432,7 @@ msgid "Sunset"
 msgstr ""
 
 #: src/components/PolicyUpdateOverlay/updates/202508/index.tsx:64
-#: src/Navigation.tsx:386
+#: src/Navigation.tsx:392
 #: src/view/com/auth/SplashScreen.web.tsx:170
 #: src/view/screens/Support.tsx:30
 #: src/view/screens/Support.tsx:36
@@ -14662,7 +14663,7 @@ msgstr ""
 #: src/components/PolicyUpdateOverlay/updates/202508/index.tsx:34
 #: src/components/PolicyUpdateOverlay/updates/202508/index.tsx:56
 #: src/components/PolicyUpdateOverlay/updates/202508/index.tsx:111
-#: src/Navigation.tsx:396
+#: src/Navigation.tsx:402
 #: src/screens/ModerationInbox/components/ReportActionSummary.tsx:47
 #: src/screens/ModerationInbox/Notice.tsx:244
 #: src/screens/Settings/AboutSettings.tsx:95
@@ -15501,7 +15502,7 @@ msgstr ""
 msgid "This user isn't following anyone."
 msgstr ""
 
-#: src/components/Post/Embed/VideoEmbed/index.web.tsx:443
+#: src/components/Post/Embed/VideoEmbed/index.web.tsx:454
 msgid "This video can’t be played on your device. Your browser or system may be missing the required video codecs (H.264/AAC)."
 msgstr "This video can’t be played on your device. Your browser or system may be missing the required video codecs (H.264/AAC)."
 
@@ -15558,7 +15559,7 @@ msgstr ""
 msgid "Threaded"
 msgstr ""
 
-#: src/Navigation.tsx:429
+#: src/Navigation.tsx:435
 msgid "Threads Preferences"
 msgstr ""
 
@@ -15667,7 +15668,7 @@ msgstr ""
 msgid "Top replies first"
 msgstr ""
 
-#: src/Navigation.tsx:563
+#: src/Navigation.tsx:569
 msgid "Topic"
 msgstr ""
 
@@ -16136,6 +16137,10 @@ msgstr ""
 msgid "Unsupported clipboard content"
 msgstr "Unsupported clipboard content"
 
+#: src/components/Post/Embed/index.tsx:105
+msgid "Unsupported embed"
+msgstr "Unsupported embed"
+
 #: src/view/com/composer/Composer.tsx:1745
 msgid "Unsupported video type: {mimeType}"
 msgstr ""
@@ -16404,7 +16409,7 @@ msgstr ""
 msgid "Verification settings"
 msgstr ""
 
-#: src/Navigation.tsx:261
+#: src/Navigation.tsx:262
 #: src/screens/Moderation/VerificationSettings.tsx:34
 msgid "Verification Settings"
 msgstr ""
@@ -16518,7 +16523,7 @@ msgstr ""
 msgid "Video failed to process"
 msgstr ""
 
-#: src/Navigation.tsx:631
+#: src/Navigation.tsx:637
 msgid "Video Feed"
 msgstr ""
 
@@ -16545,7 +16550,7 @@ msgstr ""
 msgid "Video is playing"
 msgstr ""
 
-#: src/components/Post/Embed/VideoEmbed/index.web.tsx:438
+#: src/components/Post/Embed/VideoEmbed/index.web.tsx:449
 msgid "Video not found."
 msgstr ""
 
@@ -18203,7 +18208,7 @@ msgstr "Your hosting provider does not support videos this large. Please try aga
 msgid "Your hosting provider is detected automatically from the username you enter."
 msgstr "Your hosting provider is detected automatically from the username you enter."
 
-#: src/Navigation.tsx:535
+#: src/Navigation.tsx:541
 #: src/screens/Search/modules/ExploreInterestsCard.tsx:62
 #: src/screens/Settings/ContentAndMediaSettings.tsx:85
 #: src/screens/Settings/ContentAndMediaSettings.tsx:88
@@ -18286,7 +18291,7 @@ msgstr "Your pronouns show next to your handle on your profile."
 msgid "Your reply was sent"
 msgstr ""
 
-#: src/Navigation.tsx:227
+#: src/Navigation.tsx:228
 #: src/screens/ModerationInbox/Report.tsx:113
 msgid "Your report"
 msgstr "Your report"
@@ -18325,17 +18330,17 @@ msgstr "Your username and password will be shared with <0>{host}</0>. If you don
 msgid "Your verifications"
 msgstr ""
 
-#: src/features/shareCard/ShareCardDialog.tsx:358
-#: src/features/shareCard/ShareCardDialog.tsx:365
+#: src/features/shareCard/ShareCardDialog.tsx:376
+#: src/features/shareCard/ShareCardDialog.tsx:383
 msgid "下载图片"
 msgstr "下载图片"
 
-#: src/features/shareCard/ShareCardDialog.tsx:394
-#: src/features/shareCard/ShareCardDialog.tsx:401
+#: src/features/shareCard/ShareCardDialog.tsx:412
+#: src/features/shareCard/ShareCardDialog.tsx:419
 msgid "保存图片"
 msgstr "保存图片"
 
-#: src/features/shareCard/ShareCardDialog.tsx:209
+#: src/features/shareCard/ShareCardDialog.tsx:216
 msgid "保存失败，请重试"
 msgstr "保存失败，请重试"
 
@@ -18343,25 +18348,29 @@ msgstr "保存失败，请重试"
 msgid "保存设置失败，请重试"
 msgstr "保存设置失败，请重试"
 
-#: src/Navigation.tsx:527
+#: src/Navigation.tsx:533
 #: src/screens/Settings/ContentFilters.tsx:145
 #: src/screens/Settings/Settings.tsx:243
 #: src/screens/Settings/Settings.tsx:246
 msgid "信息屏蔽"
 msgstr "信息屏蔽"
 
-#: src/Navigation.tsx:459
+#: src/Navigation.tsx:465
 msgid "关联账号"
 msgstr "关联账号"
 
-#: src/features/shareCard/ShareCardDialog.tsx:383
-#: src/features/shareCard/ShareCardDialog.tsx:390
+#: src/features/shareCard/ShareCardDialog.tsx:401
+#: src/features/shareCard/ShareCardDialog.tsx:408
 msgid "分享图片"
 msgstr "分享图片"
 
-#: src/features/shareCard/ShareCardDialog.tsx:234
+#: src/features/shareCard/ShareCardDialog.tsx:241
 msgid "分享失败，请重试"
 msgstr "分享失败，请重试"
+
+#: src/features/shareCard/ShareCard.tsx:405
+msgid "加入对话"
+msgstr "加入对话"
 
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:854
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:856
@@ -18372,34 +18381,30 @@ msgstr "取消关注并静音该账号"
 msgid "只隐藏未关注账号的同步内容；已关注的搬运号仍会显示。"
 msgstr "只隐藏未关注账号的同步内容；已关注的搬运号仍会显示。"
 
-#: src/features/shareCard/ShareCard.tsx:286
-msgid "回复"
-msgstr "回复"
-
-#: src/features/shareCard/ShareCardDialog.tsx:165
+#: src/features/shareCard/ShareCardDialog.tsx:172
 msgid "图片导出失败，已复制帖子链接"
 msgstr "图片导出失败，已复制帖子链接"
 
-#: src/features/shareCard/ShareCardDialog.tsx:160
-#: src/features/shareCard/ShareCardDialog.tsx:168
+#: src/features/shareCard/ShareCardDialog.tsx:167
+#: src/features/shareCard/ShareCardDialog.tsx:175
 msgid "图片导出失败，请重试"
 msgstr "图片导出失败，请重试"
 
-#: src/features/shareCard/ShareCardDialog.tsx:193
+#: src/features/shareCard/ShareCardDialog.tsx:200
 msgid "图片已下载"
 msgstr "图片已下载"
 
-#: src/features/shareCard/ShareCardDialog.tsx:180
+#: src/features/shareCard/ShareCardDialog.tsx:187
 msgid "复制失败，请重试"
 msgstr "复制失败，请重试"
 
-#: src/features/shareCard/ShareCardDialog.tsx:369
-#: src/features/shareCard/ShareCardDialog.tsx:376
+#: src/features/shareCard/ShareCardDialog.tsx:387
+#: src/features/shareCard/ShareCardDialog.tsx:394
 msgid "复制链接"
 msgstr "复制链接"
 
-#: src/features/shareCard/ShareCardDialog.tsx:262
-#: src/features/shareCard/ShareCardDialog.tsx:268
+#: src/features/shareCard/ShareCardDialog.tsx:269
+#: src/features/shareCard/ShareCardDialog.tsx:275
 msgid "完成"
 msgstr "完成"
 
@@ -18408,7 +18413,7 @@ msgstr "完成"
 msgid "屏蔽词与标签"
 msgstr "屏蔽词与标签"
 
-#: src/features/shareCard/ShareCardDialog.tsx:202
+#: src/features/shareCard/ShareCardDialog.tsx:209
 msgid "已保存到相册"
 msgstr "已保存到相册"
 
@@ -18432,17 +18437,9 @@ msgstr "已隐藏未关注的同步内容"
 msgid "已静音该账号"
 msgstr "已静音该账号"
 
-#: src/features/shareCard/ShareCardDialog.tsx:222
+#: src/features/shareCard/ShareCardDialog.tsx:229
 msgid "当前设备不支持系统分享"
 msgstr "当前设备不支持系统分享"
-
-#: src/features/shareCard/ShareCard.tsx:347
-msgid "打开 Open Campus 阅读全文并参与讨论"
-msgstr "打开 Open Campus 阅读全文并参与讨论"
-
-#: src/features/shareCard/ShareCard.tsx:342
-msgid "扫码查看原帖"
-msgstr "扫码查看原帖"
 
 #: src/screens/Settings/ContentFilters.tsx:198
 msgid "推荐屏蔽词"
@@ -18472,15 +18469,11 @@ msgstr "操作失败，请重试"
 msgid "更新屏蔽词失败，请重试"
 msgstr "更新屏蔽词失败，请重试"
 
-#: src/features/shareCard/ShareCard.tsx:188
-msgid "来源"
-msgstr "来源"
-
-#: src/features/shareCard/ShareCardDialog.tsx:348
+#: src/features/shareCard/ShareCardDialog.tsx:366
 msgid "正在加载图片…"
 msgstr "正在加载图片…"
 
-#: src/features/shareCard/ShareCardDialog.tsx:312
+#: src/features/shareCard/ShareCardDialog.tsx:330
 msgid "正在生成分享链接…"
 msgstr "正在生成分享链接…"
 
@@ -18488,27 +18481,23 @@ msgstr "正在生成分享链接…"
 msgid "添加屏蔽词 {preset}"
 msgstr "添加屏蔽词 {preset}"
 
-#: src/features/shareCard/ShareCard.tsx:276
-msgid "点赞"
-msgstr "点赞"
-
 #: src/components/PostControls/PostMenu/PostMenuControlItems.tsx:221
-#: src/features/shareCard/ShareCardDialog.tsx:256
-#: src/features/shareCard/ShareCardDialog.tsx:271
+#: src/features/shareCard/ShareCardDialog.tsx:263
+#: src/features/shareCard/ShareCardDialog.tsx:278
 msgid "生成分享图"
 msgstr "生成分享图"
 
 #. placeholder {0}: cardError.message
-#: src/features/shareCard/ShareCardDialog.tsx:318
+#: src/features/shareCard/ShareCardDialog.tsx:336
 msgid "生成分享链接失败：{0}"
 msgstr "生成分享链接失败：{0}"
 
-#: src/features/shareCard/ShareCardDialog.tsx:239
+#: src/features/shareCard/ShareCardDialog.tsx:246
 msgid "生成图片失败，请重试"
 msgstr "生成图片失败，请重试"
 
-#: src/features/shareCard/ShareCardDialog.tsx:336
-#: src/features/shareCard/ShareCardDialog.tsx:340
+#: src/features/shareCard/ShareCardDialog.tsx:354
+#: src/features/shareCard/ShareCardDialog.tsx:358
 msgid "登录"
 msgstr "登录"
 
@@ -18516,20 +18505,16 @@ msgstr "登录"
 msgid "移除屏蔽词 {preset}"
 msgstr "移除屏蔽词 {preset}"
 
-#: src/features/shareCard/ShareCardDialog.tsx:332
+#: src/features/shareCard/ShareCardDialog.tsx:350
 msgid "请先登录后再生成分享图"
 msgstr "请先登录后再生成分享图"
 
-#: src/features/shareCard/ShareCard.tsx:281
-msgid "转发"
-msgstr "转发"
-
-#: src/features/shareCard/ShareCardDialog.tsx:322
-#: src/features/shareCard/ShareCardDialog.tsx:326
+#: src/features/shareCard/ShareCardDialog.tsx:340
+#: src/features/shareCard/ShareCardDialog.tsx:344
 msgid "重试"
 msgstr "重试"
 
-#: src/features/shareCard/ShareCardDialog.tsx:177
+#: src/features/shareCard/ShareCardDialog.tsx:184
 msgid "链接已复制"
 msgstr "链接已复制"
 
@@ -18543,7 +18528,7 @@ msgstr "隐藏未关注的同步内容"
 msgid "隐藏未关注账号的同步内容"
 msgstr "隐藏未关注账号的同步内容"
 
-#: src/features/shareCard/ShareCardDialog.tsx:198
+#: src/features/shareCard/ShareCardDialog.tsx:205
 msgid "需要相册权限才能保存图片"
 msgstr "需要相册权限才能保存图片"
 
