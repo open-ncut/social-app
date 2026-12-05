@@ -21,7 +21,7 @@ import {
 } from '#/ageAssurance/data'
 import {unsafeGetAndComputeAgeAssurance} from '#/ageAssurance/state'
 import {features} from '#/analytics'
-import {type app} from '#/lexicons'
+import {type app, type com} from '#/lexicons'
 import {configureModerationForAccount} from './moderation'
 import {
   buildBundle,
@@ -45,6 +45,7 @@ export async function createSessionBundleAndCreateAccount(
     inviteCode,
     verificationPhone,
     verificationCode,
+    shareCardId,
   }: {
     service: string
     email: string
@@ -54,6 +55,7 @@ export async function createSessionBundleAndCreateAccount(
     inviteCode?: string
     verificationPhone?: string
     verificationCode?: string
+    shareCardId?: string
   },
   onSessionChange: OnSessionChange,
 ): Promise<{account: SessionAccount; bundle: SessionBundle}> {
@@ -74,6 +76,9 @@ export async function createSessionBundleAndCreateAccount(
       inviteCode,
       verificationPhone,
       verificationCode,
+      shareCardId,
+    } as com.atproto.server.createAccount.$InputBody & {
+      shareCardId?: string
     },
     {...hooks, service},
   )

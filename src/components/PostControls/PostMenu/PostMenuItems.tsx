@@ -101,8 +101,10 @@ import {
   useFeedFeedbackContext,
   useFeedItemFeedback,
 } from '#/features/feedFeedback'
+import {SHARE_CARD_ENABLED} from '#/features/shareCard/config'
+import {ShareCardDialog} from '#/features/shareCard/ShareCardDialog'
 import {type app} from '#/lexicons'
-import {PostMenuControlItems} from './PostMenuControlItems'
+import {PostMenuControlItems, ShareCardMenuItem} from './PostMenuControlItems'
 
 let PostMenuItems = ({
   post,
@@ -158,6 +160,7 @@ let PostMenuItems = ({
   const postInteractionSettingsDialogControl = useDialogControl()
   const quotePostDetachConfirmControl = useDialogControl()
   const hideReplyConfirmControl = useDialogControl()
+  const shareCardDialogControl = useDialogControl()
   const {mutateAsync: toggleReplyVisibility} =
     useToggleReplyVisibilityMutation()
 
@@ -662,6 +665,10 @@ let PostMenuItems = ({
 
   const onSignIn = () => requireSignIn(() => {})
 
+  const onGenerateShareCard = () => {
+    requireSignIn(() => shareCardDialogControl.open())
+  }
+
   const onPressHideTranslation = () => clearTranslation()
 
   const isDiscoverDebugUser =
@@ -673,7 +680,21 @@ let PostMenuItems = ({
     <>
       <Menu.Outer>
         {includeControls && (
-          <PostMenuControlItems post={post} logContext={logContext} />
+          <PostMenuControlItems
+            post={post}
+            logContext={logContext}
+            onGenerateShareCard={onGenerateShareCard}
+            showShareCard={SHARE_CARD_ENABLED}
+          />
+        )}
+
+        {!includeControls && SHARE_CARD_ENABLED && (
+          <>
+            <Menu.Group>
+              <ShareCardMenuItem onPress={onGenerateShareCard} />
+            </Menu.Group>
+            <Menu.Divider />
+          </>
         )}
 
         {isAuthor && (
@@ -1059,6 +1080,9 @@ let PostMenuItems = ({
         profile={postAuthor}
         onBlock={onBlockAuthor}
       />
+      {SHARE_CARD_ENABLED && (
+        <ShareCardDialog control={shareCardDialogControl} post={post} />
+      )}
     </>
   )
 }
