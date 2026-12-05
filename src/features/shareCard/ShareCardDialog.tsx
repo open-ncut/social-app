@@ -145,6 +145,13 @@ function ShareCardDialogInner({
   const previewHeight = cardHeight * scale
 
   const captureCard = async () => {
+    /*
+     * The web capturer is html2canvas. It draws text twice when the captured
+     * element lives under a scaled ancestor, which is how the preview is
+     * shrunk. The caller removes that scale while `busy` is `save`, so give
+     * React and the browser a paint before capturing the unscaled card.
+     */
+    if (IS_WEB) await waitForPaint()
     const uri = await previewRef.current?.capture?.()
     if (!uri) throw new Error('Share card capture returned no data')
     return uri
@@ -288,7 +295,7 @@ function ShareCardDialogInner({
           <View
             style={{
               width: SHARE_CARD_WIDTH,
-              transform: [{scale}],
+              transform: IS_WEB && busy === 'save' ? undefined : [{scale}],
               transformOrigin: 'top left',
             }}>
             <ShareCard
@@ -300,6 +307,18 @@ function ShareCardDialogInner({
               onMediaReady={setMediaReady}
             />
           </View>
+          {IS_WEB && busy === 'save' ? (
+            <View
+              style={[
+                a.absolute,
+                a.inset_0,
+                a.align_center,
+                a.justify_center,
+                {backgroundColor: '#fff'},
+              ]}>
+              <Loader size="lg" />
+            </View>
+          ) : null}
         </View>
       </View>
 
@@ -408,6 +427,12 @@ function ShareCardDialogInner({
       <Dialog.Close />
     </Dialog.ScrollableInner>
   )
+}
+
+function waitForPaint() {
+  return new Promise<void>(resolve => {
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+  })
 }
 
 function downloadDataUri(dataUri: string, filename: string) {
