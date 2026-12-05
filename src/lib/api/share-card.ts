@@ -5,6 +5,14 @@ export type CreateShareCardResponse = {
   cardId: string
   postUri: string
   sharePath: string
+  /** Compact `/s/{cardId}` link used by the QR code and copy action. */
+  shortPath?: string
+}
+
+export type ResolveShareCardResponse = {
+  cardId: string
+  sharePath: string
+  shortPath?: string
 }
 
 /**
@@ -94,6 +102,20 @@ export async function createShareCard(
       accessJwt,
       body: {postUri},
     },
+  )
+}
+
+/**
+ * Expands `/s/{cardId}` back to the canonical post share path. This is public:
+ * the short link is opened by scanners who are not logged in.
+ */
+export function resolveShareCard(
+  serviceUrl: string | undefined,
+  cardId: string,
+): Promise<ResolveShareCardResponse> {
+  return xrpcFetch<ResolveShareCardResponse>(
+    serviceUrl || OPEN_CAMPUS_SERVICE,
+    `/xrpc/app.openncut.share.resolveCard?cardId=${encodeURIComponent(cardId)}`,
   )
 }
 

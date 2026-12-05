@@ -1,4 +1,9 @@
-import {createShareCard, trackPostView, trackScan} from '#/lib/api/share-card'
+import {
+  createShareCard,
+  resolveShareCard,
+  trackPostView,
+  trackScan,
+} from '#/lib/api/share-card'
 
 const SERVICE = 'https://campus.example/'
 const POST_URI = 'at://did:plc:alice/app.bsky.feed.post/3kabc'
@@ -21,6 +26,7 @@ describe('createShareCard', () => {
         cardId: 'sc_1',
         postUri: POST_URI,
         sharePath: '/profile/alice.test/post/3kabc?share=sc_1',
+        shortPath: '/s/sc_1',
       }),
     )
 
@@ -30,6 +36,7 @@ describe('createShareCard', () => {
       cardId: 'sc_1',
       postUri: POST_URI,
       sharePath: '/profile/alice.test/post/3kabc?share=sc_1',
+      shortPath: '/s/sc_1',
     })
     expect(fetchMock).toHaveBeenCalledTimes(1)
     expect(fetchMock).toHaveBeenCalledWith(
@@ -80,6 +87,30 @@ describe('createShareCard', () => {
       name: 'ShareCardApiError',
       code: 'NetworkError',
     })
+  })
+
+  it('resolves a short card link without auth', async () => {
+    fetchMock.mockResolvedValueOnce(
+      Response.json({
+        cardId: 'sc_1',
+        sharePath: '/profile/alice.test/post/3kabc?share=sc_1',
+        shortPath: '/s/sc_1',
+      }),
+    )
+
+    await expect(resolveShareCard(SERVICE, 'sc_1')).resolves.toEqual({
+      cardId: 'sc_1',
+      sharePath: '/profile/alice.test/post/3kabc?share=sc_1',
+      shortPath: '/s/sc_1',
+    })
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      'https://campus.example/xrpc/app.openncut.share.resolveCard?cardId=sc_1',
+      expect.objectContaining({
+        method: 'GET',
+        headers: {},
+      }),
+    )
   })
 
   it('tracks a scan without auth', async () => {

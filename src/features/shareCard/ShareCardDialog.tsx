@@ -131,7 +131,7 @@ function ShareCardDialogInner({
     }
   }, [openRequestId, retryNonce])
 
-  const shareUrl = card ? toShareUrl(card.sharePath) : ''
+  const shareUrl = card ? toShareUrl(card.shortPath || card.sharePath) : ''
   const filename = `open-campus-${
     card?.cardId || getPostRkey(post) || 'post'
   }.png`
@@ -290,7 +290,6 @@ function ShareCardDialogInner({
             width: previewWidth,
             height: cardHeight > 0 ? previewHeight : undefined,
             overflow: 'hidden',
-            backgroundColor: '#fff',
           }}>
           <View
             style={{
@@ -314,7 +313,7 @@ function ShareCardDialogInner({
                 a.inset_0,
                 a.align_center,
                 a.justify_center,
-                {backgroundColor: '#fff'},
+                t.atoms.bg_contrast_25,
               ]}>
               <Loader size="lg" />
             </View>

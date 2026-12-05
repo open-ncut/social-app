@@ -98,6 +98,15 @@ export function Embed({embed: rawEmbed, ...rest}: EmbedProps) {
       )
     }
     default: {
+      if (rest.viewContext === PostEmbedViewContext.ShareCard) {
+        return (
+          <View style={[a.mt_sm, rest.style]}>
+            <PostPlaceholderText>
+              <Trans>Unsupported embed</Trans>
+            </PostPlaceholderText>
+          </View>
+        )
+      }
       return null
     }
   }
@@ -164,7 +173,11 @@ function MediaEmbed({
         <ContentHider
           modui={rest.moderation?.ui('contentMedia')}
           activeStyle={[a.mt_sm]}>
-          <VideoEmbed embed={embed.view} post={rest.post} />
+          <VideoEmbed
+            embed={embed.view}
+            post={rest.post}
+            viewContext={rest.viewContext}
+          />
         </ContentHider>
       )
     }

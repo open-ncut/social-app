@@ -5,6 +5,8 @@ import {
   getPostShareUrl,
   getPostSourceLabel,
   getPostText,
+  getShareCardContentMaxHeight,
+  SHARE_CARD_MAX_HEIGHT,
 } from './helpers'
 
 jest.mock('#/lib/strings/url-helpers', () => ({
@@ -186,6 +188,39 @@ describe('getPostImages', () => {
     })
 
     expect(getPostImages(post)).toEqual([])
+  })
+})
+
+describe('getShareCardContentMaxHeight', () => {
+  it('reserves card padding, the footer, and the gap above it', () => {
+    expect(
+      getShareCardContentMaxHeight({
+        cardPadding: 32,
+        footerHeight: 221,
+        footerMarginTop: 24,
+      }),
+    ).toBe(SHARE_CARD_MAX_HEIGHT - 32 * 2 - 221 - 24)
+  })
+
+  it('reserves a fixed header above the body', () => {
+    expect(
+      getShareCardContentMaxHeight({
+        cardPadding: 53,
+        footerHeight: 56,
+        footerMarginTop: 20,
+        reservedHeight: 72,
+      }),
+    ).toBe(SHARE_CARD_MAX_HEIGHT - 53 * 2 - 56 - 20 - 72)
+  })
+
+  it('never returns a negative height', () => {
+    expect(
+      getShareCardContentMaxHeight({
+        cardPadding: 32,
+        footerHeight: SHARE_CARD_MAX_HEIGHT,
+        footerMarginTop: 24,
+      }),
+    ).toBe(0)
   })
 })
 

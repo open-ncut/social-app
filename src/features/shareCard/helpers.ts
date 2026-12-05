@@ -9,7 +9,41 @@ import * as bsky from '#/types/bsky'
 export const SHARE_CARD_WIDTH = 600
 
 /**
- * A single image shown on the share card. URLs are already resolved to the
+ * Maximum card height in logical px. Content past this point is clipped above
+ * the QR footer and faded into it, so the exported PNG stays share-friendly and
+ * the conversion target is always visible.
+ */
+export const SHARE_CARD_MAX_HEIGHT = 1800
+
+/**
+ * Height available to the body once the outer padding and the QR footer block
+ * are reserved. `footerHeight` is the measured footer, excluding its top
+ * margin, so the footer itself is never squeezed by the cap.
+ */
+export function getShareCardContentMaxHeight({
+  cardPadding,
+  footerHeight,
+  footerMarginTop,
+  reservedHeight = 0,
+}: {
+  cardPadding: number
+  footerHeight: number
+  footerMarginTop: number
+  /** Fixed chrome above the body, such as a window header bar. */
+  reservedHeight?: number
+}): number {
+  return Math.max(
+    0,
+    SHARE_CARD_MAX_HEIGHT -
+      cardPadding * 2 -
+      footerHeight -
+      footerMarginTop -
+      reservedHeight,
+  )
+}
+
+/**
+ * A local image referenced by a post embed. URLs are already resolved to the
  * local blob host so the card never loads remote images from an unknown host.
  */
 export type ShareCardImage = {
@@ -86,10 +120,50 @@ export function getPostImages(
   return []
 }
 
+/**
+ * Local poster URL for a video embed, including the media half of a
+ * record-with-media embed. The share card renders this poster instead of
+ * mounting a video surface during capture.
+ */
+export function getPostVideoThumbnail(
+  post: app.bsky.feed.defs.PostView,
+): string | undefined {
+  const embed = post.embed
+  if (!embed) return undefined
+
+  if (bsky.isType(app.bsky.embed.video.view, embed)) {
+    return resolveLocalAssetUrl(embed.thumbnail)
+  }
+  if (
+    bsky.isType(app.bsky.embed.recordWithMedia.view, embed) &&
+    bsky.isType(app.bsky.embed.video.view, embed.media)
+  ) {
+    return resolveLocalAssetUrl(embed.media.thumbnail)
+  }
+  return undefined
+}
+
+/**
+ * Local URLs for media that the share card must load before capture. The
+ * dialog prefetches these and ShareCard waits briefly for them; embeds without
+ * media (text, link cards, polls) are ready immediately.
+ */
+export function getPostEmbedMediaUrls(
+  post: app.bsky.feed.defs.PostView,
+): string[] {
+  const images = getPostImages(post).map(image => image.url)
+  const thumbnail = getPostVideoThumbnail(post)
+  return thumbnail ? [thumbnail, ...images] : images
+}
+
+/**
+ * Author avatar plus every embed media URL the card renders. Used by the dialog
+ * prefetch and by the card's readiness check.
+ */
 export function getPostMediaUrls(post: app.bsky.feed.defs.PostView): string[] {
   const avatar = resolveLocalAssetUrl(post.author.avatar)
-  const images = getPostImages(post).map(image => image.url)
-  return avatar ? [avatar, ...images] : images
+  const media = getPostEmbedMediaUrls(post)
+  return avatar ? [avatar, ...media] : media
 }
 
 function imagesToCardImages(

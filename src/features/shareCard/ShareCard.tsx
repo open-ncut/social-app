@@ -1,52 +1,93 @@
-import {lazy, Suspense, useEffect, useState} from 'react'
-import {
-  type ImageStyle,
-  type LayoutChangeEvent,
-  type StyleProp,
-  View,
-  type ViewStyle,
-} from 'react-native'
+import {lazy, Suspense, useEffect, useMemo, useState} from 'react'
+import {type LayoutChangeEvent, Platform, View} from 'react-native'
 // @ts-expect-error missing types
 import QRCode from 'react-native-qrcode-styled'
 import {type ViewShotRef} from 'react-native-view-shot'
 import {Image} from 'expo-image'
+import {LinearGradient} from 'expo-linear-gradient'
+import {RichText as RichTextAPI} from '@bsky/sdk/richtext'
 import {useLingui} from '@lingui/react/macro'
 
 import {resolveLocalAssetUrl} from '#/lib/media/localAsset'
 import {Logo} from '#/view/icons/Logo'
-import {atoms as a} from '#/alf'
-import {Heart2_Stroke2_Corner0_Rounded as HeartIcon} from '#/components/icons/Heart2'
+import {atoms as a, ThemeProvider} from '#/alf'
+import {useThemeName} from '#/alf/util/useColorModeTheme'
 import {Image_Stroke2_Corner2_Rounded as ImageIcon} from '#/components/icons/Image'
-import {Reply_Stroke2_Corner0_Rounded as ReplyIcon} from '#/components/icons/Reply'
-import {Repost_Stroke2_Corner0_Rounded as RepostIcon} from '#/components/icons/Repost'
 import {Loader} from '#/components/Loader'
-import {useFormatPostStatCount} from '#/components/PostControls/util'
+import {Embed, PostEmbedViewContext} from '#/components/Post/Embed'
+import {RichText} from '#/components/RichText'
 import {Text} from '#/components/Typography'
 import {IS_WEB} from '#/env'
 import {type app} from '#/lexicons'
 import {
-  getPostCreatedAt,
-  getPostImages,
+  getPostMediaUrls,
+  getPostRecord,
   getPostShareUrl,
-  getPostSourceLabel,
-  getPostText,
+  getShareCardContentMaxHeight,
   SHARE_CARD_WIDTH,
-  type ShareCardImage,
 } from './helpers'
 
 const LazyViewShot = lazy(() => import('react-native-view-shot'))
 
-const CARD_PADDING = 32
-const CONTENT_WIDTH = SHARE_CARD_WIDTH - CARD_PADDING * 2
-const IMAGE_GAP = 8
-const QR_SIZE = 200
-const CAPTURE_SCALE = 2
+/**
+ * A transparent canvas with a floating GNOME-style window. The outer padding
+ * is kept so the soft, low-alpha shadow can fade to fully transparent before
+ * the PNG edge, which makes the pasted image look like a window hovering over
+ * the chat background.
+ */
+const OUTER_PADDING = 40
+const WINDOW_RADIUS = 10
+const WINDOW_BORDER_WIDTH = 1
+const CONTENT_PADDING = 24
+const ACTIONBAR_HEIGHT = 64
+const WINDOW_SHADOW_LAYERS = [
+  {spread: 28, opacity: 0.012, offsetY: 10},
+  {spread: 22, opacity: 0.016, offsetY: 8},
+  {spread: 16, opacity: 0.02, offsetY: 6},
+  {spread: 11, opacity: 0.025, offsetY: 5},
+  {spread: 7, opacity: 0.03, offsetY: 4},
+  {spread: 3, opacity: 0.035, offsetY: 3},
+] as const
 
-const INK = '#111827'
-const MUTED = '#6B7280'
-const SOFT_BG = '#F3F4F6'
-const BORDER = '#E5E7EB'
-const ACCENT = '#0A7AFF'
+const QR_SIZE = 48
+const QR_TILE_PADDING = 4
+const CAPTURE_SCALE = 2
+const FADE_HEIGHT = 160
+
+/**
+ * The embed loads its own media now, so readiness comes from prefetching every
+ * tracked URL (avatar plus embed images/video posters). This fallback keeps a
+ * failed or hanging prefetch from disabling the actions forever.
+ */
+const MEDIA_READY_FALLBACK_TIMEOUT = 8000
+
+const LIGHT_PALETTE = {
+  cardBg: '#FFFFFF',
+  actionbarBg: '#F6F5F4',
+  ink: '#241F31',
+  muted: '#5E5C64',
+  softBg: '#F6F5F4',
+  softBorder: 'transparent',
+  windowBorder: 'rgba(0,0,0,0.18)',
+  fadeStart: 'rgba(255,255,255,0)',
+  qrInk: '#241F31',
+}
+const DARK_PALETTE = {
+  cardBg: '#242424',
+  actionbarBg: '#303030',
+  ink: '#FFFFFF',
+  muted: '#C0BFBC',
+  softBg: '#303030',
+  softBorder: 'rgba(255,255,255,0.08)',
+  windowBorder: 'rgba(255,255,255,0.16)',
+  fadeStart: 'rgba(36,36,36,0)',
+  qrInk: '#FFFFFF',
+}
+const BRAND_BLUE = '#3584E4'
+const CARD_FONT_FAMILY = Platform.select({
+  web: 'Cantarell, "Adwaita Sans", system-ui, sans-serif',
+  default: undefined,
+})
 
 export function ShareCard({
   post,
@@ -67,55 +108,61 @@ export function ShareCard({
   onLayout?: (height: number) => void
   onMediaReady?: (ready: boolean) => void
 }) {
-  const {t: l, i18n} = useLingui()
-  const formatCount = useFormatPostStatCount()
-
+  const {t: l} = useLingui()
+  const themeName = useThemeName()
+  const palette = themeName === 'light' ? LIGHT_PALETTE : DARK_PALETTE
   const [height, setHeight] = useState(0)
-  const [settled, setSettled] = useState<Record<string, true>>({})
-  const [timedOut, setTimedOut] = useState(false)
-
-  const images = getPostImages(post)
-  const avatarUrl = resolveLocalAssetUrl(post.author.avatar)
-  const mediaUrls = avatarUrl
-    ? [avatarUrl, ...images.map(image => image.url)]
-    : images.map(image => image.url)
-  const mediaCount = mediaUrls.length
-  const mediaKey = `${post.uri}\n${mediaUrls.join('\n')}`
+  const [contentHeight, setContentHeight] = useState(0)
+  const [footerHeight, setFooterHeight] = useState(ACTIONBAR_HEIGHT)
+  const [readyKey, setReadyKey] = useState<string | null>(null)
 
   /*
-   * The dialog can be reused for another post. Reset load state during render
-   * so readiness never reflects the previous post for even one frame.
+   * The QR footer is the conversion target, so it always stays visible. Once
+   * the body reaches the cap, the overflow is clipped here and the last visible
+   * pixels fade into the footer instead of ending on a hard cut.
    */
-  const [trackedMediaKey, setTrackedMediaKey] = useState(mediaKey)
-  if (trackedMediaKey !== mediaKey) {
-    setTrackedMediaKey(mediaKey)
-    setSettled({})
-    setTimedOut(false)
-  }
-  const mediaStateIsCurrent = trackedMediaKey === mediaKey
+  /*
+   * The measured header and footer sit inside the window, so reserve the
+   * transparent mat, window border, and content padding together. This keeps
+   * the exported card at SHARE_CARD_MAX_HEIGHT instead of growing by the chrome.
+   */
+  const contentMaxHeight = getShareCardContentMaxHeight({
+    cardPadding: OUTER_PADDING + WINDOW_BORDER_WIDTH + CONTENT_PADDING,
+    footerHeight,
+    footerMarginTop: 0,
+  })
+  const contentIsTruncated = contentHeight > contentMaxHeight + 1
 
-  const mediaReady =
-    mediaCount === 0 ||
-    (mediaStateIsCurrent &&
-      (timedOut || mediaUrls.every(url => Boolean(settled[url]))))
+  /*
+   * Memoized so the prefetch effect does not restart on every render. The list
+   * covers the author avatar as well as embed images and video posters.
+   */
+  const mediaUrls = useMemo(() => getPostMediaUrls(post), [post])
+  const mediaKey = `${post.uri}\n${mediaUrls.join('\n')}`
+  const mediaReady = mediaUrls.length === 0 || readyKey === mediaKey
+
+  /*
+   * Embed owns its image/video loading, so readiness comes from prefetching
+   * every URL the card can show. Posts with no avatar or embed media report
+   * ready immediately.
+   */
+  useEffect(() => {
+    if (mediaUrls.length === 0) return
+    let cancelled = false
+    const markReady = () => {
+      if (!cancelled) setReadyKey(mediaKey)
+    }
+    const id = setTimeout(markReady, MEDIA_READY_FALLBACK_TIMEOUT)
+    void Image.prefetch(mediaUrls).then(markReady, markReady)
+    return () => {
+      cancelled = true
+      clearTimeout(id)
+    }
+  }, [mediaKey, mediaUrls])
 
   useEffect(() => {
     onMediaReady?.(mediaReady)
   }, [mediaReady, onMediaReady])
-
-  useEffect(() => {
-    if (mediaCount === 0) return
-    /*
-     * A failed fetch should not trap the user behind a disabled button. The
-     * card still captures whatever rendered after this grace period.
-     */
-    const id = setTimeout(() => setTimedOut(true), 8000)
-    return () => clearTimeout(id)
-  }, [mediaKey, mediaCount])
-
-  const markSettled = (url: string) => {
-    setSettled(current => (current[url] ? current : {...current, [url]: true}))
-  }
 
   const handleLayout = (event: LayoutChangeEvent) => {
     const next = event.nativeEvent.layout.height
@@ -123,15 +170,27 @@ export function ShareCard({
     onLayout?.(next)
   }
 
-  const createdAt = new Date(getPostCreatedAt(post))
-  const dateLabel = Number.isNaN(createdAt.getTime())
-    ? ''
-    : i18n.date(createdAt, {dateStyle: 'medium'})
+  const handleContentLayout = (event: LayoutChangeEvent) => {
+    setContentHeight(event.nativeEvent.layout.height)
+  }
+
+  const handleFooterLayout = (event: LayoutChangeEvent) => {
+    setFooterHeight(event.nativeEvent.layout.height)
+  }
 
   const qrShareUrl = shareUrl === undefined ? getPostShareUrl(post) : shareUrl
-  const sourceLabel = getPostSourceLabel(post)
-  const text = getPostText(post)
+  const shareLink = splitShareLink(qrShareUrl)
+  const avatarUrl = resolveLocalAssetUrl(post.author.avatar)
   const displayName = post.author.displayName || post.author.handle
+  const record = useMemo(() => getPostRecord(post), [post])
+  const richText = useMemo(
+    () =>
+      record
+        ? new RichTextAPI({text: record.text, facets: record.facets})
+        : undefined,
+    [record],
+  )
+  const text = richText?.text ?? ''
 
   const captureOptions = {
     format: 'png' as const,
@@ -152,7 +211,7 @@ export function ShareCard({
           style={{
             width: SHARE_CARD_WIDTH,
             height: 480,
-            backgroundColor: '#fff',
+            backgroundColor: 'transparent',
           }}
         />
       }>
@@ -163,197 +222,265 @@ export function ShareCard({
         <View
           style={{
             width: SHARE_CARD_WIDTH,
-            backgroundColor: '#fff',
-            padding: CARD_PADDING,
+            backgroundColor: 'transparent',
           }}>
-          <View style={[a.flex_row, a.align_center, a.justify_between]}>
-            <View style={[a.flex_row, a.align_center, {gap: 10}]}>
-              <Logo width={30} fill={ACCENT} allowVariants={false} />
-              <Text
-                style={{fontSize: 22, fontWeight: '700', color: INK}}
-                maxFontSizeMultiplier={1.2}>
-                Open Campus
-              </Text>
-            </View>
-            <View
-              style={{
-                paddingHorizontal: 12,
-                paddingVertical: 6,
-                borderRadius: 999,
-                backgroundColor: SOFT_BG,
-              }}>
-              <Text
-                style={{fontSize: 13, fontWeight: '600', color: MUTED}}
-                maxFontSizeMultiplier={1.2}>
-                {l`来源`} · {sourceLabel}
-              </Text>
-            </View>
-          </View>
-
-          <View style={[a.flex_row, a.align_center, {gap: 14, marginTop: 24}]}>
-            <View
-              style={{
-                width: 52,
-                height: 52,
-                borderRadius: 26,
-                overflow: 'hidden',
-                backgroundColor: SOFT_BG,
-              }}>
-              {avatarUrl ? (
-                <TrackedImage
-                  uri={avatarUrl}
-                  alt={displayName}
-                  onSettled={markSettled}
-                  style={{width: 52, height: 52}}
-                />
-              ) : (
-                <View style={[a.flex_1, a.align_center, a.justify_center]}>
-                  <Logo width={28} fill={MUTED} allowVariants={false} />
-                </View>
-              )}
-            </View>
-            <View style={[a.flex_1, {gap: 2}]}>
-              <Text
-                emoji
-                numberOfLines={1}
-                style={{fontSize: 24, fontWeight: '700', color: INK}}
-                maxFontSizeMultiplier={1.2}>
-                {displayName}
-              </Text>
-              <Text
-                numberOfLines={1}
-                style={{fontSize: 16, color: MUTED}}
-                maxFontSizeMultiplier={1.2}>
-                @{post.author.handle}
-              </Text>
-            </View>
-            {dateLabel ? (
-              <Text
-                style={{fontSize: 13, color: MUTED}}
-                maxFontSizeMultiplier={1.2}>
-                {dateLabel}
-              </Text>
-            ) : null}
-          </View>
-
-          {images.length > 0 ? (
-            <View style={{marginTop: 24}}>
-              <PostImages images={images} onSettled={markSettled} />
-            </View>
-          ) : null}
-
-          {text ? (
-            <View
-              style={
-                images.length === 0
-                  ? {
-                      marginTop: 24,
-                      padding: 24,
-                      borderRadius: 18,
-                      backgroundColor: SOFT_BG,
-                    }
-                  : {marginTop: 24}
-              }>
-              <Text
-                emoji
-                numberOfLines={3}
-                style={{
-                  fontSize: images.length === 0 ? 30 : 26,
-                  lineHeight: images.length === 0 ? 42 : 36,
-                  fontWeight: '500',
-                  color: INK,
-                }}
-                maxFontSizeMultiplier={1.2}>
-                {text}
-              </Text>
-            </View>
-          ) : null}
-
-          <View style={[a.flex_row, a.align_center, {gap: 28, marginTop: 20}]}>
-            <Stat
-              icon={<HeartIcon size="md" fill={MUTED} />}
-              count={formatCount(post.likeCount ?? 0)}
-              label={l`点赞`}
-            />
-            <Stat
-              icon={<RepostIcon size="md" fill={MUTED} />}
-              count={formatCount(post.repostCount ?? 0)}
-              label={l`转发`}
-            />
-            <Stat
-              icon={<ReplyIcon size="md" fill={MUTED} />}
-              count={formatCount(post.replyCount ?? 0)}
-              label={l`回复`}
-            />
-          </View>
-
-          <View
-            style={[
-              a.flex_row,
-              a.align_center,
-              {
-                marginTop: 24,
-                paddingTop: 20,
-                borderTopWidth: 1,
-                borderTopColor: BORDER,
-                gap: 18,
-              },
-            ]}>
-            <View
-              style={{
-                width: QR_SIZE,
-                height: QR_SIZE,
-                alignItems: 'center',
-                justifyContent: 'center',
-                backgroundColor: '#fff',
-              }}>
-              {qrShareUrl ? (
-                <QRCode
-                  data={qrShareUrl}
+          <View style={{padding: OUTER_PADDING}}>
+            <View style={{position: 'relative'}}>
+              {WINDOW_SHADOW_LAYERS.map(layer => (
+                <View
+                  key={layer.spread}
+                  pointerEvents="none"
                   style={{
-                    width: QR_SIZE,
-                    height: QR_SIZE,
-                    backgroundColor: '#fff',
-                  }}
-                  pieceSize={4}
-                  padding={4}
-                  color={INK}
-                  outerEyesOptions={{
-                    topLeft: {color: INK},
-                    topRight: {color: INK},
-                    bottomLeft: {color: INK},
-                  }}
-                  innerEyesOptions={{
-                    topLeft: {color: INK},
-                    topRight: {color: INK},
-                    bottomLeft: {color: INK},
+                    position: 'absolute',
+                    left: -layer.spread,
+                    right: -layer.spread,
+                    top: layer.offsetY - layer.spread,
+                    bottom: -layer.spread - layer.offsetY,
+                    borderRadius: WINDOW_RADIUS + layer.spread,
+                    backgroundColor: `rgba(36,31,49,${layer.opacity})`,
                   }}
                 />
-              ) : qrLoading ? (
-                <Loader size="2xl" />
-              ) : (
-                <ImageIcon size="2xl" fill={MUTED} />
-              )}
-            </View>
-            <View style={[a.flex_1, {gap: 6}]}>
-              <Text
-                style={{fontSize: 18, fontWeight: '700', color: INK}}
-                maxFontSizeMultiplier={1.2}>
-                {l`扫码查看原帖`}
-              </Text>
-              <Text
-                style={{fontSize: 14, lineHeight: 20, color: MUTED}}
-                maxFontSizeMultiplier={1.2}>
-                {l`打开 Open Campus 阅读全文并参与讨论`}
-              </Text>
+              ))}
+
               <View
-                style={[a.flex_row, a.align_center, {gap: 6, marginTop: 4}]}>
-                <Logo width={16} fill={ACCENT} allowVariants={false} />
-                <Text
-                  style={{fontSize: 14, fontWeight: '600', color: ACCENT}}
-                  maxFontSizeMultiplier={1.2}>
-                  Open Campus
-                </Text>
+                style={{
+                  backgroundColor: palette.cardBg,
+                  borderRadius: WINDOW_RADIUS,
+                  borderWidth: WINDOW_BORDER_WIDTH,
+                  borderColor: palette.windowBorder,
+                  overflow: 'hidden',
+                }}>
+                <View style={{padding: CONTENT_PADDING}}>
+                  <View
+                    style={{
+                      maxHeight: contentMaxHeight,
+                      overflow: 'hidden',
+                    }}>
+                    <View onLayout={handleContentLayout} pointerEvents="none">
+                      <View
+                        style={[
+                          a.flex_row,
+                          a.align_center,
+                          {gap: 12, marginBottom: 16},
+                        ]}>
+                        <View
+                          style={{
+                            width: 44,
+                            height: 44,
+                            borderRadius: 22,
+                            overflow: 'hidden',
+                            backgroundColor: palette.softBg,
+                          }}>
+                          {avatarUrl ? (
+                            <Image
+                              source={{uri: avatarUrl}}
+                              contentFit="cover"
+                              transition={0}
+                              cachePolicy="memory-disk"
+                              accessibilityLabel={displayName}
+                              accessibilityHint=""
+                              accessibilityIgnoresInvertColors
+                              style={{width: 44, height: 44}}
+                            />
+                          ) : (
+                            <View
+                              style={[
+                                a.flex_1,
+                                a.align_center,
+                                a.justify_center,
+                              ]}>
+                              <Text
+                                style={{
+                                  fontFamily: CARD_FONT_FAMILY,
+                                  fontSize: 18,
+                                  fontWeight: '600',
+                                  color: palette.muted,
+                                }}
+                                maxFontSizeMultiplier={1.2}>
+                                {displayName.slice(0, 1)}
+                              </Text>
+                            </View>
+                          )}
+                        </View>
+                        <View style={[a.flex_1, {gap: 1}]}>
+                          <Text
+                            emoji
+                            numberOfLines={1}
+                            style={{
+                              fontFamily: CARD_FONT_FAMILY,
+                              fontSize: 18,
+                              fontWeight: '600',
+                              color: palette.ink,
+                            }}
+                            maxFontSizeMultiplier={1.2}>
+                            {displayName}
+                          </Text>
+                          <Text
+                            numberOfLines={1}
+                            style={{
+                              fontFamily: CARD_FONT_FAMILY,
+                              fontSize: 13,
+                              color: palette.muted,
+                            }}
+                            maxFontSizeMultiplier={1.2}>
+                            @{post.author.handle}
+                          </Text>
+                        </View>
+                      </View>
+
+                      {richText && text ? (
+                        <View
+                          style={{
+                            padding: 20,
+                            borderRadius: 6,
+                            borderWidth: 1,
+                            borderColor: palette.softBorder,
+                            backgroundColor: palette.softBg,
+                          }}>
+                          <RichText
+                            enableTags
+                            testID="postText"
+                            value={richText}
+                            style={[a.flex_1, a.text_md]}
+                            authorHandle={post.author.handle}
+                            shouldProxyLinks={true}
+                          />
+                        </View>
+                      ) : null}
+
+                      {post.embed ? (
+                        <View
+                          style={{marginTop: text ? 20 : 0}}
+                          pointerEvents="none">
+                          {/* Keep the captured card light even when the app is dark. */}
+                          <ThemeProvider theme={themeName}>
+                            <Embed
+                              embed={post.embed}
+                              post={post}
+                              viewContext={PostEmbedViewContext.ShareCard}
+                            />
+                          </ThemeProvider>
+                        </View>
+                      ) : null}
+                    </View>
+                    {contentIsTruncated ? (
+                      <LinearGradient
+                        colors={[palette.fadeStart, palette.cardBg]}
+                        start={{x: 0.5, y: 0}}
+                        end={{x: 0.5, y: 1}}
+                        pointerEvents="none"
+                        style={{
+                          position: 'absolute',
+                          left: 0,
+                          right: 0,
+                          bottom: 0,
+                          height: Math.min(FADE_HEIGHT, contentMaxHeight),
+                        }}
+                      />
+                    ) : null}
+                  </View>
+                </View>
+
+                <View
+                  onLayout={handleFooterLayout}
+                  style={{
+                    height: ACTIONBAR_HEIGHT,
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    paddingHorizontal: 16,
+                    backgroundColor: palette.actionbarBg,
+                  }}>
+                  <View style={[a.flex_row, a.align_center, {gap: 8}]}>
+                    <Logo width={32} fill={BRAND_BLUE} allowVariants={false} />
+                    <Text
+                      numberOfLines={1}
+                      style={{
+                        fontFamily: CARD_FONT_FAMILY,
+                        fontSize: 17,
+                        lineHeight: 22,
+                        fontWeight: '700',
+                        color: palette.ink,
+                      }}
+                      maxFontSizeMultiplier={1.2}>
+                      {l`加入对话`}
+                    </Text>
+                  </View>
+                  <View
+                    style={{
+                      flex: 1,
+                      alignItems: 'flex-end',
+                      marginLeft: 12,
+                      paddingRight: 12,
+                    }}>
+                    {qrShareUrl ? (
+                      <>
+                        <Text
+                          numberOfLines={1}
+                          style={{
+                            fontFamily: CARD_FONT_FAMILY,
+                            fontSize: 12,
+                            lineHeight: 16,
+                            color: palette.ink,
+                          }}
+                          maxFontSizeMultiplier={1.2}>
+                          {shareLink.prefix}
+                        </Text>
+                        {shareLink.suffix ? (
+                          <Text
+                            numberOfLines={1}
+                            style={{
+                              fontFamily: CARD_FONT_FAMILY,
+                              fontSize: 18,
+                              lineHeight: 22,
+                              fontWeight: '700',
+                              color: palette.ink,
+                            }}
+                            maxFontSizeMultiplier={1.2}>
+                            {shareLink.suffix}
+                          </Text>
+                        ) : null}
+                      </>
+                    ) : null}
+                  </View>
+                  <ThemeProvider theme={themeName}>
+                    <View
+                      style={{
+                        width: QR_SIZE + QR_TILE_PADDING * 2,
+                        height: QR_SIZE + QR_TILE_PADDING * 2,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}>
+                      {qrShareUrl ? (
+                        <QRCode
+                          data={qrShareUrl}
+                          style={{
+                            width: QR_SIZE,
+                            height: QR_SIZE,
+                            backgroundColor: 'transparent',
+                          }}
+                          pieceSize={4}
+                          padding={4}
+                          pieceCornerType="rounded"
+                          pieceBorderRadius={1}
+                          pieceScale={0.94}
+                          color={palette.qrInk}
+                          outerEyesOptions={{
+                            borderRadius: 2,
+                            color: palette.qrInk,
+                          }}
+                          innerEyesOptions={{
+                            borderRadius: 1,
+                            color: palette.qrInk,
+                          }}
+                        />
+                      ) : qrLoading ? (
+                        <Loader size="md" />
+                      ) : (
+                        <ImageIcon size="md" fill={palette.qrInk} />
+                      )}
+                    </View>
+                  </ThemeProvider>
+                </View>
               </View>
             </View>
           </View>
@@ -363,189 +490,15 @@ export function ShareCard({
   )
 }
 
-function TrackedImage({
-  uri,
-  alt,
-  onSettled,
-  style,
-}: {
-  uri: string
-  alt: string
-  onSettled: (uri: string) => void
-  style?: StyleProp<ImageStyle>
-}) {
-  return (
-    <Image
-      source={{uri}}
-      style={style}
-      contentFit="cover"
-      transition={0}
-      cachePolicy="memory-disk"
-      accessibilityLabel={alt || undefined}
-      accessibilityHint=""
-      accessibilityIgnoresInvertColors
-      onLoadEnd={() => onSettled(uri)}
-      onError={() => onSettled(uri)}
-    />
-  )
-}
-
-function PostImages({
-  images,
-  onSettled,
-}: {
-  images: ShareCardImage[]
-  onSettled: (uri: string) => void
-}) {
-  const count = images.length
-
-  if (count === 1) {
-    return (
-      <ImageTile
-        image={images[0]}
-        onSettled={onSettled}
-        style={{width: CONTENT_WIDTH, height: 340, borderRadius: 16}}
-      />
-    )
+function splitShareLink(url: string): {prefix: string; suffix: string} {
+  const display = url.replace(/^https?:\/\//i, '')
+  const marker = '/s/'
+  const index = display.indexOf(marker)
+  if (index === -1) {
+    return {prefix: display, suffix: ''}
   }
-
-  if (count === 2) {
-    const size = (CONTENT_WIDTH - IMAGE_GAP) / 2
-    return (
-      <View style={[a.flex_row, {gap: IMAGE_GAP}]}>
-        {images.map((image, index) => (
-          <ImageTile
-            key={`${image.url}-${index}`}
-            image={image}
-            onSettled={onSettled}
-            style={{width: size, height: size, borderRadius: 14}}
-          />
-        ))}
-      </View>
-    )
+  return {
+    prefix: display.slice(0, index + marker.length),
+    suffix: display.slice(index + marker.length),
   }
-
-  if (count === 3) {
-    const size = (CONTENT_WIDTH - IMAGE_GAP) / 2
-    return (
-      <View style={{gap: IMAGE_GAP}}>
-        <ImageTile
-          image={images[0]}
-          onSettled={onSettled}
-          style={{width: CONTENT_WIDTH, height: 300, borderRadius: 16}}
-        />
-        <View style={[a.flex_row, {gap: IMAGE_GAP}]}>
-          {images.slice(1).map((image, index) => (
-            <ImageTile
-              key={`${image.url}-${index}`}
-              image={image}
-              onSettled={onSettled}
-              style={{width: size, height: size, borderRadius: 14}}
-            />
-          ))}
-        </View>
-      </View>
-    )
-  }
-
-  if (count === 4) {
-    const size = (CONTENT_WIDTH - IMAGE_GAP) / 2
-    return (
-      <View style={[a.flex_row, a.flex_wrap, {gap: IMAGE_GAP}]}>
-        {images.map((image, index) => (
-          <ImageTile
-            key={`${image.url}-${index}`}
-            image={image}
-            onSettled={onSettled}
-            style={{width: size, height: size, borderRadius: 14}}
-          />
-        ))}
-      </View>
-    )
-  }
-
-  const size = (CONTENT_WIDTH - IMAGE_GAP * 2) / 3
-  const visible = images.slice(0, 9)
-  const remaining = images.length - visible.length
-
-  return (
-    <View style={[a.flex_row, a.flex_wrap, {gap: IMAGE_GAP}]}>
-      {visible.map((image, index) => (
-        <ImageTile
-          key={`${image.url}-${index}`}
-          image={image}
-          onSettled={onSettled}
-          overlay={
-            remaining > 0 && index === visible.length - 1
-              ? `+${remaining}`
-              : undefined
-          }
-          style={{width: size, height: size, borderRadius: 12}}
-        />
-      ))}
-    </View>
-  )
-}
-
-function ImageTile({
-  image,
-  onSettled,
-  style,
-  overlay,
-}: {
-  image: ShareCardImage
-  onSettled: (uri: string) => void
-  style?: StyleProp<ViewStyle>
-  overlay?: string
-}) {
-  return (
-    <View style={[{overflow: 'hidden', backgroundColor: SOFT_BG}, style]}>
-      <TrackedImage
-        uri={image.url}
-        alt={image.alt}
-        onSettled={onSettled}
-        style={{width: '100%', height: '100%'}}
-      />
-      {overlay ? (
-        <View
-          style={[
-            a.absolute,
-            a.inset_0,
-            a.align_center,
-            a.justify_center,
-            {backgroundColor: 'rgba(17, 24, 39, 0.58)'},
-          ]}>
-          <Text
-            style={{fontSize: 30, fontWeight: '700', color: '#fff'}}
-            maxFontSizeMultiplier={1.2}>
-            {overlay}
-          </Text>
-        </View>
-      ) : null}
-    </View>
-  )
-}
-
-function Stat({
-  icon,
-  count,
-  label,
-}: {
-  icon: React.ReactNode
-  count: string
-  label: string
-}) {
-  return (
-    <View
-      style={[a.flex_row, a.align_center, {gap: 6}]}
-      accessibilityLabel={`${label} ${count}`}
-      accessibilityHint="">
-      {icon}
-      <Text
-        style={{fontSize: 16, fontWeight: '500', color: MUTED}}
-        maxFontSizeMultiplier={1.2}>
-        {count}
-      </Text>
-    </View>
-  )
 }

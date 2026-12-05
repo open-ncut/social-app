@@ -1,4 +1,4 @@
-import {createProxiedUrl} from './url-helpers'
+import {createProxiedUrl, toShareUrl} from './url-helpers'
 
 jest.mock('#/env', () => ({
   OPEN_CAMPUS_CLOSED: false,
@@ -28,5 +28,29 @@ describe('createProxiedUrl', () => {
     expect(createProxiedUrl('mailto:hi@example.com')).toBe(
       'mailto:hi@example.com',
     )
+  })
+})
+
+describe('toShareUrl', () => {
+  it('keeps the query string out of the path', () => {
+    expect(
+      toShareUrl(
+        '/profile/y.open.oak.md/post/3n3u7ser2ds25?share=sc_7c699ffd8411474dbf7227a8c01047c8',
+      ),
+    ).toBe(
+      'https://bsky.app/profile/y.open.oak.md/post/3n3u7ser2ds25?share=sc_7c699ffd8411474dbf7227a8c01047c8',
+    )
+  })
+
+  it('keeps a fragment separate from the path', () => {
+    expect(toShareUrl('/profile/alice.test/post/3kabc#reply')).toBe(
+      'https://bsky.app/profile/alice.test/post/3kabc#reply',
+    )
+  })
+
+  it('passes absolute http URLs through unchanged', () => {
+    expect(
+      toShareUrl('https://campus.example/profile/alice.test/post/3kabc?x=1'),
+    ).toBe('https://campus.example/profile/alice.test/post/3kabc?x=1')
   })
 })

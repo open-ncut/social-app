@@ -53,6 +53,12 @@ describe('share-card attribution', () => {
     expect(store.has(SHARE_CARD_STORAGE_KEY)).toBe(false)
   })
 
+  it('accepts new eight-character ids without the sc_ prefix', () => {
+    setShareCardId('Ab12Cd34')
+    expect(getShareCardId()).toBe('Ab12Cd34')
+    expect(shouldTrackShareScan('Ab12Cd34')).toBe(true)
+  })
+
   it('ignores malformed ids and values', () => {
     setShareCardId('not-a-card')
     expect(getShareCardId()).toBeUndefined()

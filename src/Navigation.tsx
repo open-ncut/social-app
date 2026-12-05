@@ -144,6 +144,7 @@ import {ActivityNotificationSettingsScreen} from '#/screens/Settings/Notificatio
 import {PrivacyAndSecuritySettingsScreen} from '#/screens/Settings/PrivacyAndSecuritySettings'
 import {SettingsScreen} from '#/screens/Settings/Settings'
 import {ThreadPreferencesScreen} from '#/screens/Settings/ThreadPreferences'
+import {ShortLinkScreen} from '#/screens/ShortLink'
 import {
   StarterPackScreen,
   StarterPackScreenShort,
@@ -318,6 +319,11 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
         options={({route}) => ({
           title: title(msg`Post by @${route.params.name}`),
         })}
+      />
+      <Stack.Screen
+        name="ShortLink"
+        getComponent={() => ShortLinkScreen}
+        options={{title: title(msg`Post`)}}
       />
       <Stack.Screen
         name="PostLikedBy"

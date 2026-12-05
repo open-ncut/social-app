@@ -61,10 +61,16 @@ export function ImageEmbed({
         ]
       : []
   })
+  const isShareCard = rest.viewContext === PostEmbedViewContext.ShareCard
+  /*
+   * The share card is captured as a static image, so it must show every image
+   * at once. Force the grid instead of the swipeable carousel.
+   */
   const useExpandedLayout =
-    embed.type === 'gallery'
+    !isShareCard &&
+    (embed.type === 'gallery'
       ? images.length > MAX_GRID_IMAGES
-      : ax.features.enabled(ax.features.PostGalleryEmbedEnable)
+      : ax.features.enabled(ax.features.PostGalleryEmbedEnable))
 
   const layout: 'single' | 'grid' | 'carousel' =
     images.length === 1 ? 'single' : useExpandedLayout ? 'carousel' : 'grid'
@@ -163,7 +169,8 @@ export function ImageEmbed({
             onPreviewPress={openFromSingle}>
             <AutoSizedImage
               crop={
-                rest.viewContext === PostEmbedViewContext.ThreadHighlighted
+                rest.viewContext === PostEmbedViewContext.ThreadHighlighted ||
+                isShareCard
                   ? 'none'
                   : 'constrained'
               }
@@ -199,10 +206,17 @@ export function ImageEmbed({
       )
     }
 
+    /*
+     * ImageLayoutGrid only lays out up to four cells. A larger share-card
+     * gallery stays a grid and shows the first four images rather than
+     * falling through to nothing.
+     */
+    const gridImages = isShareCard ? images.slice(0, MAX_GRID_IMAGES) : images
+
     return (
       <View style={[a.mt_sm, rest.style]}>
         <ImageLayoutGrid
-          images={images}
+          images={gridImages}
           onPress={onPress}
           onPressIn={onPressIn}
           viewContext={rest.viewContext}
