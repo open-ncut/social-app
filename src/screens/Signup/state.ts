@@ -11,6 +11,10 @@ import {matchXrpcError} from '#/lib/xrpc-error'
 import {useSessionApi} from '#/state/session'
 import {useOnboardingDispatch} from '#/state/shell'
 import {type AnalyticsContextType, useAnalytics} from '#/analytics'
+import {
+  clearShareCardId,
+  getShareCardId,
+} from '#/features/shareCard/attribution'
 import {com} from '#/lexicons'
 
 export type ServiceDescription = com.atproto.server.describeServer.$OutputBody
@@ -329,6 +333,7 @@ export function useSubmitSignup() {
       dispatch({type: 'setIsLoading', value: true})
 
       const verificationCode = state.pendingSubmit?.verificationCode
+      const shareCardId = getShareCardId()
       try {
         await createAccount(
           {
@@ -339,6 +344,7 @@ export function useSubmitSignup() {
             birthDate: dateOfBirth,
             inviteCode: state.inviteCode.trim(),
             verificationCode,
+            shareCardId,
           },
           {
             signupDuration: Date.now() - state.signupStartTime,
@@ -349,6 +355,9 @@ export function useSubmitSignup() {
             backgroundCount: state.backgroundCount,
           },
         )
+
+        // Keep the attribution on failure so a retry can still convert.
+        clearShareCardId()
 
         /*
          * Must happen last so that if the user has multiple tabs open and

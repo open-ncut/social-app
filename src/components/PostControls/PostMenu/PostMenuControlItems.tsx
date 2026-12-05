@@ -16,6 +16,7 @@ import {
   Bookmark_Stroke2_Corner0_Rounded as BookmarkIcon,
 } from '#/components/icons/Bookmark'
 import {ChainLink_Stroke2_Corner0_Rounded as ChainLinkIcon} from '#/components/icons/ChainLink'
+import {Image_Stroke2_Corner2_Rounded as ImageIcon} from '#/components/icons/Image'
 import {CloseQuote_Stroke2_Corner1_Rounded as QuoteIcon} from '#/components/icons/Quote'
 import {Repost_Stroke2_Corner2_Rounded as RepostIcon} from '#/components/icons/Repost'
 import * as Menu from '#/components/Menu'
@@ -27,16 +28,21 @@ import {type app} from '#/lexicons'
 import {usePostBookmark} from '../BookmarkButton'
 
 /**
- * Repost, quote, share and save as a group of menu items, for surfaces that
- * don't render the full `PostControls`, e.g. notification rows. Each one does
- * what the matching control does, including its metrics and feed feedback.
+ * Repost, quote, share, save and generate a share image as a group of menu
+ * items, for surfaces that don't render the full `PostControls`, e.g.
+ * notification rows. Each one does what the matching control does, including
+ * its metrics and feed feedback.
  */
 export function PostMenuControlItems({
   post,
   logContext,
+  onGenerateShareCard,
+  showShareCard,
 }: {
   post: Shadow<app.bsky.feed.defs.PostView>
   logContext: 'FeedItem' | 'PostThreadItem' | 'Post' | 'ImmersiveVideo'
+  onGenerateShareCard: () => void
+  showShareCard: boolean
 }) {
   const {t: l} = useLingui()
   const ax = useAnalytics()
@@ -199,8 +205,28 @@ export function PostMenuControlItems({
             position="right"
           />
         </Menu.Item>
+        {showShareCard && <ShareCardMenuItem onPress={onGenerateShareCard} />}
       </Menu.Group>
       <Menu.Divider />
     </>
+  )
+}
+
+/**
+ * Entry point for the share card dialog. Kept separate so the compact menu
+ * and the full post menu present the same item.
+ */
+export function ShareCardMenuItem({onPress}: {onPress: () => void}) {
+  const {t: l} = useLingui()
+  const label = l`生成分享图`
+
+  return (
+    <Menu.Item
+      testID="postDropdownGenerateShareCardBtn"
+      label={label}
+      onPress={onPress}>
+      <Menu.ItemText>{label}</Menu.ItemText>
+      <Menu.ItemIcon icon={ImageIcon} position="right" />
+    </Menu.Item>
   )
 }

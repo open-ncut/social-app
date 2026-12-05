@@ -1,0 +1,162 @@
+import {AtUri} from '@atproto/syntax'
+
+import {resolveLocalAssetUrl} from '#/lib/media/localAsset'
+import {makeProfileLink} from '#/lib/routes/links'
+import {toShareUrl} from '#/lib/strings/url-helpers'
+import {app} from '#/lexicons'
+import * as bsky from '#/types/bsky'
+
+export const SHARE_CARD_WIDTH = 600
+
+/**
+ * A single image shown on the share card. URLs are already resolved to the
+ * local blob host so the card never loads remote images from an unknown host.
+ */
+export type ShareCardImage = {
+  url: string
+  alt: string
+  aspectRatio?: number
+}
+
+export type ShareCardSource = 'Open Campus' | '哆啦校圈' | '校园喵'
+
+/**
+ * Returns the post record when it has the expected shape. `PostView.record`
+ * is a loose lex map, so a full match keeps the card from reading properties
+ * that are not on a post.
+ */
+export function getPostRecord(
+  post: app.bsky.feed.defs.PostView,
+): app.bsky.feed.post.Main | undefined {
+  return bsky.matches(app.bsky.feed.post, post.record) ? post.record : undefined
+}
+
+export function getPostText(post: app.bsky.feed.defs.PostView): string {
+  const text = getPostRecord(post)?.text ?? ''
+  return text.replace(/\s+/g, ' ').trim()
+}
+
+export function getPostCreatedAt(post: app.bsky.feed.defs.PostView): string {
+  return getPostRecord(post)?.createdAt ?? post.indexedAt
+}
+
+export function getPostRkey(post: app.bsky.feed.defs.PostView): string {
+  try {
+    return new AtUri(post.uri).rkey
+  } catch {
+    return ''
+  }
+}
+
+/**
+ * Public post URL used by the QR code. The tracking parameter is first-party
+ * and intentionally fixed for the MVP spike.
+ */
+export function getPostShareUrl(post: app.bsky.feed.defs.PostView): string {
+  const rkey = getPostRkey(post)
+  if (!rkey) return ''
+  return `${toShareUrl(makeProfileLink(post.author, 'post', rkey))}?share=demo`
+}
+
+/**
+ * Images from a normal image embed, a gallery embed, or the media half of a
+ * record-with-media embed. Other embed types have no card image.
+ */
+export function getPostImages(
+  post: app.bsky.feed.defs.PostView,
+): ShareCardImage[] {
+  const embed = post.embed
+  if (!embed) return []
+
+  if (bsky.isType(app.bsky.embed.images.view, embed)) {
+    return imagesToCardImages(embed.images)
+  }
+  if (bsky.isType(app.bsky.embed.gallery.view, embed)) {
+    return galleryToCardImages(embed.items)
+  }
+  if (bsky.isType(app.bsky.embed.recordWithMedia.view, embed)) {
+    const media = embed.media
+    if (bsky.isType(app.bsky.embed.images.view, media)) {
+      return imagesToCardImages(media.images)
+    }
+    if (bsky.isType(app.bsky.embed.gallery.view, media)) {
+      return galleryToCardImages(media.items)
+    }
+  }
+  return []
+}
+
+export function getPostMediaUrls(post: app.bsky.feed.defs.PostView): string[] {
+  const avatar = resolveLocalAssetUrl(post.author.avatar)
+  const images = getPostImages(post).map(image => image.url)
+  return avatar ? [avatar, ...images] : images
+}
+
+function imagesToCardImages(
+  images: app.bsky.embed.images.ViewImage[],
+): ShareCardImage[] {
+  const result: ShareCardImage[] = []
+  for (const image of images) {
+    const url =
+      resolveLocalAssetUrl(image.thumb) ?? resolveLocalAssetUrl(image.fullsize)
+    if (!url) continue
+    result.push({
+      url,
+      alt: image.alt,
+      aspectRatio: image.aspectRatio
+        ? image.aspectRatio.width / image.aspectRatio.height
+        : undefined,
+    })
+  }
+  return result
+}
+
+function galleryToCardImages(
+  items: app.bsky.embed.gallery.View['items'],
+): ShareCardImage[] {
+  const result: ShareCardImage[] = []
+  for (const item of items) {
+    if (!bsky.isType(app.bsky.embed.gallery.viewImage, item)) continue
+    const url =
+      resolveLocalAssetUrl(item.thumbnail) ??
+      resolveLocalAssetUrl(item.fullsize)
+    if (!url) continue
+    result.push({
+      url,
+      alt: item.alt,
+      aspectRatio: item.aspectRatio
+        ? item.aspectRatio.width / item.aspectRatio.height
+        : undefined,
+    })
+  }
+  return result
+}
+
+/**
+ * Local posts are Open Campus. Posts imported from a legacy campus wall keep
+ * their source platform label, mirroring the profile badge logic.
+ */
+export function getPostSourceLabel(
+  post: app.bsky.feed.defs.PostView,
+): ShareCardSource {
+  const postLabels = post.labels ?? []
+  if (postLabels.some(label => label.val === 'synced-dlxy')) return '哆啦校圈'
+  if (postLabels.some(label => label.val === 'synced-xym')) return '校园喵'
+
+  const labels = post.author.labels ?? []
+  const migrated = labels.some(
+    label => label.val === 'migrated-dlxy' || label.val === 'migrated-xym',
+  )
+  if (migrated) return 'Open Campus'
+
+  if (labels.some(label => label.val === 'mirror-dlxy')) return '哆啦校圈'
+  if (labels.some(label => label.val === 'mirror-xym')) return '校园喵'
+
+  const match = /^(?:u\d+|anon-[^.]+)\.(dlxy|xym)\./i.exec(
+    post.author.handle || '',
+  )
+  if (match?.[1].toLowerCase() === 'dlxy') return '哆啦校圈'
+  if (match?.[1].toLowerCase() === 'xym') return '校园喵'
+
+  return 'Open Campus'
+}

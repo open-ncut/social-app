@@ -23,6 +23,7 @@ export type SessionApiContext = {
       inviteCode?: string
       verificationPhone?: string
       verificationCode?: string
+      shareCardId?: string
     },
     metrics: Metrics['account:create:success'],
   ) => Promise<void>
