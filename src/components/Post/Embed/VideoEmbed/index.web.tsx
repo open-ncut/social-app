@@ -20,6 +20,7 @@ import {useIsWithinMessage} from '#/components/dms/MessageContext'
 import {useFullscreen} from '#/components/hooks/useFullscreen'
 import {ConstrainedImage} from '#/components/images/AutoSizedImage'
 import {MediaInsetBorder} from '#/components/MediaInsetBorder'
+import {PostEmbedViewContext} from '#/components/Post/Embed/types'
 import {
   HLSFatalError,
   HLSUnsupportedError,
@@ -30,6 +31,7 @@ import {useAnalytics} from '#/analytics'
 import {OPEN_CAMPUS_CLOSED} from '#/env'
 import {app} from '#/lexicons'
 import {useActiveVideoWeb} from './ActiveVideoWebContext'
+import {VideoShareCardPoster} from './ShareCardPoster'
 import * as VideoFallback from './VideoEmbedInner/VideoFallback'
 
 const noop = () => {}
@@ -61,10 +63,19 @@ function getLocalCaption(
 export function VideoEmbed({
   embed: rawEmbed,
   post,
+  viewContext,
 }: {
   embed: app.bsky.embed.video.View
   post?: app.bsky.feed.defs.PostView
+  viewContext?: PostEmbedViewContext
 }) {
+  if (viewContext === PostEmbedViewContext.ShareCard) {
+    const thumbnail = resolveLocalAssetUrl(rawEmbed.thumbnail)
+    return thumbnail ? (
+      <VideoShareCardPoster embed={rawEmbed} thumbnail={thumbnail} />
+    ) : null
+  }
+
   const playlist = resolveLocalAssetUrl(rawEmbed.playlist)
   if (!playlist) return null
   return (

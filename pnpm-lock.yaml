@@ -195,6 +195,7 @@ patchedDependencies:
   react-native-reanimated@4.7.1: 557541b187597797db03adf716a768717a574dbdff8b221683f4b3f7bd912185
   react-native-screens@4.30.1: 1010424651ca46f474f7b6baa40419515fb73ce8a2f8bd24aba8e6d14e466b67
   react-native-svg@15.16.0: ff404c031ff8a5d4ae26dcd41c3b59ddbad9953e4fabfc1df7368cb969e5032e
+  react-native-view-shot@5.1.1: ebbefa2c67a4eb933c2fc3ff2f2c04af2698950add907a16673c6912aab345dd
   react-native@0.88.1: f58744ec779bb0879cb179bc11bed8827d3519704110235cc7d80f0717f03b04
 
 importers:
@@ -686,7 +687,7 @@ importers:
         version: 2.0.4
       react-native-view-shot:
         specifier: ^5.1.0
-        version: 5.1.1(react-native@0.88.1(patch_hash=f58744ec779bb0879cb179bc11bed8827d3519704110235cc7d80f0717f03b04)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
+        version: 5.1.1(patch_hash=ebbefa2c67a4eb933c2fc3ff2f2c04af2698950add907a16673c6912aab345dd)(react-native@0.88.1(patch_hash=f58744ec779bb0879cb179bc11bed8827d3519704110235cc7d80f0717f03b04)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
       react-native-web:
         specifier: ^0.21.4
         version: 0.21.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
@@ -4140,6 +4141,7 @@ packages:
   '@sentry/cli@2.58.6':
     resolution: {integrity: sha512-baBcNPLLfUi9WuL+Tpri9BFaAdvugZIKelC5X0tt0Zdy+K0K+PCVSrnNmwMWU/HyaF/SEv6b6UHnXIdqanBlcg==}
     engines: {node: '>= 10'}
+    deprecated: Use the sentry package instead.
     hasBin: true
 
   '@sentry/cli@3.7.0':
@@ -18737,7 +18739,7 @@ snapshots:
 
   react-native-uuid@2.0.4: {}
 
-  react-native-view-shot@5.1.1(react-native@0.88.1(patch_hash=f58744ec779bb0879cb179bc11bed8827d3519704110235cc7d80f0717f03b04)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0):
+  react-native-view-shot@5.1.1(patch_hash=ebbefa2c67a4eb933c2fc3ff2f2c04af2698950add907a16673c6912aab345dd)(react-native@0.88.1(patch_hash=f58744ec779bb0879cb179bc11bed8827d3519704110235cc7d80f0717f03b04)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0):
     dependencies:
       html2canvas: 1.4.1
       react: 19.3.0

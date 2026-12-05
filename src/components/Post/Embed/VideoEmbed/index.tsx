@@ -17,20 +17,34 @@ import {atoms as a, platform} from '#/alf'
 import {Button} from '#/components/Button'
 import {useThrottledValue} from '#/components/hooks/useThrottledValue'
 import {ConstrainedImage} from '#/components/images/AutoSizedImage'
+import {PostEmbedViewContext} from '#/components/Post/Embed/types'
 import {PlayButtonIcon} from '#/components/video/PlayButtonIcon'
 import {useAnalytics} from '#/analytics'
 import {type app} from '#/lexicons'
 import {GifPresentationControls} from './GifPresentationControls'
+import {VideoShareCardPoster} from './ShareCardPoster'
 import {VideoEmbedInnerNative} from './VideoEmbedInner/VideoEmbedInnerNative'
 import * as VideoFallback from './VideoEmbedInner/VideoFallback'
 
 interface Props {
   embed: app.bsky.embed.video.View
   post?: app.bsky.feed.defs.PostView
+  viewContext?: PostEmbedViewContext
 }
 
-export function VideoEmbed({embed: rawEmbed, post}: Props) {
+export function VideoEmbed({embed: rawEmbed, post, viewContext}: Props) {
+  if (viewContext === PostEmbedViewContext.ShareCard) {
+    const thumbnail = resolveLocalAssetUrl(rawEmbed.thumbnail)
+    return thumbnail ? (
+      <VideoShareCardPoster embed={rawEmbed} thumbnail={thumbnail} />
+    ) : null
+  }
+  return <VideoEmbedFeed embed={rawEmbed} post={post} />
+}
+
+function VideoEmbedFeed({embed: rawEmbed, post}: Omit<Props, 'viewContext'>) {
   const [key, setKey] = useState(0)
+
   /*
    * The playlist and poster must both be local. If the playlist is external
    * there is nothing safe to play, so the embed is omitted rather than falling

@@ -47,6 +47,8 @@ export const router = new Router<AllNavigatableRoutes>({
   Debug: '/sys/debug',
   DebugMod: '/sys/debug-mod',
   Log: '/sys/log',
+  // share links
+  ShortLink: '/s/:cardId',
   // invite friends
   InviteScanner: '/invite/scan',
   // settings

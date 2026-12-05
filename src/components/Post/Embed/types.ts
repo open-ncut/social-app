@@ -7,6 +7,7 @@ export enum PostEmbedViewContext {
   ThreadHighlighted = 'ThreadHighlighted',
   Feed = 'Feed',
   ChatMessage = 'ChatMessage',
+  ShareCard = 'ShareCard',
 }
 
 export type CommonProps = {

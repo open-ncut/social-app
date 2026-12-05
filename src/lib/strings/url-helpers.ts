@@ -91,9 +91,12 @@ export function toShortUrl(url: string): string {
 
 export function toShareUrl(url: string): string {
   if (!/^https?:\/\//.test(url)) {
-    const urlp = new URL(getAppOrigin())
-    urlp.pathname = url
-    url = urlp.toString()
+    /*
+     * Resolve against the app origin so a query string stays a query string.
+     * Assigning the whole value to `pathname` would percent-encode `?` and
+     * `#`, turning `/post/abc?share=sc_1` into `/post/abc%3Fshare=sc_1`.
+     */
+    url = new URL(url, getAppOrigin()).toString()
   }
   return url
 }
